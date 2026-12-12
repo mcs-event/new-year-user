@@ -128,9 +128,17 @@ export default function TreeScene({
 
       {pageCount > 1 && (
         <div className={styles.pager}>
-          <button type="button" aria-label="Өмнөх" disabled={currentPage === 0 || !!turn} onClick={() => turnTo(currentPage - 1)}>‹</button>
+          <button type="button" aria-label="Өмнөх" disabled={currentPage === 0 || !!turn} onClick={() => turnTo(currentPage - 1)}>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M11 3.5 L5.5 9 L11 14.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
           <span aria-live="polite">{currentPage + 1} / {pageCount}</span>
-          <button type="button" aria-label="Дараах" disabled={currentPage + 1 >= pageCount || !!turn} onClick={() => turnTo(currentPage + 1)}>›</button>
+          <button type="button" aria-label="Дараах" disabled={currentPage + 1 >= pageCount || !!turn} onClick={() => turnTo(currentPage + 1)}>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M7 3.5 L12.5 9 L7 14.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
       )}
     </>
