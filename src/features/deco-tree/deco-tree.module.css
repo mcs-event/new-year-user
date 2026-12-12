@@ -256,6 +256,21 @@
   font-size: 16px;
   line-height: 28px;
 }
+/* Ирсэн захиаг унших үед: бичих үеийн textarea-тай ижил шугамтай мөр */
+.paperMessage {
+  position: relative;
+  margin-top: 6px;
+  min-height: 140px;
+  background: repeating-linear-gradient(transparent 0 27px, rgba(255, 241, 214, 0.16) 27px 28px);
+  color: var(--warm);
+  font-size: 16px;
+  line-height: 28px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+div.paperBadge { cursor: default; }
+/* Илгээгчийн компани: нэрийн хажууд энгийн текстээр, нэртэйгээ ижил алтан өнгөтэй, арай жижиг */
+.paperCompany { color: var(--gold); font-family: var(--body); font-size: 15px; font-weight: 700; }
 .paperText::placeholder { color: var(--muted); }
 .paperText:focus { outline: none; }
 .paperFoot { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 10px; }
@@ -263,25 +278,6 @@
 
 .check { display: flex; align-items: center; gap: 8px; font-size: 15px; }
 .check input { width: 18px; height: 18px; accent-color: var(--gold); }
-
-.letter { display: grid; justify-items: center; gap: 12px; text-align: center; }
-.letter span { font-size: 36px; }
-.letter p { line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-.companyBadge {
-  /* Захианы гарчигт нэрийн хажууд */
-  display: inline-block;
-  margin-left: 8px;
-  vertical-align: middle;
-  font-family: var(--body);
-  padding: 3px 12px;
-  border: 1.5px solid var(--gold);
-  border-radius: 999px;
-  background: rgba(232, 181, 74, 0.2);
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
 
 /* Компанийн шүүлтүүр — admin.module.css-ийн chips-тэй ижил харагдана */
 .chips {

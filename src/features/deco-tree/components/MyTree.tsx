@@ -83,24 +83,25 @@ export default function MyTree({
       )}
 
       {opened && (
-        <Modal
-          title={
-            <>
-              {opened.authorName ?? "Нууц хүн"}
-              {opened.authorCompany && (
-                <small className={styles.companyBadge}>
-                  {opened.authorCompany}
-                </small>
-              )}
-            </>
-          }
-          onClose={() => setOpened(null)}
-        >
-          <div className={styles.letter}>
-            <span aria-hidden="true">
-              <OrnamentIcon kind={opened.kind} size={48} />
-            </span>
-            <p>{opened.message}</p>
+        <Modal title="Танд ирсэн захиа" onClose={() => setOpened(null)}>
+          {/* Захиа бичих үеийн цаастай ижил: дээд талд чимэглэл, To / шугамтай мөр / From */}
+          <div className={styles.paper}>
+            <div className={styles.paperBadge} aria-hidden="true">
+              <OrnamentIcon kind={opened.kind} size={58} />
+            </div>
+            <p className={styles.paperTo}>To. {session.user.name}</p>
+            <p className={styles.paperMessage}>{opened.message}</p>
+            <div className={styles.paperFoot}>
+              <p className={styles.paperFrom}>
+                From. {opened.authorName ?? "Нууц"}
+                {opened.authorCompany && (
+                  <span className={styles.paperCompany}>
+                    {" "}
+                    {`(${opened.authorCompany})`}
+                  </span>
+                )}
+              </p>
+            </div>
           </div>
         </Modal>
       )}
