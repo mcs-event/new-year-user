@@ -278,7 +278,7 @@ export default function CityShell({ children }: { children: ReactNode }) {
 }
 
 /** Бүтэн дэлгэцийн сегмент (тоолол, гацуур, хөтөлбөр, ширээ): толгой + буцах товч */
-export function ScreenFrame({ id, hideBack = false, children }: { id: BuildingId; hideBack?: boolean; children: ReactNode }) {
+export function ScreenFrame({ id, children }: { id: BuildingId; children: ReactNode }) {
   const { home } = useCity();
   const feature = featureById[id];
   return <>
@@ -287,7 +287,7 @@ export function ScreenFrame({ id, hideBack = false, children }: { id: BuildingId
     <section className={styles.screen}>
       <div className={styles.screenInner}>
         <header className={styles.screenHead}>
-          {!hideBack && <button className={styles.iconBtn} aria-label="Хот руу буцах" onClick={() => home(id)}><PixelIcon name="back" size={18} /></button>}
+          <button className={styles.iconBtn} aria-label="Хот руу буцах" onClick={() => home(id)}><PixelIcon name="back" size={18} /></button>
           <div><h1>{feature.title}</h1></div>
         </header>
         {children}
