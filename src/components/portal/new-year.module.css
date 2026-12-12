@@ -936,6 +936,8 @@
   bottom: var(--tabs-h);
   z-index: 14;
   overflow-y: auto;
+  /* Гацуурын туяа, захын чимэглэлийн нэр зэрэг чимэглэл дэлгэцээс гарвал хажуу тийш гүйлгэгдэхгүй */
+  overflow-x: hidden;
   padding: 16px 22px 36px;
   scroll-padding-block: 16px 36px;
   overscroll-behavior: contain;
