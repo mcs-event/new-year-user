@@ -34,7 +34,6 @@ export default function VisitTree({
     <>
       <header className={styles.heading}>
         <h2>{tree ? `${tree.owner.name}-ийн гацуур` : "Гацуур"}</h2>
-        <p>{tree ? `${tree.ornaments.length} чимэглэл` : " "}</p>
       </header>
 
       {error && <p role="alert" className={styles.error}>{error}</p>}

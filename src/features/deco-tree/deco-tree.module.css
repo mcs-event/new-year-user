@@ -4,14 +4,29 @@
 .heading { display: grid; gap: 2px; text-align: center; }
 .heading h2 { font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--warm); }
 .heading p { color: var(--muted); font-size: 14px; }
+/* Чимэглэлийн тоо: модны доор, алтан тоотой жижиг наалт.
+   Canvas-ын доод хэсэг (их биеийн доор) хоосон тул модны яг доор татна. */
+.count {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -18px;
+  padding: 3px 12px 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 211, 77, 0.35);
+  background: rgba(13, 26, 61, 0.6);
+  color: var(--warm);
+}
+.count b { font-family: var(--display); font-size: 18px; font-weight: 800; color: var(--gold); }
 
 /* ===== Гацуур ===== */
-/* Пиксел гацуур (PixelTree) — хэмжээ нь viewBox 100×120. Намхан дэлгэцэнд өндрөөр нь хязгаарлана. */
+/* Гацуур (PixelTree) — харьцаа нь 100×120. Намхан дэлгэцэнд өндрөөр нь хязгаарлана. */
 .tree {
   position: relative;
-  width: min(100%, 330px, 42dvh);
+  width: min(100%, 440px, 50dvh);
   aspect-ratio: 100 / 120;
-  margin: 12px auto 0;
+  margin: 0 auto;
 }
 
 .ornament {
@@ -19,8 +34,7 @@
   translate: -50% -50%;
   display: grid;
   justify-items: center;
-  gap: 2px;
-  min-width: 56px;
+  min-width: 66px;
   padding: 0;
   border: 0;
   background: none;
@@ -37,26 +51,27 @@
 .ornament span {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  font-size: 16px;
-  background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--glow) 13% 100%);
-  box-shadow: 0 0 0 2px rgba(13, 26, 61, 0.5), 0 0 12px var(--glow);
+  width: 66px;
+  height: 66px;
+  /* Дүрсийг өнгөт гэрэл тойрно (бөмбөлөг дэвсгэргүй) */
+  filter: drop-shadow(0 0 1px rgba(13, 26, 61, 0.9)) drop-shadow(0 0 6px var(--glow));
   transition: transform .15s;
 }
 .ornament:not(:disabled):active span { transform: scale(.9); }
-.ornament[data-mine] span { outline: 2px solid var(--gold); outline-offset: 3px; }
+.ornament[data-mine] span { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 50%; }
 .ornament small {
-  /* Нэр бүтнээрээ, нэг мөрөнд */
+  /* Нэр чимэглэлийн доод хэсэг дээр наалт шиг: бүтнээрээ, нэг мөрөнд */
+  position: relative;
+  margin-top: -20px;
   white-space: nowrap;
   font-size: 12px;
   font-weight: 800;
-  padding: 1px 8px;
+  padding: 1px 7px;
   border-radius: 8px;
-  background: var(--warm);
-  color: var(--sky-0);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  background: rgba(13, 26, 61, 0.85);
+  border: 1.5px solid var(--glow);
+  color: var(--warm);
+  box-shadow: 0 1px 4px rgba(4, 10, 28, 0.5);
 }
 .ornament:nth-of-type(even) { animation-delay: -1.6s; }
 
@@ -139,10 +154,12 @@
 }
 .counter { justify-self: end; margin-top: -8px; color: var(--muted); font-size: 12px; }
 
-.kindGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-@media (max-width: 360px) { .kindGrid { grid-template-columns: repeat(3, 1fr); } }
+/* 9 чимэглэл → 3×3; өндрийг бага байлгахын тулд товч өргөн тэгш өнцөгт */
+.kindGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .kindGrid button {
-  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
   border-radius: 12px;
   border: 2px solid transparent;
   background: rgba(13, 26, 61, 0.55);

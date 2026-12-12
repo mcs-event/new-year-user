@@ -5,7 +5,7 @@ import styles from "../deco-tree.module.css";
 export default function TreeSkeleton() {
   return (
     <div className={`${styles.tree} ${styles.skeleton}`} role="status" aria-label="Уншиж байна">
-      <PixelTree filled={0} />
+      <PixelTree />
     </div>
   );
 }

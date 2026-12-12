@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { PortalSession } from "@/lib/session";
 import { errorMessage, hangOrnament } from "../api";
 import { MESSAGE_MAX, ornamentKinds } from "../ornaments";
+import OrnamentIcon from "./OrnamentIcon";
 import type { Ornament, OrnamentKind } from "../types";
 import Modal from "./Modal";
 import styles from "../deco-tree.module.css";
@@ -51,10 +52,11 @@ export default function HangOrnamentDialog({
               type="button"
               role="radio"
               aria-checked={kind === item.kind}
+              aria-label={item.label}
               style={{ borderColor: kind === item.kind ? item.color : undefined }}
               onClick={() => setKind(item.kind)}
             >
-              {item.icon}
+              <OrnamentIcon kind={item.kind} size={56} />
             </button>
           ))}
         </div>
