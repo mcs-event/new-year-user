@@ -55,7 +55,13 @@ export default function MyTree({ session, onVisit }: { session: PortalSession; o
       )}
 
       {opened && (
-        <Modal title={opened.authorName ?? "Нууц хүн"} onClose={() => setOpened(null)}>
+        <Modal
+          title={<>
+            {opened.authorName ?? "Нууц хүн"}
+            {opened.authorCompany && <small className={styles.companyBadge}>{opened.authorCompany}</small>}
+          </>}
+          onClose={() => setOpened(null)}
+        >
           <div className={styles.letter}>
             <span aria-hidden="true">{ornamentStyle(opened.kind).icon}</span>
             <p>{opened.message}</p>

@@ -20,7 +20,7 @@
   display: grid;
   justify-items: center;
   gap: 2px;
-  width: 56px;
+  min-width: 56px;
   padding: 0;
   border: 0;
   background: none;
@@ -29,6 +29,10 @@
   animation: sway 3.2s ease-in-out infinite alternate;
 }
 .ornament:disabled { cursor: default; }
+/* Урт нэрүүд хөршийнхөө шошгыг давхарлавал дарсан/сонгосныг нь дээр гаргана */
+.ornament:hover,
+.ornament:focus-visible,
+.ornament:active { z-index: 1; }
 .ornament:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 12px; }
 .ornament span {
   display: grid;
@@ -44,10 +48,8 @@
 .ornament:not(:disabled):active span { transform: scale(.9); }
 .ornament[data-mine] span { outline: 2px solid var(--gold); outline-offset: 3px; }
 .ornament small {
-  max-width: 100%;
-  overflow: hidden;
+  /* Нэр бүтнээрээ, нэг мөрөнд */
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 12px;
   font-weight: 800;
   padding: 1px 8px;
@@ -155,6 +157,49 @@
 .letter { display: grid; justify-items: center; gap: 12px; text-align: center; }
 .letter span { font-size: 36px; }
 .letter p { line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.companyBadge {
+  /* Захианы гарчигт нэрийн хажууд */
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: middle;
+  font-family: var(--body);
+  padding: 3px 12px;
+  border: 1.5px solid var(--gold);
+  border-radius: 999px;
+  background: rgba(232, 181, 74, 0.2);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* Компанийн шүүлтүүр — admin.module.css-ийн chips-тэй ижил харагдана */
+.chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.chips button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(255, 241, 214, 0.3);
+  border-radius: 999px;
+  background: none;
+  color: var(--warm);
+  font: 800 14px var(--body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chips button small { color: var(--muted); font-weight: 600; }
+.chips button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: rgba(232, 181, 74, 0.2);
+  color: var(--gold);
+}
 
 .people {
   list-style: none;

@@ -7,6 +7,8 @@ export type Ornament = {
   kind: OrnamentKind;
   /** Нэрээ нуусан бол null */
   authorName: string | null;
+  /** Илгээгчийн компани (TPG, MCST…); нэрээ нуусан эсвэл мэдэгдэхгүй бол null */
+  authorCompany: string | null;
   /** Зөвхөн модны эзэнд ирнэ — бусдад undefined */
   message?: string;
   createdAt: string;
@@ -19,6 +21,6 @@ export type Tree = {
   myOrnamentId: string | null;
 };
 
-export type Person = { id: string; name: string; email: string; ornamentCount: number };
+export type Person = { id: string; name: string; email: string; company: string | null; ornamentCount: number };
 
 export type NewOrnament = { kind: OrnamentKind; message: string; anonymous: boolean };

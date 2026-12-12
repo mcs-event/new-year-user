@@ -7,7 +7,7 @@ import type { Person } from "../types";
 import Modal from "./Modal";
 import styles from "../deco-tree.module.css";
 
-/** Хамт олны модыг нэр эсвэл имэйлээр хайж очих */
+/** Хамт олны модыг компаниар шүүж, нэр эсвэл имэйлээр хайж очих */
 export default function PeopleDialog({
   session,
   onClose,
@@ -20,6 +20,8 @@ export default function PeopleDialog({
   const [people, setPeople] = useState<Person[] | null>(null);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  /** null = бүх компани */
+  const [company, setCompany] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -29,9 +31,18 @@ export default function PeopleDialog({
     return () => { active = false; };
   }, [session]);
 
+  // Компаниуд хүний тоогоороо, олон хүнтэй нь эхэнд
+  const companyCounts = new Map<string, number>();
+  for (const person of people ?? []) {
+    if (person.company) companyCounts.set(person.company, (companyCounts.get(person.company) ?? 0) + 1);
+  }
+  const companies = [...companyCounts].sort((left, right) => right[1] - left[1]);
+
   const search = query.trim().toLowerCase();
   const matches = (people ?? []).filter(
-    (person) => person.name.toLowerCase().includes(search) || person.email.toLowerCase().includes(search),
+    (person) =>
+      (company === null || person.company === company) &&
+      (person.name.toLowerCase().includes(search) || person.email.toLowerCase().includes(search)),
   );
 
   return (
@@ -43,6 +54,18 @@ export default function PeopleDialog({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
+      {companies.length > 1 && (
+        <div className={styles.chips} role="group" aria-label="Компаниар шүүх">
+          <button type="button" aria-pressed={company === null} onClick={() => setCompany(null)}>
+            Бүгд
+          </button>
+          {companies.map(([name, count]) => (
+            <button key={name} type="button" aria-pressed={company === name} onClick={() => setCompany(name)}>
+              {name} <small>{count}</small>
+            </button>
+          ))}
+        </div>
+      )}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       {!people && !error && (
         <ul className={styles.people} role="status" aria-label="Уншиж байна">

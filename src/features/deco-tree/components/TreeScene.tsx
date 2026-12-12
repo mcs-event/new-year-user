@@ -6,6 +6,12 @@ import { ornamentStyle, SLOTS } from "../ornaments";
 import type { Ornament } from "../types";
 import styles from "../deco-tree.module.css";
 
+/** "Овог Нэр" → "Нэр" (backend-ийн splitName-тэй ижил: эхний үг овог). Нэг үгтэй бол хэвээр. */
+function firstNameOf(fullName: string) {
+  const [first, ...rest] = fullName.trim().split(/\s+/);
+  return rest.length ? rest.join(" ") : first;
+}
+
 /** Гацуур + чимэглэлүүд. onOpen өгвөл чимэглэл дээр дарж захидал нээнэ. */
 export default function TreeScene({
   ornaments,
@@ -29,6 +35,7 @@ export default function TreeScene({
           const [x, y] = SLOTS[index];
           const { icon, color } = ornamentStyle(ornament.kind);
           const author = ornament.authorName ?? "Нууц";
+          const label = ornament.authorName ? firstNameOf(ornament.authorName) : "Нууц";
           return (
             <button
               key={ornament.id}
@@ -41,7 +48,7 @@ export default function TreeScene({
               aria-label={`${author}-ийн чимэглэл`}
             >
               <span aria-hidden="true">{icon}</span>
-              <small>{author}</small>
+              <small>{label}</small>
             </button>
           );
         })}
