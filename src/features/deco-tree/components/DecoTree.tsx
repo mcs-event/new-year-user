@@ -17,7 +17,7 @@ export default function DecoTree({
   const [ownerId, setOwnerId] = useState<string | null>(initialOwnerId);
 
   if (ownerId && ownerId !== session.user.id) {
-    return <VisitTree key={ownerId} session={session} ownerId={ownerId} onBack={() => setOwnerId(null)} />;
+    return <VisitTree key={ownerId} session={session} ownerId={ownerId} onBack={() => setOwnerId(null)} onVisit={setOwnerId} />;
   }
   return <MyTree session={session} onVisit={setOwnerId} />;
 }

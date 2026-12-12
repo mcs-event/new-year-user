@@ -55,7 +55,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="mn" className={`${manrope.variable} ${jakarta.variable} ${lobster.variable} ${caveat.variable} h-full antialiased`}>
-      <body className="min-h-full"><SessionProvider>{children}</SessionProvider></body>
+      {/* Browser extension-ууд (жишээ нь ColorZilla-гийн cz-shortcut-listen) body-д attribute нэмдэг тул
+          hydration mismatch гарна. suppressHydrationWarning нь зөвхөн энэ элементийн attribute-д үйлчилнэ, хүүхдүүдэд биш. */}
+      <body className="min-h-full" suppressHydrationWarning><SessionProvider>{children}</SessionProvider></body>
     </html>
   );
 }

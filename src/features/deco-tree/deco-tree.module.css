@@ -4,14 +4,29 @@
 .heading { display: grid; gap: 2px; text-align: center; }
 .heading h2 { font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--warm); }
 .heading p { color: var(--muted); font-size: 14px; }
+/* Чимэглэлийн тоо: модны доор, алтан тоотой жижиг наалт.
+   Canvas-ын доод хэсэг (их биеийн доор) хоосон тул модны яг доор татна. */
+.count {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -18px;
+  padding: 3px 12px 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 211, 77, 0.35);
+  background: rgba(13, 26, 61, 0.6);
+  color: var(--warm);
+}
+.count b { font-family: var(--display); font-size: 18px; font-weight: 800; color: var(--gold); }
 
 /* ===== Гацуур ===== */
-/* Пиксел гацуур (PixelTree) — хэмжээ нь viewBox 100×120. Намхан дэлгэцэнд өндрөөр нь хязгаарлана. */
+/* Гацуур (PixelTree) — харьцаа нь 100×120. Намхан дэлгэцэнд өндрөөр нь хязгаарлана. */
 .tree {
   position: relative;
-  width: min(100%, 330px, 42dvh);
+  width: min(100%, 440px, 50dvh);
   aspect-ratio: 100 / 120;
-  margin: 12px auto 0;
+  margin: 0 auto;
 }
 
 .ornament {
@@ -19,8 +34,7 @@
   translate: -50% -50%;
   display: grid;
   justify-items: center;
-  gap: 2px;
-  width: 56px;
+  min-width: 66px;
   padding: 0;
   border: 0;
   background: none;
@@ -29,32 +43,38 @@
   animation: sway 3.2s ease-in-out infinite alternate;
 }
 .ornament:disabled { cursor: default; }
+/* Урт нэрүүд хөршийнхөө шошгыг давхарлавал дарсан/сонгосныг нь дээр гаргана */
+.ornament:hover,
+.ornament:focus-visible,
+.ornament:active { z-index: 1; }
 .ornament:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 12px; }
 .ornament span {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  font-size: 16px;
-  background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--glow) 13% 100%);
-  box-shadow: 0 0 0 2px rgba(13, 26, 61, 0.5), 0 0 12px var(--glow);
+  width: 66px;
+  height: 66px;
+  /* Дүрсийг өнгөт гэрэл бага зэрэг тойрно — хар хүрээтэй чимэглэлд хүчтэй гэрэл хэрэггүй */
+  filter: drop-shadow(0 0 1px rgba(13, 26, 61, 0.9)) drop-shadow(0 0 3px var(--glow));
   transition: transform .15s;
 }
 .ornament:not(:disabled):active span { transform: scale(.9); }
-.ornament[data-mine] span { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* Өөрийн чимэглэл: дугуй хүрээ биш, дүрсийнхээ хэлбэрийг дагасан алтан гэрэл */
+.ornament[data-mine] span {
+  filter: drop-shadow(0 0 1px rgba(13, 26, 61, 0.9)) drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 7px var(--gold));
+}
 .ornament small {
-  max-width: 100%;
-  overflow: hidden;
+  /* Нэр чимэглэлийн доод хэсэг дээр наалт шиг: бүтнээрээ, нэг мөрөнд */
+  position: relative;
+  margin-top: -20px;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 12px;
   font-weight: 800;
-  padding: 1px 8px;
+  padding: 1px 7px;
   border-radius: 8px;
-  background: var(--warm);
-  color: var(--sky-0);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  background: rgba(13, 26, 61, 0.85);
+  border: 1.5px solid var(--glow);
+  color: var(--warm);
+  box-shadow: 0 1px 4px rgba(4, 10, 28, 0.5);
 }
 .ornament:nth-of-type(even) { animation-delay: -1.6s; }
 
@@ -63,6 +83,8 @@
 
 .pager { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--muted); }
 .pager button {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 14px;
@@ -76,6 +98,8 @@
 
 /* ===== Товчнууд — порталын .primary/.secondary-тэй ижил ===== */
 .actions { display: grid; gap: 10px; }
+/* Алхам хоорондын товчнууд: Буцах (жижиг) + үндсэн үйлдэл (том) */
+.stepButtons { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 
 .primary, .secondary {
   display: inline-flex;
@@ -122,7 +146,30 @@
 .modal::backdrop { background: rgba(5, 10, 26, 0.72); backdrop-filter: blur(4px); }
 .modal header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .modal h2 { font-family: var(--display); font-size: 20px; font-weight: 800; }
-.modal header button { min-width: 44px; min-height: 44px; border: 0; background: none; color: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+.modal header .close {
+  /* Хаах товч: дугуй, бүдэг хүрээтэй; hover/focus үед алтан болно. Дарах талбай 44px хэвээр (::before) */
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 241, 214, 0.08);
+  color: var(--warm);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.modal header .close::before { content: ""; position: absolute; inset: -4px; }
+.modal header .close:hover, .modal header .close:focus-visible {
+  border-color: var(--gold);
+  background: rgba(232, 181, 74, 0.18);
+  color: var(--gold);
+  transform: rotate(90deg);
+  outline: none;
+}
+.modal header .close:active { transform: rotate(90deg) scale(0.92); }
 
 .form { display: grid; gap: 12px; }
 .form textarea, .search {
@@ -135,12 +182,13 @@
   font: inherit;
   resize: none;
 }
-.counter { justify-self: end; margin-top: -8px; color: var(--muted); font-size: 12px; }
 
-.kindGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-@media (max-width: 360px) { .kindGrid { grid-template-columns: repeat(3, 1fr); } }
+/* 9 чимэглэл → 3×3; өндрийг бага байлгахын тулд товч өргөн тэгш өнцөгт */
+.kindGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .kindGrid button {
-  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
   border-radius: 12px;
   border: 2px solid transparent;
   background: rgba(13, 26, 61, 0.55);
@@ -149,12 +197,115 @@
 }
 .kindGrid button[aria-checked="true"] { background: var(--sky-0); }
 
+/* Чимэглэл өлгөх 2 алхам */
+.step { text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; }
+.chosenLabel { margin-top: -4px; text-align: center; color: var(--warm); font-weight: 700; }
+/* Захиа бичих цаас: аппын бараан өнгөтэй карт, алтан тасархай хүрээ, дээд талд нь сонгосон чимэглэл, шугамтай мөрүүд */
+.paper {
+  position: relative;
+  margin-top: 44px;
+  padding: 50px 22px 16px;
+  border-radius: 24px;
+  background: rgba(13, 26, 61, 0.55);
+  color: var(--warm);
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 2px dashed var(--gold);
+  border-radius: 18px;
+  pointer-events: none;
+}
+.paperBadge {
+  position: absolute;
+  top: -42px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  background: var(--sky-0);
+  cursor: pointer;
+}
+.paperBadge span {
+  position: absolute;
+  right: -12px;
+  bottom: -4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--sky-0);
+  font-size: 11px;
+  font-weight: 800;
+}
+.paperTo, .paperFrom { position: relative; font-family: var(--display); font-size: 18px; font-weight: 800; color: var(--gold); }
+.form .paperText {
+  position: relative;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 27px, rgba(255, 241, 214, 0.16) 27px 28px);
+  background-attachment: local;
+  color: var(--warm);
+  font-size: 16px;
+  line-height: 28px;
+}
+/* Ирсэн захиаг унших үед: бичих үеийн textarea-тай ижил шугамтай мөр */
+.paperMessage {
+  position: relative;
+  margin-top: 6px;
+  min-height: 140px;
+  background: repeating-linear-gradient(transparent 0 27px, rgba(255, 241, 214, 0.16) 27px 28px);
+  color: var(--warm);
+  font-size: 16px;
+  line-height: 28px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+div.paperBadge { cursor: default; }
+/* Илгээгчийн компани: нэрийн хажууд энгийн текстээр, нэртэйгээ ижил алтан өнгөтэй, арай жижиг */
+.paperCompany { color: var(--gold); font-family: var(--body); font-size: 15px; font-weight: 700; }
+.paperText::placeholder { color: var(--muted); }
+.paperText:focus { outline: none; }
+.paperFoot { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.paperFoot small { color: var(--muted); font-size: 12px; font-weight: 700; }
+
 .check { display: flex; align-items: center; gap: 8px; font-size: 15px; }
 .check input { width: 18px; height: 18px; accent-color: var(--gold); }
 
-.letter { display: grid; justify-items: center; gap: 12px; text-align: center; }
-.letter span { font-size: 36px; }
-.letter p { line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Компанийн шүүлтүүр — admin.module.css-ийн chips-тэй ижил харагдана */
+.chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.chips button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(255, 241, 214, 0.3);
+  border-radius: 999px;
+  background: none;
+  color: var(--warm);
+  font: 800 14px var(--body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chips button small { color: var(--muted); font-weight: 600; }
+.chips button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: rgba(232, 181, 74, 0.2);
+  color: var(--gold);
+}
 
 .people {
   list-style: none;
