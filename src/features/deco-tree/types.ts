@@ -1,6 +1,6 @@
 // Deco My Tree — backend API-тай тохирсон төрлүүд (contract: ./README.md)
 
-export type OrnamentKind = "bauble" | "star" | "bell" | "gift" | "candy" | "snow" | "hat" | "champagne" | "money";
+export type OrnamentKind = "candy" | "snowman" | "stocking" | "bauble" | "wreath" | "cake" | "gingerbread" | "bow" | "money";
 
 export type Ornament = {
   id: string;
