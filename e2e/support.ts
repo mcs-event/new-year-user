@@ -102,7 +102,6 @@ export async function openCity(page: Page, player: Player, opts: { showAnswer: b
   await page.addInitScript(
     ({ session, now, showAnswer }) => {
       localStorage.setItem("newYearSession", JSON.stringify(session));
-      sessionStorage.setItem("mcstnSplashSeen", "1");
       if (!sessionStorage.getItem("mcstnDevNow")) {
         sessionStorage.setItem("mcstnDevNow", JSON.stringify({ iso: now, setAt: Date.now() }));
       }

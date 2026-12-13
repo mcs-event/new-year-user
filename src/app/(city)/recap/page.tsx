@@ -7,9 +7,9 @@ import Wrapped from "@/components/portal/Wrapped";
 
 // 2026 оны тойм (Хүүхдийн ордон): хотын дээр гарах dialog
 export default function RecapPage() {
-  const { profile, table } = useSession();
+  const { profile } = useSession();
   const { home } = useCity();
   if (!profile) return null;
-  const { hiredOn, highlights, sample } = recapData(profile);
-  return <Wrapped name={profile.name} table={table} hiredOn={hiredOn} highlights={highlights} sample={sample} company={profile.company} department={profile.department} position={profile.position} wrapUps={profile.wrapUps} close={() => home("hall")} />;
+  const { sample } = recapData(profile);
+  return <Wrapped sample={sample} close={() => home("hall")} />;
 }

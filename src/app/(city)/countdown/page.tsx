@@ -3,12 +3,7 @@
 import type { CSSProperties } from "react";
 import { ScreenFrame, useCity } from "@/components/portal/CityShell";
 import { BigCountdown } from "@/components/portal/Countdown";
-import {
-  noBreak,
-  recapData,
-  Sample,
-  tenure,
-} from "@/components/portal/profile";
+import { noBreak } from "@/components/portal/profile";
 import { useSession } from "@/components/portal/SessionProvider";
 import styles from "@/components/portal/new-year.module.css";
 
@@ -34,15 +29,6 @@ export default function CountdownPage() {
           </h2>
           {/* <p>{profile.company} · 00:00-д хот бүхэлдээ гэрэлтэнэ ✦</p> */}
         </div>
-      </section>
-      <section className={styles.card}>
-        <div className={styles.cardHead}>
-          <h3>Ажилласан хугацаа</h3>
-          {!profile.hiredOn && <Sample />}
-        </div>
-        <strong className={styles.metric}>
-          {tenure(recapData(profile).hiredOn)}
-        </strong>
       </section>
       <button className={styles.secondary} onClick={startMidnight}>
         ✦ Салют буудуулах ✦

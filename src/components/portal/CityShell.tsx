@@ -12,7 +12,7 @@ import { mn } from "@/locales/mn";
 import { newYear, pad, showStart, splitTime, useCountdown } from "./Countdown";
 import { featureById, featureForPath, labels, safeNext, snowPaths, tabFeatures } from "./routes";
 import { sessionKey, useSession } from "./SessionProvider";
-import { Curtain, LitTitle, Splash, StageFrame, Sweep, type CurtainPhase } from "./ShowSet";
+import { Curtain, LitTitle, StageFrame, Sweep, type CurtainPhase } from "./ShowSet";
 import Snow from "./Snow";
 import styles from "./new-year.module.css";
 
@@ -24,7 +24,6 @@ const CityScene = dynamic(() => import("@/components/city/CityScene"), {
   loading: () => <div className={styles.cityLoading} />,
 });
 
-const splashKey = "mcstnSplashSeen";
 /** The sound button's last setting on this phone (default off) */
 const SOUND_KEY = "mcstnSound";
 
@@ -88,8 +87,7 @@ export default function CityShell({ children }: { children: ReactNode }) {
   const [night, setNight] = useState(true);
   const [sound, setSound] = useState(false);
   const [midnightKey, setMidnightKey] = useState(0);
-  const [splash, setSplash] = useState(true);
-  const [curtain, setCurtain] = useState<{ key: number; phase: CurtainPhase } | null>(null);
+  const [curtain, setCurtain] = useState<{ key: number; phase: CurtainPhase } | null>({ key: 0, phase: "wait" });
   const curtainTimer = useRef(0);
   /** Хүлээж буй route (pathname); тэр нь render болмогц хөшиг нээгдэнэ */
   const pending = useRef<string | null>(null);
@@ -131,19 +129,6 @@ export default function CityShell({ children }: { children: ReactNode }) {
       router.replace(here === "/" ? "/login" : `/login?next=${encodeURIComponent(here)}`);
     }
   }, [ready, profile, isLogin, router]);
-
-  // Splash нэг session-д нэг л удаа
-  useEffect(() => {
-    if (!ready) return;
-    let seen = false;
-    try { seen = !!sessionStorage.getItem(splashKey); } catch { /* sessionStorage хаалттай */ }
-    if (seen) void Promise.resolve().then(() => setSplash(false));
-  }, [ready]);
-
-  function endSplash() {
-    try { sessionStorage.setItem(splashKey, "1"); } catch { /* хадгалах боломжгүй */ }
-    setSplash(false);
-  }
 
   const curtainAfter = useCallback((ms: number, next: () => void) => {
     window.clearTimeout(curtainTimer.current);
@@ -229,10 +214,18 @@ export default function CityShell({ children }: { children: ReactNode }) {
   }
 
   const signedIn = !!profile;
-  const showTabs = !splash && signedIn && !isLogin;
+  const showTabs = signedIn && !isLogin;
   const snow = !signedIn || snowPaths.some((p) => underPath(pathname, p));
   // Нэвтрэлт шийдэгдэх хүртэл (эсвэл redirect хийж байх үед) хуудсыг харуулахгүй
   const showPage = ready && (isLogin ? !profile : signedIn);
+
+  // Эхний ачаалалд хөшиг хаалттай байна. Нэвтрэлт, redirect дуусаж хуудсыг зурмагц нээнэ.
+  useEffect(() => {
+    if (!showPage || curtain?.key !== 0 || curtain.phase !== "wait") return;
+    let second = 0;
+    const first = requestAnimationFrame(() => { second = requestAnimationFrame(openCurtain); });
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
+  }, [curtain, showPage, openCurtain]);
 
   return <CityContext.Provider value={{ selected, select: setPicked, sheetCollapsed, closeSheet, restoreSheet, go, open, home, startMidnight, sound, seconds, party, onAir, dusk }}>
     <main className={styles.app} data-night={night || undefined}>
@@ -241,38 +234,35 @@ export default function CityShell({ children }: { children: ReactNode }) {
         interactive={signedIn && isHome} showStart={newYear} newYear={newYear} labels={labels} onSelect={setPicked} />
       {snow && <Snow />}
       <StageFrame hasTabs={showTabs} />
-      {!splash && <>
-        {signedIn && isHome && <div className={styles.titleRow}><LitTitle size="sm" /></div>}
+      {signedIn && isHome && <div className={styles.titleRow}><LitTitle size="sm" /></div>}
 
-        <header className={styles.top}>
-          <div className={styles.chip} role="timer" aria-label={mn.show.countdown}>
-            <PixelIcon name="snow" size={18} />{chipText(party)}
-          </div>
-          <div className={styles.topRight}>
-            {signedIn && <>
-              <span id="dev-slot" className={styles.devSlot} />
-              <button className={styles.iconBtn} aria-pressed={night} aria-label={night ? "Өдрийн горим" : "Шөнийн горим"} onClick={() => setNight((n) => !n)}>
-                <PixelIcon name={night ? "sun" : "moon"} size={20} />
-              </button>
-              <button className={styles.iconBtn} aria-pressed={sound} aria-label={sound ? mn.show.soundOff : mn.show.soundOn} title={sound ? mn.show.soundOff : mn.show.soundOn} onClick={() => setSound((s) => !s)}>
-                <PixelIcon name={sound ? "soundOn" : "soundOff"} size={20} />
-              </button>
-              <button className={styles.iconBtn} aria-label="Гарах" onClick={signOut}><PixelIcon name="exit" size={20} /></button>
-            </>}
-          </div>
-        </header>
+      <header className={styles.top}>
+        <div className={styles.chip} role="timer" aria-label={mn.show.countdown}>
+          <PixelIcon name="snow" size={18} />{chipText(party)}
+        </div>
+        <div className={styles.topRight}>
+          {signedIn && <>
+            <span id="dev-slot" className={styles.devSlot} />
+            <button className={styles.iconBtn} aria-pressed={night} aria-label={night ? "Өдрийн горим" : "Шөнийн горим"} onClick={() => setNight((n) => !n)}>
+              <PixelIcon name={night ? "sun" : "moon"} size={20} />
+            </button>
+            <button className={styles.iconBtn} aria-pressed={sound} aria-label={sound ? mn.show.soundOff : mn.show.soundOn} title={sound ? mn.show.soundOff : mn.show.soundOn} onClick={() => setSound((s) => !s)}>
+              <PixelIcon name={sound ? "soundOn" : "soundOff"} size={20} />
+            </button>
+            <button className={styles.iconBtn} aria-label="Гарах" onClick={signOut}><PixelIcon name="exit" size={20} /></button>
+          </>}
+        </div>
+      </header>
 
-        {showPage ? children : <p role="status" className={styles.status}>Уншиж байна…</p>}
+      {showPage ? children : <p role="status" className={styles.status}>Уншиж байна…</p>}
 
-        {showTabs && <nav className={styles.tabs} aria-label="Баярын хот">
-          {tabFeatures.map((f) => <button key={f.id} aria-current={selected === f.id || undefined} onClick={() => tabClick(f.id)}>
-            <PixelIcon name={f.icon} size={22} /><span>{f.tab}</span>
-          </button>)}
-        </nav>}
-        {signedIn && session?.user.dev && !preview && <DevPanel token={session.token} email={session.user.email} sessionKey={sessionKey} />}
-      </>}
-      {curtain && <Curtain key={curtain.key} phase={curtain.phase} />}
-      {splash && <Splash onDone={endSplash} />}
+      {showTabs && <nav className={styles.tabs} aria-label="Баярын хот">
+        {tabFeatures.map((f) => <button key={f.id} aria-current={selected === f.id || undefined} onClick={() => tabClick(f.id)}>
+          <PixelIcon name={f.icon} size={22} /><span>{f.tab}</span>
+        </button>)}
+      </nav>}
+      {signedIn && session?.user.dev && !preview && <DevPanel token={session.token} email={session.user.email} sessionKey={sessionKey} />}
+      {curtain && <Curtain key={curtain.key} phase={curtain.phase} showWaitIndicator={curtain.key !== 0} />}
     </main>
   </CityContext.Provider>;
 }
