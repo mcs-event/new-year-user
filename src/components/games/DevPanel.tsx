@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { devCleanFuture, devClear, devFill, devLogin, devReset, devSchedule, devUsers, getDevAnswer, getDevNow, getDevReveal, setDevAnswer, setDevNow, setDevReveal, type GameType } from "@/lib/games";
+import { storeSession, type PortalSession } from "@/lib/session";
 import { dateLabel, gameNames, mn } from "@/locales/mn";
 import styles from "./games.module.css";
 
@@ -18,7 +19,7 @@ const ubParts = (iso: string) => {
  * Floating developer tools (GAMES_SPEC §11). Shown only to admins and test accounts
  * (session.user.dev); the API refuses its endpoints for everyone else.
  */
-export default function DevPanel({ token, email, sessionKey }: { token: string; email: string; sessionKey: string }) {
+export default function DevPanel({ token, email }: { token: string; email: string }) {
   const [users, setUsers] = useState<{ id: string; name: string; email: string }[] | null>(null);
   const [open, setOpen] = useState(false);
   const [override, setOverride] = useState<string | null>(null);
@@ -62,8 +63,8 @@ export default function DevPanel({ token, email, sessionKey }: { token: string; 
   }
 
   async function switchUser(next: string) {
-    const session = await devLogin(token, next);
-    localStorage.setItem(sessionKey, JSON.stringify(session));
+    const session = await devLogin(token, next) as PortalSession;
+    storeSession(session);
     window.location.reload();
   }
 

@@ -11,6 +11,8 @@ export type Feature = {
   title: string;
   line: string;
   action: string;
+  /** Түгжээтэй: цэсэнд цоож + "Удахгүй", дэлгэц нь "Тун удахгүй" хөшиг */
+  soon?: boolean;
 };
 
 export const features: Feature[] = [
@@ -49,6 +51,7 @@ export const features: Feature[] = [
     title: "Wrap Up",
     line: "Өнгөрсөн жилийн ололт амжилтуудыг эргэн нэг санацгаая.",
     action: "Эргэн санах",
+    soon: true,
   },
   {
     id: "neighbour",

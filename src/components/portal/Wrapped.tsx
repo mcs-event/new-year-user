@@ -4,8 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import PixelIcon from "@/components/city/PixelIcon";
 import { companyStories } from "./companyStories";
-import { EmStoryArt, EmStickers } from "./EmStoryArt";
-import { SchoolGraphic, SchoolStickers } from "./SchoolStoryArt";
+import RecapCitySlide from "./RecapCitySlide";
 import { recapData, Sample } from "./profile";
 import PersonalRecapSlides, { personalSlideCount } from "./PersonalRecapSlides";
 import type { Profile } from "./SessionProvider";
@@ -58,8 +57,8 @@ export default function Wrapped({ profile, table, close }: { profile: Profile; t
         data-seen={index < active || undefined} onClick={() => showSlide(index)} />)}
     </nav>
     <div ref={scroller} className={styles.slides}>
-      <section data-index={0} className={styles.slide} data-variant="intro">
-        <div className={styles.intro}>
+      <RecapCitySlide index={0} total={slideCount} active={active === 0} kind="cover">
+        <div className={styles.recapCover}>
           <Image className={styles.introLogo} src="/recap/season5-logo.webp" width={1390} height={1262} priority
             alt="MCSTech Night Show, 5th season · presented by TechPack" />
           {sample && <Sample>Жишээ өгөгдөл</Sample>}
@@ -67,26 +66,22 @@ export default function Wrapped({ profile, table, close }: { profile: Profile; t
         <button type="button" className={styles.recapNext} aria-label="Дараагийн слайд" onClick={() => showSlide(1)}>
           <PixelIcon name="chevronUp" size={20} />
         </button>
-      </section>
-      {companySlides.map(({ company, logo, theme, topic, text, lead, emphasis }, index) => {
+      </RecapCitySlide>
+      {companySlides.map(({ company, logo, topic, text, lead, emphasis }, index) => {
         const detail = text.slice(lead.length);
         const highlightAt = emphasis ? detail.indexOf(emphasis) : -1;
-        return <section key={`${company}-${topic}`} data-index={index + 1} className={styles.slide}
-          data-variant="company" data-theme={theme} data-topic={topic} data-current={active === index + 1 || undefined}>
-          <article className={styles.companyStory}>
-            {theme === "eschool" ? <SchoolStickers topic={topic} /> : <EmStickers topic={topic} />}
-            <div className={styles.companyLogo}><Image {...logo} alt={company} /></div>
-            {theme === "eschool" ? <SchoolGraphic topic={topic} /> : <EmStoryArt topic={topic} />}
-            <p className={styles.companyStoryText}>
-              <span className={styles.companyStoryLead}>{lead}</span>
-              {emphasis && highlightAt >= 0
-                ? <>{detail.slice(0, highlightAt)}<strong>{emphasis}</strong>{detail.slice(highlightAt + emphasis.length)}</>
-                : detail}
-            </p>
-          </article>
-        </section>;
+        return <RecapCitySlide key={`${company}-${topic}`} index={index + 1} total={slideCount}
+          active={active === index + 1} kind="company">
+          <div className={styles.companyLogo}><Image {...logo} alt={company} /></div>
+          <p className={styles.companyStoryText}>
+            <span className={styles.companyStoryLead}>{lead}</span>
+            {emphasis && highlightAt >= 0
+              ? <>{detail.slice(0, highlightAt)}<strong>{emphasis}</strong>{detail.slice(highlightAt + emphasis.length)}</>
+              : detail}
+          </p>
+        </RecapCitySlide>;
       })}
-      <PersonalRecapSlides profile={profile} table={table} startIndex={personalStart} active={active} close={close} />
+      <PersonalRecapSlides profile={profile} table={table} startIndex={personalStart} slideCount={slideCount} active={active} close={close} />
     </div>
   </dialog>;
 }

@@ -28,6 +28,7 @@ export default defineConfig({
   webServer: [
     {
       command: "npm run start:dev",
+      env: { E2E_GAME_OVERRIDES: "true" },
       cwd: "../new-year-backend",
       url: `${API}/games/leaderboard`,
       reuseExistingServer: true,

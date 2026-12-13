@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import PixelIcon from "@/components/city/PixelIcon";
-import FarewellSlide, { Skyline } from "./FarewellSlide";
+import FarewellSlide from "./FarewellSlide";
+import RecapCitySlide from "./RecapCitySlide";
 import { noBreak, recapData, Sample, tenure, tenureMonths } from "./profile";
 import type { Profile } from "./SessionProvider";
 import { LitTitle } from "./ShowSet";
@@ -37,10 +38,11 @@ function StatText({ text, active }: { text: string; active: boolean }) {
   return <>{text.slice(0, match.index)}<b className={styles.statNumber}><CountUp to={Number(match[1])} active={active} /></b>{text.slice(match.index + match[1].length)}</>;
 }
 
-export default function PersonalRecapSlides({ profile, table, startIndex, active, close }: {
+export default function PersonalRecapSlides({ profile, table, startIndex, slideCount, active, close }: {
   profile: Profile;
   table: number | null;
   startIndex: number;
+  slideCount: number;
   active: number;
   close: () => void;
 }) {
@@ -49,7 +51,7 @@ export default function PersonalRecapSlides({ profile, table, startIndex, active
   const [copied, setCopied] = useState(false);
   const months = tenureMonths(hiredOn);
   const joined = joinedChapter(hiredOn);
-  const total = personalSlideCount(profile) + 1;
+  const personalCount = personalSlideCount(profile);
 
   async function share() {
     const text = `${name}: MCSTechNight ${YEAR}-ийн тусгай зочин. ${company}-д ${tenure(hiredOn)}. ✦`;
@@ -59,12 +61,12 @@ export default function PersonalRecapSlides({ profile, table, startIndex, active
     } catch { /* хэрэглэгч цуцалсан */ }
   }
 
-  const slide = (number: number, body: ReactNode) => <section key={number}
-    data-index={startIndex + number - 1} className={styles.slide}
-    style={{ "--t": `${Math.round((number / (total - 1)) * 100)}%` } as CSSProperties}>
-    <div className={styles.slideCard}>{body}</div>
-    <Skyline n={Math.min(5, Math.max(1, number - 1))} />
-  </section>;
+  const slide = (number: number, body: ReactNode) => {
+    const index = startIndex + number - 1;
+    return <RecapCitySlide key={number} index={index} total={slideCount} active={active === index}>
+      {body}
+    </RecapCitySlide>;
+  };
 
   return <>
       {slide(1, <>
@@ -96,8 +98,8 @@ export default function PersonalRecapSlides({ profile, table, startIndex, active
           ? <ul className={styles.seasonList}>{people.map((person, i) => <li key={i}>{person}</li>)}</ul>
           : <p>Тантай ижил хүн энэ бүлэгт алга.</p>}
       </>))}
-      <FarewellSlide name={name} index={startIndex + total - 3} />
-      {slide(total - 1, <div className={styles.shareCard}>
+      <FarewellSlide name={name} index={startIndex + personalCount - 2} active={active === startIndex + personalCount - 2} />
+      {slide(personalCount, <div className={styles.shareCard}>
         <LitTitle size="md" />
         <p className={styles.kicker}>Special guest</p>
         <strong className={styles.shareName}>{noBreak(name)}</strong>

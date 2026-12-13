@@ -7,17 +7,39 @@ import portal from "@/components/portal/new-year.module.css";
 import styles from "./password-admin.module.css";
 
 // Админы ганц дэлгэц: хэрэглэгчийг имэйлээр хайж олоод нэр, нууц үгийг нь тохируулж өгнө.
+// Дээд талд "Нууц үгээ мартсан" дарсан хэрэглэгчдийн хүсэлтүүд (30 секунд тутам шинэчилнэ).
 // Эрхийг сервер хүсэлт бүрт шалгана (AdminGuard).
 
 const t = mn.passwordAdmin;
 type Found = { id: string; name: string; email: string; admin: boolean; hasPassword: boolean };
+type ResetRequest = Found & { requestedAt: string };
+
+const when = (iso: string) => new Date(iso).toLocaleString("mn-MN", {
+  month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+});
+
+/** Хүсэлтүүдийг 30 секунд тутам татна; `reload` нь шууд дахин татна */
+function useResetRequests(token: string) {
+  const [requests, setRequests] = useState<ResetRequest[]>([]);
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const load = () => apiGet<ResetRequest[]>("/admin/reset-requests", token)
+      .then((r) => { if (active) setRequests(r); })
+      .catch(() => { /* жагсаалт түр ачаалагдахгүй байж болно; дараагийн удаа дахин оролдоно */ });
+    void load();
+    const id = window.setInterval(load, 30_000);
+    return () => { active = false; window.clearInterval(id); };
+  }, [token, version]);
+  return { requests, reload: () => setVersion((v) => v + 1) };
+}
 
 const message = (e: unknown) =>
   e instanceof ApiError && e.status === 403 ? (e.message || t.forbidden)
     : e instanceof ApiError && e.status === 400 && e.message ? e.message
       : t.error;
 
-export default function PasswordAdmin({ token, onLogout }: { token: string; onLogout: () => void }) {
+export default function PasswordAdmin({ token, onBack, onLogout }: { token: string; onBack: () => void; onLogout: () => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Found[] | null>(null);
   const [searching, setSearching] = useState(false);
@@ -32,6 +54,7 @@ export default function PasswordAdmin({ token, onLogout }: { token: string; onLo
   const [nameError, setNameError] = useState("");
   const [nameDone, setNameDone] = useState("");
   const passwordInput = useRef<HTMLInputElement>(null);
+  const { requests, reload } = useResetRequests(token);
 
   // Бичих зогсонгуут (300ms) хайна; хуучин хариу шинийг дарахгүй
   useEffect(() => {
@@ -77,23 +100,56 @@ export default function PasswordAdmin({ token, onLogout }: { token: string; onLo
       await apiPost<{ ok: true }>(`/admin/users/${encodeURIComponent(picked.id)}/password`, { password }, token);
       setDone(t.saved(picked.email));
       setPicked({ ...picked, hasPassword: true });
+      reload();
     } catch (e) { setError(message(e)); }
     finally { setBusy(false); }
   }
 
+  async function dismiss(user: ResetRequest) {
+    try {
+      await apiPost<{ ok: true }>(`/admin/users/${encodeURIComponent(user.id)}/reset-request/dismiss`, {}, token);
+      reload();
+    } catch (e) { setError(message(e)); }
+  }
+
   const shown = query.trim().length >= 2 ? results : null;
 
-  return <main className={styles.page}>
+  // portal.app: хотын өнгө, фонт, модон картын хувьсагчид (энэ хуудас хотын layout-аас гадна)
+  return <div className={portal.app}><main className={styles.page}>
     <section className={`${portal.card} ${styles.panel}`} aria-labelledby="pw-admin-title">
       <header className={styles.head}>
         <div>
           <p className={portal.kicker}>{t.kicker}</p>
           <h1 id="pw-admin-title" className={styles.title}>{t.title}</h1>
         </div>
-        <button type="button" className={portal.secondary} onClick={onLogout}>{t.logout}</button>
+        <div className={styles.headActions}>
+          <button type="button" className={portal.secondary} onClick={onBack}>{t.toCity}</button>
+          <button type="button" className={portal.secondary} onClick={onLogout}>{t.logout}</button>
+        </div>
       </header>
 
       {!picked ? <>
+        {requests.length > 0 && <section className={styles.requests} aria-labelledby="pw-admin-requests">
+          <div className={styles.requestsHead}>
+            <h2 id="pw-admin-requests" className={styles.subtitle}>{t.requestsHeading}</h2>
+            <span className={styles.badge}>{requests.length}</span>
+          </div>
+          <p className={styles.hint}>{t.requestsHint}</p>
+          <ul className={styles.list}>
+            {requests.map((u) => <li key={u.id} className={styles.request}>
+              <div className={styles.who}>
+                <strong>{u.name}</strong>
+                <span className={styles.email}>{u.email}</span>
+                <span className={styles.time}>{t.requestedAt(when(u.requestedAt))}</span>
+              </div>
+              <div className={styles.requestActions}>
+                <button type="button" className={styles.give} onClick={() => pick(u)}>{t.givePassword}</button>
+                <button type="button" className={portal.linkBtn} aria-label={t.dismissLabel(u.email)}
+                  onClick={() => void dismiss(u)}>{t.dismiss}</button>
+              </div>
+            </li>)}
+          </ul>
+        </section>}
         <div className={portal.form}>
           <label htmlFor="pw-admin-search">{t.searchLabel}</label>
           <input id="pw-admin-search" type="search" inputMode="email" autoComplete="off" autoCapitalize="none" spellCheck={false}
@@ -105,18 +161,26 @@ export default function PasswordAdmin({ token, onLogout }: { token: string; onLo
         {!shown ? <p className={portal.loginNote}>{t.searchHint}</p>
           : searching && !shown.length ? <p className={portal.loginNote}>{t.searching}</p>
             : !shown.length ? <p className={portal.loginNote}>{t.none}</p>
-              : <ul className={styles.results} aria-busy={searching || undefined}>
+              : <ul className={styles.list} aria-busy={searching || undefined}>
                 {shown.map((u) => <li key={u.id}>
-                  <button type="button" className={portal.testUser} onClick={() => pick(u)}>
-                    <strong>{u.email}</strong>
-                    <small>{u.name} · {u.admin ? t.admin : u.hasPassword ? t.hasPassword : t.noPassword}</small>
+                  <button type="button" className={styles.row} onClick={() => pick(u)}>
+                    <span className={styles.who}>
+                      <strong>{u.name}</strong>
+                      <span className={styles.email}>{u.email}</span>
+                    </span>
+                    <span className={styles.tag} data-kind={u.admin ? "admin" : u.hasPassword ? "set" : "none"}>
+                      {u.admin ? t.admin : u.hasPassword ? t.hasPassword : t.noPassword}
+                    </span>
                   </button>
                 </li>)}
               </ul>}
       </> : <div className={styles.picked}>
         <div className={styles.person}>
-          <strong>{picked.email}</strong>
-          <small>{picked.name} · {picked.hasPassword ? t.hasPassword : t.noPassword}</small>
+          <span className={styles.who}>
+            <strong>{picked.name}</strong>
+            <span className={styles.email}>{picked.email}</span>
+          </span>
+          <span className={styles.tag} data-kind={picked.hasPassword ? "set" : "none"}>{picked.hasPassword ? t.hasPassword : t.noPassword}</span>
         </div>
         <form className={portal.form} noValidate onSubmit={(e) => { e.preventDefault(); void saveName(); }}>
           <label htmlFor="pw-admin-name">{t.nameLabel}</label>
@@ -147,5 +211,5 @@ export default function PasswordAdmin({ token, onLogout }: { token: string; onLo
           onClick={() => { setPicked(null); setPassword(""); setError(""); }}>{t.back}</button>
       </div>}
     </section>
-  </main>;
+  </main></div>;
 }

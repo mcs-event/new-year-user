@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { ApiError, apiGet } from "@/lib/api";
+import { ApiError, apiGet, SESSION_REJECTED } from "@/lib/api";
 import { fetchReveal, type TableContent } from "@/lib/games";
-import type { PortalSession } from "@/lib/session";
+import { clearStoredSession, readStoredSession, storeSession, type PortalSession } from "@/lib/session";
 import { mn } from "@/locales/mn";
 
 // Нэвтэрсэн хэрэглэгчийн session: бүх route-д нэг (root layout-д байрлана).
@@ -13,14 +13,12 @@ export type WrapUp = { title: string; value: string; people: string[] };
 
 export type Profile = {
   name: string; company: string; hiredOn: string | null; highlights: string[];
-  /** Админ: DEV товч харагдана, /admin (нууц үг тохируулах) хуудсыг URL-аар нээж болно */
+  /** Админ: DEV товч болон "Админ" таб (/admin — бусдын нэр, нууц үг тохируулах) харагдана */
   admin?: boolean;
   department?: string;
   position?: string;
   wrapUps?: WrapUp[];
 };
-
-export const sessionKey = "newYearSession";
 
 // Зөвхөн `pnpm dev` дээр `?preview` — backend-гүйгээр дизайныг харах жишээ профайл
 const previewProfile: Profile = { name: "Болд", company: "TechPack", hiredOn: null, highlights: [] };
@@ -60,14 +58,14 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
 
   const startSession = useCallback(async (result: PortalSession) => {
     const data = await apiGet<Profile>("/winter/me", result.token);
-    localStorage.setItem(sessionKey, JSON.stringify(result));
+    storeSession(result);
     setSession(result);
     setProfile(data);
     setRestoreError("");
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem(sessionKey);
+    clearStoredSession();
     setSession(null); setProfile(null); setPreview(false); setTable(null); setRestoreError("");
   }, []);
 
@@ -80,13 +78,13 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
           if (active) { setPreview(true); setSession(previewSession); setProfile(previewProfile); }
           return;
         }
-        const stored = JSON.parse(localStorage.getItem(sessionKey) ?? "null") as PortalSession | null;
+        const stored = readStoredSession();
         if (!stored?.token || stored.expiresAt <= Date.now()) return;
         const data = await apiGet<Profile>("/winter/me", stored.token);
         if (active) { setSession(stored); setProfile(data); }
       } catch (reason) {
         if (!active) return;
-        if (reason instanceof ApiError && reason.status === 401) localStorage.removeItem(sessionKey);
+        if (reason instanceof ApiError && reason.status === 401) clearStoredSession();
         else setRestoreError(reason instanceof ApiError ? mn.login.failed : mn.login.offline);
       } finally {
         if (active) setReady(true);
@@ -95,6 +93,30 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
     void restore();
     return () => { active = false; };
   }, []);
+
+  // Токен хүчингүй болбол (өөр төхөөрөмж дээр нууц үг солигдсон г.м.) энэ төхөөрөмжөөс гаргана:
+  // аль ч API 401 буцаавал шууд, мөн таб буцаж нээгдэх бүрт болон минут тутам /winter/me-ээр шалгана
+  // (тэр үед admin эрх зэрэг профайлыг ч шинэчилнэ).
+  useEffect(() => {
+    if (!session || preview) return;
+    const token = session.token;
+    const onRejected = () => logout();
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      // Профайлыг шинэчилнэ — admin эрх хасагдвал DEV, "Админ" таб шууд алга болно
+      apiGet<Profile>("/winter/me", token)
+        .then(setProfile)
+        .catch(() => { /* 401 бол SESSION_REJECTED, бусад алдааг дараа дахин */ });
+    };
+    window.addEventListener(SESSION_REJECTED, onRejected);
+    document.addEventListener("visibilitychange", check);
+    const id = window.setInterval(check, 60_000);
+    return () => {
+      window.removeEventListener(SESSION_REJECTED, onRejected);
+      document.removeEventListener("visibilitychange", check);
+      window.clearInterval(id);
+    };
+  }, [session, preview, logout]);
 
   // Ширээний дугаар (тоймын карт, барилгын карт): ширээний дэлгэц нээгдсэний дараа, жишээ биш бол
   useEffect(() => {

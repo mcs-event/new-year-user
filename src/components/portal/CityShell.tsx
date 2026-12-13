@@ -11,7 +11,7 @@ import DevPanel from "@/components/games/DevPanel";
 import { mn } from "@/locales/mn";
 import { newYear, pad, showStart, splitTime, useCountdown } from "./Countdown";
 import { featureById, featureForPath, labels, safeNext, snowPaths, tabFeatures } from "./routes";
-import { sessionKey, useSession } from "./SessionProvider";
+import { useSession } from "./SessionProvider";
 import { Curtain, LitTitle, StageFrame, Sweep, type CurtainPhase } from "./ShowSet";
 import Snow from "./Snow";
 import styles from "./new-year.module.css";
@@ -118,7 +118,8 @@ export default function CityShell({ children }: { children: ReactNode }) {
   const sheetId = selected ?? "home";
   const sheetCollapsed = collapsedSheets[sheetId] === true;
 
-  // Нэвтрэлт: нэвтрээгүй бол /login, нэвтэрсэн бол /login-оос гарна
+  // Нэвтрэлт: нэвтрээгүй бол /login, нэвтэрсэн бол /login-оос гарна.
+  // Админ ч гэсэн хот руу орно; /admin-д доод цэсний "Админ" табаар очно.
   useEffect(() => {
     if (!ready) return;
     if (isLogin) leaving.current = false;
@@ -257,11 +258,16 @@ export default function CityShell({ children }: { children: ReactNode }) {
       {showPage ? children : <p role="status" className={styles.status}>Уншиж байна…</p>}
 
       {showTabs && <nav className={styles.tabs} aria-label="Баярын хот">
-        {tabFeatures.map((f) => <button key={f.id} aria-current={selected === f.id || undefined} onClick={() => tabClick(f.id)}>
+        {tabFeatures.map((f) => <button key={f.id} aria-current={selected === f.id || undefined} data-soon={f.soon || undefined}
+          aria-label={f.soon ? `${f.tab}, ${mn.reveal.tabSoon}` : undefined} onClick={() => tabClick(f.id)}>
           <PixelIcon name={f.icon} size={22} /><span>{f.tab}</span>
+          {f.soon && <i className={styles.tabSoon} aria-hidden="true"><PixelIcon name="lock" size={9} />{mn.reveal.tabSoon}</i>}
         </button>)}
+        {profile?.admin && <button onClick={() => go("/admin")}>
+          <PixelIcon name="lock" size={22} /><span>{mn.passwordAdmin.kicker}</span>
+        </button>}
       </nav>}
-      {signedIn && session?.user.dev && !preview && <DevPanel token={session.token} email={session.user.email} sessionKey={sessionKey} />}
+      {signedIn && session && profile?.admin && !preview && <DevPanel token={session.token} email={session.user.email} />}
       {curtain && <Curtain key={curtain.key} phase={curtain.phase} showWaitIndicator={curtain.key !== 0} />}
     </main>
   </CityContext.Provider>;
