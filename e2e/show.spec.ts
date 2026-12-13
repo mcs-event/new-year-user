@@ -61,26 +61,28 @@ test.describe("backstage", () => {
     await expect(page.getByRole("button", { name: "DEV", exact: true })).toHaveCount(0);
   });
 
-  test("first sign-in emails a code, then asks for it with the new password", async ({ page }) => {
+  test("first sign-in creates a password right away", async ({ page }) => {
     await openBackstage(page, "2026-12-10T12:00:00+08:00");
     await page.route(`${API}/auth/check`, (route) => route.fulfill({ json: { next: "register" } }));
-    await page.route(`${API}/auth/otp/request`, (route) =>
-      route.fulfill({ json: { sent: true, resendAfter: 60, expiresIn: 600 } }));
+    const sent: unknown[] = [];
+    await page.route(`${API}/auth/register`, (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ status: 409, json: { message: "Энэ имэйл нууц үгтэй байна. Нууц үгээрээ нэвтэрнэ үү" } });
+    });
     await page.getByLabel("Имэйл", { exact: true }).fill("new-user@example.mn");
     await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
     await expect(page.getByLabel("Имэйл", { exact: true })).toBeHidden();
-    // Имэйл дээд талын chip-д, тайлбар нь хугацааг хэлнэ
     await expect(page.getByText("new-user@example.mn", { exact: true })).toBeVisible();
-    await expect(page.getByText("Дээрх мэйл рүү 6 оронтой код илгээлээ. 10 минут хүчинтэй.")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Дахин илгээх \(\d+с\)/ })).toBeDisabled();
+    await expect(page.getByLabel("Мэйлд ирсэн код")).toHaveCount(0);
     await page.getByLabel("Шинэ нууц үг", { exact: true }).fill("abcdef");
     const confirm = page.getByLabel("Нууц үгээ давтана уу");
     const create = page.getByRole("button", { name: "Нууц үг үүсгээд нэвтрэх" });
-    await confirm.fill("abcdef");
     await expect(create).toBeDisabled();
-    await page.getByLabel("Мэйлд ирсэн код").fill("12 34 56");
-    await expect(page.getByLabel("Мэйлд ирсэн код")).toHaveValue("123456");
+    await confirm.fill("abcdef");
     await expect(create).toBeEnabled();
+    await create.click();
+    await expect(page.getByRole("alert").filter({ hasText: "Энэ имэйл нууц үгтэй байна" })).toBeVisible();
+    expect(sent).toEqual([{ email: "new-user@example.mn", password: "abcdef" }]);
     await page.getByRole("button", { name: "Имэйл солих" }).click();
     await expect(confirm).toBeHidden();
     await expect(page.getByLabel("Имэйл", { exact: true })).toBeVisible();

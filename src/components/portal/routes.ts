@@ -48,7 +48,7 @@ export const features: Feature[] = [
     path: "/recap",
     tab: "Тойм",
     icon: "hall",
-    title: "Wrap Up",
+    title: "Wrapped",
     line: "Өнгөрсөн жилийн ололт амжилтуудыг эргэн нэг санацгаая.",
     action: "Эргэн санах",
     soon: true,
