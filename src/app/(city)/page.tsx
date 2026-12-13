@@ -6,6 +6,7 @@ import CompanySheet from "@/components/city/CompanySheet";
 import PixelIcon from "@/components/city/PixelIcon";
 import GameDayCard from "@/components/games/GameDayCard";
 import { useCity } from "@/components/portal/CityShell";
+import { mn } from "@/locales/mn";
 import { BigCountdown } from "@/components/portal/Countdown";
 import { noBreak } from "@/components/portal/profile";
 import { featureById } from "@/components/portal/routes";
@@ -86,7 +87,9 @@ export default function HomePage() {
                 className={styles.primary}
                 onClick={() => open(feature.id)}
               >
-                {feature.action}
+                {feature.soon
+                  ? <><PixelIcon name="lock" size={14} /> {mn.reveal.soon}</>
+                  : feature.action}
               </button>
             </>
           ) : (

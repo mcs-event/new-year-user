@@ -7,12 +7,12 @@ import { API, expect, openCity, openGames, test } from "./support";
 /** Signed out, splash already seen, DEV clock at `now`. */
 async function openBackstage(page: Page, now: string) {
   await page.addInitScript((iso) => {
-    localStorage.removeItem("newYearSession");
+    document.cookie = "newYearSession=; Path=/; Max-Age=0";
     if (!sessionStorage.getItem("mcstnDevNow")) sessionStorage.setItem("mcstnDevNow", JSON.stringify({ iso, setAt: Date.now() }));
   }, now);
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByLabel("Имэйл")).toBeVisible();
+  await expect(page.getByLabel("Имэйл", { exact: true })).toBeVisible();
 }
 
 const tabBar = (page: Page) => page.getByRole("navigation");
@@ -42,7 +42,7 @@ test.describe("backstage", () => {
     const rememberBox = (await page.getByLabel("Имэйл сануулах").boundingBox())!;
     expect(rememberBox.y - emailBox.y - emailBox.height).toBeLessThan(24);
     await page.route(`${API}/auth/check`, (route) => route.fulfill({ json: { next: "login" } }));
-    await page.getByLabel("Имэйл").fill(player.session.user.email);
+    await page.getByLabel("Имэйл", { exact: true }).fill(player.session.user.email);
     await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
     await expect(password).toBeVisible();
     await expect(page.getByLabel("Имэйл", { exact: true })).toBeHidden();
@@ -52,7 +52,7 @@ test.describe("backstage", () => {
 
     await expect(page.getByRole("button", { name: "Тест хэрэглэгчээр нэвтрэх" })).toHaveCount(0);
     await page.route(`${API}/auth/login`, (route) => route.fulfill({ json: player.session }));
-    await page.getByLabel("Имэйл").fill(player.session.user.email);
+    await page.getByLabel("Имэйл", { exact: true }).fill(player.session.user.email);
     await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
     await password.fill("test-password");
     await page.getByRole("button", { name: "Нэвтрэх", exact: true }).click();
@@ -61,21 +61,45 @@ test.describe("backstage", () => {
     await expect(page.getByRole("button", { name: "DEV", exact: true })).toHaveCount(0);
   });
 
-  test("first sign-in shows password creation and confirmation together", async ({ page }) => {
+  test("first sign-in emails a code, then asks for it with the new password", async ({ page }) => {
     await openBackstage(page, "2026-12-10T12:00:00+08:00");
     await page.route(`${API}/auth/check`, (route) => route.fulfill({ json: { next: "register" } }));
+    await page.route(`${API}/auth/otp/request`, (route) =>
+      route.fulfill({ json: { sent: true, resendAfter: 60, expiresIn: 600 } }));
     await page.getByLabel("Имэйл", { exact: true }).fill("new-user@example.mn");
     await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
     await expect(page.getByLabel("Имэйл", { exact: true })).toBeHidden();
+    // Имэйл дээд талын chip-д, тайлбар нь хугацааг хэлнэ
+    await expect(page.getByText("new-user@example.mn", { exact: true })).toBeVisible();
+    await expect(page.getByText("Дээрх мэйл рүү 6 оронтой код илгээлээ. 10 минут хүчинтэй.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Дахин илгээх \(\d+с\)/ })).toBeDisabled();
     await page.getByLabel("Шинэ нууц үг", { exact: true }).fill("abcdef");
     const confirm = page.getByLabel("Нууц үгээ давтана уу");
     const create = page.getByRole("button", { name: "Нууц үг үүсгээд нэвтрэх" });
-    await expect(create).toBeDisabled();
     await confirm.fill("abcdef");
+    await expect(create).toBeDisabled();
+    await page.getByLabel("Мэйлд ирсэн код").fill("12 34 56");
+    await expect(page.getByLabel("Мэйлд ирсэн код")).toHaveValue("123456");
     await expect(create).toBeEnabled();
     await page.getByRole("button", { name: "Имэйл солих" }).click();
     await expect(confirm).toBeHidden();
     await expect(page.getByLabel("Имэйл", { exact: true })).toBeVisible();
+  });
+
+  test("forgot password sends a request to the admin", async ({ page }) => {
+    await openBackstage(page, "2026-12-10T12:00:00+08:00");
+    await page.route(`${API}/auth/check`, (route) => route.fulfill({ json: { next: "login" } }));
+    const sent: unknown[] = [];
+    await page.route(`${API}/auth/reset-request`, (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ json: { ok: true } });
+    });
+    await page.getByLabel("Имэйл", { exact: true }).fill("someone@example.mn");
+    await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
+    await page.getByRole("button", { name: "Нууц үгээ мартсан уу?" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Хүсэлтийг админд илгээлээ" })).toBeVisible();
+    await expect(page.getByLabel("Нууц үг", { exact: true })).toBeVisible();
+    expect(sent).toEqual([{ email: "someone@example.mn" }]);
   });
 
   test("counts to the party, 24 Dec 18:00, then says it has started", async ({ page }) => {

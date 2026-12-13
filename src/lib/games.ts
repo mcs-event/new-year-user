@@ -1,6 +1,6 @@
 // Games API client. The server decides the game day; the browser only displays it.
 import type { Pop, Tally } from "@/components/games/whack/rules";
-import { ApiError, apiGet, apiPost, API_URL } from "@/lib/api";
+import { ApiError, apiGet, apiPost, API_URL, reportStatus } from "@/lib/api";
 
 export type GameType = "trivia" | "snowrun" | "connections" | "whack" | "unblock" | "boat";
 export type CalendarStatus = "played" | "missed" | "today" | "locked";
@@ -112,6 +112,7 @@ async function gamesFetch<T>(path: string, token: string, method = "GET", body?:
     method, headers, cache: "no-store", body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) {
+    reportStatus(res.status, true);
     let message: string | undefined;
     try { message = ((await res.json()) as { message?: string }).message; } catch { /* not JSON */ }
     throw new ApiError(res.status, message);

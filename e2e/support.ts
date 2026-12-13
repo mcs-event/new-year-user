@@ -101,7 +101,7 @@ export async function devLogin(request: APIRequestContext, email: string): Promi
 export async function openCity(page: Page, player: Player, opts: { showAnswer: boolean }) {
   await page.addInitScript(
     ({ session, now, showAnswer }) => {
-      localStorage.setItem("newYearSession", JSON.stringify(session));
+      document.cookie = `newYearSession=${encodeURIComponent(JSON.stringify(session))}; Path=/; SameSite=Strict`;
       if (!sessionStorage.getItem("mcstnDevNow")) {
         sessionStorage.setItem("mcstnDevNow", JSON.stringify({ iso: now, setAt: Date.now() }));
       }

@@ -25,9 +25,10 @@ function useReveal<C>(token: string, id: RevealId) {
   return { state, failed, load };
 }
 
-/** Closed blue curtain, a spotlight and a lit sign, counting down to the reveal. */
-function ComingSoon({ title, revealAt, onZero }: { title: string; revealAt: string; onZero: () => void }) {
-  const seconds = useCountdown(Date.parse(revealAt), onZero);
+/** Closed blue curtain, a spotlight and a lit sign: a line of text, or a countdown to the reveal. */
+export function ComingSoon({ title, line, revealAt, onZero }: {
+  title: string; line?: string; revealAt?: string; onZero?: () => void;
+}) {
   return <section className={styles.soonStage} aria-labelledby="soon-title">
     <i className={styles.soonDrape} aria-hidden="true" />
     <i className={styles.soonDrape} data-right aria-hidden="true" />
@@ -36,10 +37,19 @@ function ComingSoon({ title, revealAt, onZero }: { title: string; revealAt: stri
     <div className={styles.soonBody}>
       <p className={styles.kicker}>{t.soon}</p>
       <h2 id="soon-title" className={styles.soonSign}>{title}</h2>
-      <p className={styles.soonLine}>{t.opensOn(ubDay.format(new Date(revealAt)))}</p>
-      <BigCountdown seconds={seconds} doneText={t.opening} label={t.left} />
+      {revealAt
+        ? <SoonCountdown revealAt={revealAt} onZero={onZero} />
+        : line && <p className={styles.soonLine}>{line}</p>}
     </div>
   </section>;
+}
+
+function SoonCountdown({ revealAt, onZero }: { revealAt: string; onZero?: () => void }) {
+  const seconds = useCountdown(Date.parse(revealAt), onZero);
+  return <>
+    <p className={styles.soonLine}>{t.opensOn(ubDay.format(new Date(revealAt)))}</p>
+    <BigCountdown seconds={seconds} doneText={t.opening} label={t.left} />
+  </>;
 }
 
 /**

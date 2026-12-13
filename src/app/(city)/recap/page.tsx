@@ -1,13 +1,14 @@
 "use client";
 
-import { useCity } from "@/components/portal/CityShell";
-import { useSession } from "@/components/portal/SessionProvider";
-import Wrapped from "@/components/portal/Wrapped";
+import { ScreenFrame } from "@/components/portal/CityShell";
+import { ComingSoon } from "@/components/portal/Reveal";
+import { featureById } from "@/components/portal/routes";
+import { mn } from "@/locales/mn";
 
-// 2026 оны тойм (Хүүхдийн ордон): хотын дээр гарах dialog
+// 2026 оны тойм (Хүүхдийн ордон): одоогоор хөшигтэй "Тун удахгүй" (тоолуургүй).
+// Нээх үед: `<Wrapped profile={profile} table={table} close={() => home("hall")} />` руу буцаана.
 export default function RecapPage() {
-  const { profile, table } = useSession();
-  const { home } = useCity();
-  if (!profile) return null;
-  return <Wrapped profile={profile} table={table} close={() => home("hall")} />;
+  return <ScreenFrame id="hall">
+    <ComingSoon title={featureById.hall.title} line={mn.reveal.recapSoon} />
+  </ScreenFrame>;
 }
