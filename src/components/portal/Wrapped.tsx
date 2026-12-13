@@ -4,16 +4,21 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import PixelIcon from "@/components/city/PixelIcon";
 import { companyStories } from "./companyStories";
+import { EmStoryArt, EmStickers } from "./EmStoryArt";
 import { SchoolGraphic, SchoolStickers } from "./SchoolStoryArt";
-import { Sample } from "./profile";
+import { recapData, Sample } from "./profile";
+import PersonalRecapSlides, { personalSlideCount } from "./PersonalRecapSlides";
+import type { Profile } from "./SessionProvider";
 import styles from "./new-year.module.css";
 
 const companySlides = companyStories.flatMap(({ company, logo, slides }) =>
   slides.map((slide) => ({ company, logo, ...slide })),
 );
-const slideCount = companySlides.length + 1;
+const personalStart = companySlides.length + 1;
 
-export default function Wrapped({ sample, close }: { sample: boolean; close: () => void }) {
+export default function Wrapped({ profile, table, close }: { profile: Profile; table: number | null; close: () => void }) {
+  const { sample } = recapData(profile);
+  const slideCount = personalStart + personalSlideCount(profile);
   const [active, setActive] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -30,7 +35,7 @@ export default function Wrapped({ sample, close }: { sample: boolean; close: () 
     }, { root, threshold: 0.5 });
     root.querySelectorAll("[data-index]").forEach((slide) => observer.observe(slide));
     return () => observer.disconnect();
-  }, []);
+  }, [slideCount]);
 
   function showSlide(index: number) {
     const slide = scroller.current?.querySelector(`[data-index="${index}"]`);
@@ -69,9 +74,9 @@ export default function Wrapped({ sample, close }: { sample: boolean; close: () 
         return <section key={`${company}-${topic}`} data-index={index + 1} className={styles.slide}
           data-variant="company" data-theme={theme} data-topic={topic} data-current={active === index + 1 || undefined}>
           <article className={styles.companyStory}>
-            <SchoolStickers topic={topic} />
+            {theme === "eschool" ? <SchoolStickers topic={topic} /> : <EmStickers topic={topic} />}
             <div className={styles.companyLogo}><Image {...logo} alt={company} /></div>
-            <SchoolGraphic topic={topic} />
+            {theme === "eschool" ? <SchoolGraphic topic={topic} /> : <EmStoryArt topic={topic} />}
             <p className={styles.companyStoryText}>
               <span className={styles.companyStoryLead}>{lead}</span>
               {emphasis && highlightAt >= 0
@@ -81,6 +86,7 @@ export default function Wrapped({ sample, close }: { sample: boolean; close: () 
           </article>
         </section>;
       })}
+      <PersonalRecapSlides profile={profile} table={table} startIndex={personalStart} active={active} close={close} />
     </div>
   </dialog>;
 }

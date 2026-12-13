@@ -2,7 +2,7 @@ import { noBreak } from "./profile";
 import { Props } from "./ShowSet";
 import styles from "./new-year.module.css";
 
-function Skyline() {
+export function Skyline({ n = 5 }: { n?: number }) {
   const parts = [
     <g key="tower">
       <rect x="40" y="58" width="30" height="14" fill="#f3f2ee" /><rect x="44" y="62" width="16" height="7" fill="#c8323c" />
@@ -26,13 +26,13 @@ function Skyline() {
     </g>,
   ];
   return <svg className={styles.skyline} viewBox="0 0 132 76" shapeRendering="crispEdges" aria-hidden="true">
-    {parts.map((p, i) => <g key={i} className={styles.pop}>{p}</g>)}
+    {parts.slice(0, n).map((p, i) => <g key={i} className={styles.pop}>{p}</g>)}
     <rect x="0" y="72" width="132" height="4" fill="#f4f7fb" />
   </svg>;
 }
 
-export default function FarewellSlide({ name }: { name: string }) {
-  return <section className={styles.slide} data-variant="call">
+export default function FarewellSlide({ name, index }: { name: string; index?: number }) {
+  return <section className={styles.slide} data-variant="call" data-index={index}>
     <i className={styles.drapeSide} aria-hidden="true" />
     <i className={styles.drapeSide} data-right aria-hidden="true" />
     <div className={styles.slideCard}>

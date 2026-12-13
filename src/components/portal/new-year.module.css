@@ -1407,14 +1407,14 @@
   white-space: nowrap;
 }
 
-.schoolStickers {
+.storyStickers {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
 }
 
-.schoolStickers svg {
+.storyStickers svg {
   --sticker-delay: 0ms;
   position: absolute;
   width: clamp(51px, 13vw, 98px);
@@ -1422,36 +1422,32 @@
   filter: drop-shadow(0 3px 4px #10182955);
 }
 
-.schoolStickers svg:nth-child(1) {
-  top: -14px;
-  right: 11%;
+.storyStickers svg:nth-child(1) {
+  inset: var(--sticker-1);
   rotate: -12deg;
 }
 
-.schoolStickers svg:nth-child(2) {
+.storyStickers svg:nth-child(2) {
   --sticker-delay: 130ms;
-  bottom: -18px;
-  right: 8%;
+  inset: var(--sticker-2);
   rotate: 11deg;
 }
 
-.schoolStickers svg:nth-child(3) {
+.storyStickers svg:nth-child(3) {
   --sticker-delay: 245ms;
-  top: clamp(82px, 16dvh, 144px);
-  left: clamp(-24px, -4vw, -12px);
+  inset: var(--sticker-3);
   width: clamp(39px, 10vw, 70px);
   rotate: -9deg;
 }
 
-.schoolStickers svg:nth-child(4) {
+.storyStickers svg:nth-child(4) {
   --sticker-delay: 360ms;
-  top: clamp(112px, 21dvh, 185px);
-  right: -12px;
+  inset: var(--sticker-4);
   width: clamp(44px, 11vw, 82px);
   rotate: 9deg;
 }
 
-.slide[data-current] .schoolStickers svg {
+.slide[data-current] .storyStickers svg {
   animation:
     stickerEntrance 480ms cubic-bezier(0.18, 0.72, 0.3, 1.2) var(--sticker-delay) both,
     stickerFloat 3.6s ease-in-out calc(var(--sticker-delay) + 480ms) infinite;
@@ -1619,10 +1615,285 @@
 
 @media (prefers-reduced-motion: reduce) {
   .slide[data-current] .schoolGraphic,
-  .slide[data-current] .schoolStickers svg,
+  .slide[data-current] .storyStickers svg,
   .slide[data-topic="commute"][data-current] .schoolRouteLine {
     animation: none;
   }
+}
+
+.slide[data-theme="em"] {
+  --story-ink: #0d283a;
+  --story-paper: #e9f8f7;
+  --story-accent: #71e8e3;
+  --story-glow: #22878f;
+  background: radial-gradient(ellipse at 82% 20%, #174c59, transparent 65%), #071a27;
+}
+
+.slide[data-theme="em"] .companyStory {
+  grid-template: "logo" auto "copy" auto "art" minmax(120px, 1fr) / minmax(0, 1fr);
+  gap: clamp(13px, 2.4dvh, 30px);
+  padding: clamp(18px, 3.1vw, 56px);
+  border-radius: 14px;
+}
+
+.slide[data-theme="em"] .companyLogo img {
+  width: clamp(72px, 18vw, 105px);
+}
+
+.slide[data-topic="products"] .companyLogo {
+  border-color: #39b8bb;
+  border-radius: 4px 21px 21px 4px;
+  box-shadow: inset 4px 0 #1dccd8;
+}
+
+.slide[data-topic="projects"] .companyLogo {
+  justify-self: center;
+  position: relative;
+  rotate: -5deg;
+  border-radius: 4px;
+  box-shadow: 3px 5px 0 #8d70be3b;
+}
+
+.slide[data-topic="projects"] .companyLogo::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 10px;
+  background: #c3a7e7b8;
+  rotate: 8deg;
+}
+
+.slide[data-topic="automation"] .companyLogo {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.slide[data-topic="automation"] .companyLogo img {
+  width: min(72vw, 680px);
+  opacity: 0.16;
+  filter: brightness(0) invert(1);
+}
+
+.slide[data-topic="automation"] .companyStoryText {
+  position: relative;
+}
+
+.slide[data-theme="em"] .storyStickers svg {
+  width: clamp(52px, 12vw, 96px);
+  filter: drop-shadow(0 5px 7px #071a2766);
+}
+
+.slide[data-topic="automation"] .storyStickers {
+  --sticker-ink: #172244;
+}
+
+.slide[data-theme="em"] .companyStoryText {
+  max-width: none;
+  font-size: clamp(15px, 3.85vw, 21px);
+  line-height: 1.49;
+}
+
+.slide[data-theme="em"] .companyStoryLead {
+  font-size: clamp(20px, 5.2vw, 36px);
+}
+
+.emStoryArt {
+  grid-area: art;
+  position: relative;
+  width: 100%;
+  min-height: 120px;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at center, #1d5963, #082b38 78%);
+}
+
+.emStoryArt svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.slide[data-topic="projects"] {
+  --story-ink: #321c52;
+  --story-paper: #f5edff;
+  --story-accent: #dfc7ff;
+  --story-glow: #855ab5;
+  background: radial-gradient(ellipse at 30% 8%, #4f3371, transparent 70%), #1c102d;
+}
+
+.slide[data-topic="projects"] .companyStory {
+  border-radius: 30px 6px 30px 6px;
+  background: repeating-linear-gradient(0deg, #8d70be18 0 1px, transparent 1px 25px), var(--story-paper);
+}
+
+.slide[data-topic="projects"] .emStoryArt {
+  background: radial-gradient(ellipse at center, #d7bdf8, transparent 73%);
+}
+
+.slide[data-topic="automation"] {
+  --story-ink: #eaf1ff;
+  --story-paper: #142044;
+  --story-accent: #8df7e8;
+  --story-glow: #8da3ff;
+  background: radial-gradient(ellipse at 70% 12%, #354274, transparent 68%), #10172f;
+}
+
+.slide[data-topic="automation"] .companyStory {
+  border-radius: 6px 30px 6px 30px;
+  background: radial-gradient(ellipse at 75% 10%, #2c3b72, transparent 75%), var(--story-paper);
+}
+
+.slide[data-topic="automation"] .companyStoryText strong {
+  color: #142044;
+}
+
+.slide[data-topic="automation"] .emStoryArt {
+  background: radial-gradient(ellipse at center, #374d8d, transparent 73%);
+}
+
+.slide[data-theme="em"][data-current] .emStoryArt svg {
+  animation: recapGraphicIn 0.6s ease-out;
+}
+
+.slide[data-current] .emSignal {
+  animation: emSignal 3.8s linear infinite;
+}
+
+@keyframes emSignal {
+  to { stroke-dashoffset: -243; }
+}
+
+@media (min-width: 740px) {
+  .slide[data-theme="em"] .companyStory {
+    grid-template: "logo art" auto "copy art" minmax(min-content, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .slide[data-theme="em"][data-topic="projects"] .companyStory {
+    grid-template: "art logo" auto "art copy" minmax(min-content, 1fr) / minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+
+  .slide[data-topic="projects"] .companyLogo {
+    justify-self: end;
+    margin-inline-end: 7%;
+  }
+
+  .emStoryArt {
+    align-self: stretch;
+    min-height: 200px;
+  }
+}
+
+.slide[data-topic="dashboard"] {
+  --sticker-1: -14px 13% auto auto;
+  --sticker-2: auto -8px 32% auto;
+  --sticker-3: 31% auto auto -12px;
+  --sticker-4: auto auto -17px 14%;
+}
+
+.slide[data-topic="notebook"] {
+  --sticker-1: -16px 6% auto auto;
+  --sticker-2: auto 21% -16px auto;
+  --sticker-3: auto auto 19% -10px;
+  --sticker-4: 16% -10px auto auto;
+}
+
+.slide[data-topic="commute"] {
+  --sticker-1: -13px auto auto 11%;
+  --sticker-2: 22% -9px auto auto;
+  --sticker-3: 39% auto auto -12px;
+  --sticker-4: auto 8% -16px auto;
+}
+
+.slide[data-topic="products"] {
+  --sticker-1: -15px 7% auto auto;
+  --sticker-2: auto 13% -14px auto;
+  --sticker-3: -11px 28% auto auto;
+  --sticker-4: auto auto 9% -8px;
+}
+
+.slide[data-topic="projects"] {
+  --sticker-1: 12% -8px auto auto;
+  --sticker-2: auto 9% -15px auto;
+  --sticker-3: -14px auto auto 8%;
+  --sticker-4: auto auto 18% -9px;
+}
+
+.slide[data-topic="automation"] {
+  --sticker-1: -15px 13% auto auto;
+  --sticker-2: auto auto -15px 12%;
+  --sticker-3: 15% auto auto -9px;
+  --sticker-4: auto -8px 20% auto;
+}
+
+.slide[data-topic="notebook"] .companyLogo {
+  justify-self: center;
+  border: 0;
+  border-radius: 5px;
+  background: #fffc;
+  box-shadow: 0 3px 0 #39286c22;
+  rotate: 3deg;
+}
+
+.slide[data-topic="commute"] .companyLogo {
+  justify-self: end;
+  border-color: #ffd082;
+  border-radius: 22px 5px 22px 5px;
+}
+
+.slide[data-topic="products"] .companyStory {
+  grid-template: "logo" auto "art" minmax(132px, 1fr) "copy" auto / minmax(0, 1fr);
+}
+
+.slide[data-topic="automation"] .companyStory {
+  grid-template: "copy" auto "art" minmax(150px, 1fr) / minmax(0, 1fr);
+  padding-block-start: clamp(38px, 7dvh, 82px);
+  text-align: center;
+}
+
+.slide[data-topic="automation"] .companyStoryText {
+  justify-self: center;
+  max-width: 56ch;
+}
+
+.slide[data-topic="automation"] .companyStoryLead {
+  padding-inline-start: 0;
+  border: 0;
+}
+
+@media (min-width: 740px) {
+  .slide[data-topic="products"] .companyStory {
+    grid-template: "logo art" minmax(180px, 1fr) "copy copy" auto / minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .slide[data-topic="products"] .companyStoryText {
+    width: min(100%, 76ch);
+  }
+
+  .slide[data-topic="automation"] .companyStory {
+    grid-template-rows: auto minmax(200px, 1fr);
+  }
+}
+
+.statHuge {
+  font-family: var(--display);
+  font-size: clamp(44px, 14vw, 64px);
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 0 2px #fff, 0 0 14px rgba(232, 181, 74, 0.7);
+}
+
+.seasonTitle {
+  font-family: var(--display);
+  font-size: clamp(24px, 7vw, 32px);
+  font-weight: 800;
+  line-height: 1.1;
 }
 
 /* Төгсгөлийн слайд: баярын бичмэл нэр + гар бичмэл мэндчилгээ */
@@ -1644,6 +1915,57 @@
   text-shadow: 0 1px 0 rgba(60, 30, 10, 0.6);
 }
 
+.debut {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--sky-0);
+  font-weight: 800;
+}
+
+.offStage {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--sky-0);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.seasonList {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+}
+
+.seasonList li {
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--screen);
+}
+
+.seasonList li::before {
+  content: "✦";
+  color: var(--gold);
+}
+
+.seasonList[data-mine] li {
+  background: var(--sky-1);
+  box-shadow: inset 0 0 0 1px rgba(232, 181, 74, 0.6);
+  font-weight: 700;
+}
+
+.statNumber {
+  display: inline-block;
+  min-width: 1ch;
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 1.3em;
+  font-weight: 800;
+}
+
 .skyline {
   position: relative;
   z-index: 1;
@@ -1662,6 +1984,51 @@
   from {
     transform: scaleY(0);
   }
+}
+
+.shareCard {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.shareName {
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 800;
+  text-shadow: 0 0 16px rgba(232, 181, 74, 0.55);
+}
+
+.shareCard dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+
+.shareCard dl div {
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: var(--sky-0);
+}
+
+.shareCard dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.shareCard dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.shareCard .actions {
+  width: 100%;
 }
 
 /* ---------- Хөдөлгөөн багасгах (хөшиг fade нь data-fade-ээр үлдэнэ) ---------- */

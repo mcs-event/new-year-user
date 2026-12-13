@@ -1,3 +1,4 @@
+import StoryStickers from "./StoryStickers";
 import styles from "./new-year.module.css";
 
 const stickerPaths = {
@@ -24,13 +25,7 @@ const stickerPaths = {
 export type SchoolTopic = keyof typeof stickerPaths;
 
 export function SchoolStickers({ topic }: { topic: SchoolTopic }) {
-  return <div className={styles.schoolStickers} aria-hidden="true">
-    {stickerPaths[topic].map((path) => <svg key={path} viewBox="0 0 48 48" focusable="false">
-      <rect x="2" y="2" width="44" height="44" rx="15" fill="var(--story-accent)" stroke="var(--story-paper)" strokeWidth="2.5" />
-      <path d={path} transform="translate(5 5) scale(.8)" fill="none" stroke="var(--story-ink)"
-        strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>)}
-  </div>;
+  return <StoryStickers paths={stickerPaths[topic]} />;
 }
 
 export function SchoolGraphic({ topic }: { topic: SchoolTopic }) {
