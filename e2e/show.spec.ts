@@ -8,7 +8,6 @@ import { API, expect, openCity, openGames, test } from "./support";
 async function openBackstage(page: Page, now: string) {
   await page.addInitScript((iso) => {
     localStorage.removeItem("newYearSession");
-    sessionStorage.setItem("mcstnSplashSeen", "1");
     if (!sessionStorage.getItem("mcstnDevNow")) sessionStorage.setItem("mcstnDevNow", JSON.stringify({ iso, setAt: Date.now() }));
   }, now);
   await page.goto("/");

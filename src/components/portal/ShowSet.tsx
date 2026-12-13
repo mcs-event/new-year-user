@@ -1,13 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import styles from "./show.module.css";
 
 // MCSTechNight Show-ийн тайзны элементүүд: сар, хөшиг, тоноглол, гэрэлтэй гарчиг
-
-export function Moon({ className }: { className?: string }) {
-  return <div className={[styles.moon, className].filter(Boolean).join(" ")} aria-hidden="true" />;
-}
 
 export function LitTitle({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   return <span className={styles.lit} data-size={size}>
@@ -30,10 +25,10 @@ export type CurtainPhase = "close" | "wait" | "open";
 
 // Route солих хөшиг: close (хаагдана) → wait (шинэ хуудас render болтол хаалттай, удвал гэрэлтэх цэгүүд)
 // → open (нээгдэнэ). Үе шатыг CityShell удирдана. Хөдөлгөөн багасгах горимд энгийн fade.
-export function Curtain({ phase }: { phase: CurtainPhase }) {
+export function Curtain({ phase, showWaitIndicator = true }: { phase: CurtainPhase; showWaitIndicator?: boolean }) {
   return <div className={styles.curtain} data-phase={phase} data-fade aria-hidden="true">
     <i /><i />
-    <b className={styles.curtainWait}><span /><span /><span /></b>
+    {showWaitIndicator && <b className={styles.curtainWait}><span /><span /><span /></b>}
   </div>;
 }
 
@@ -91,22 +86,5 @@ export function Props() {
       <rect x="20" y="44" width="8" height="40" rx="3" fill="#1b2440" />
       <rect x="14" y="82" width="20" height="6" rx="3" fill="#1b2440" />
     </svg>
-  </div>;
-}
-
-// Нээлтийн дэлгэц: сар, цэнхэр хөшиг, тоноглол. Хөшиг нээгдэхэд нүүр гарна.
-export function Splash({ onDone }: { onDone: () => void }) {
-  const [opening, setOpening] = useState(false);
-  return <div className={styles.splash} data-open={opening || undefined} data-fade
-    onClick={() => setOpening(true)}
-    onAnimationEnd={(e) => { if (opening && e.target === e.currentTarget) onDone(); }}>
-    <i className={styles.drapeL} /><i className={styles.drapeR} />
-    <div className={styles.splashBody}>
-      <Moon className={styles.splashMoon} />
-      <LitTitle size="lg" />
-      <Props />
-      <button className={styles.showBtn} autoFocus onClick={() => setOpening(true)}>Шоуг эхлүүлэх ▸</button>
-    </div>
-    <i className={styles.valance} />
   </div>;
 }
