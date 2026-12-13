@@ -39,8 +39,5 @@ export function clearStoredSession() {
   try { localStorage.removeItem(SESSION_COOKIE); } catch { /* storage хаалттай */ }
 }
 
-/** POST /auth/check хариу: шинэ хэрэглэгч мэйлээр код авч нууц үг үүсгэнэ, бусад нь нууц үгээрээ нэвтэрнэ */
+/** POST /auth/check хариу: шинэ хэрэглэгч нууц үг үүсгэнэ, бусад нь нууц үгээрээ нэвтэрнэ */
 export type EmailCheck = { next: "register" | "login" };
-
-/** POST /auth/otp/request хариу: дахин хүсэх хүртэл ба код хүчинтэй секунд */
-export type OtpSent = { sent: true; resendAfter: number; expiresIn: number };

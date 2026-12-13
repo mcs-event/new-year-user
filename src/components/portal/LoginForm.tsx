@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ApiError, apiPost } from "@/lib/api";
-import type { EmailCheck, OtpSent, PortalSession } from "@/lib/session";
+import type { EmailCheck, PortalSession } from "@/lib/session";
 import { mn } from "@/locales/mn";
 import { useCity } from "./CityShell";
 import { BigCountdown } from "./Countdown";
@@ -13,13 +13,13 @@ import styles from "./new-year.module.css";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Имэйл → "Үргэлжлүүлэх" → нууц үгтэй бол нууц үгээрээ нэвтэрнэ. Шинэ хэрэглэгч бол мэйлд
-// 6 оронтой код ирнэ: код + шинэ нууц үг → нэвтэрнэ. "Нууц үгээ мартсан уу?" — админд хүсэлт очно,
+// Имэйл → "Үргэлжлүүлэх" → нууц үгтэй бол нууц үгээрээ нэвтэрнэ. Шинэ хэрэглэгч бол шууд
+// шинэ нууц үг (давтаж) үүсгээд нэвтэрнэ. "Нууц үгээ мартсан уу?" — админд хүсэлт очно,
 // админ шинэ нууц үг тавьж өгнө (/admin).
 // Амжилттай бол CityShell `?next=` (эсвэл нүүр) руу шилжүүлнэ.
 
-/** Нууц үгийн алхам: `login` — нууц үгээр, `code` — мэйлийн код + шинэ нууц үг */
-type Step = "login" | "code";
+/** Нууц үгийн алхам: `login` — нууц үгээр, `register` — шинэ нууц үг үүсгэх */
+type Step = "login" | "register";
 
 // "Имэйл сануулах": зөвхөн имэйлийг энэ төхөөрөмжийн localStorage-д хадгална (нууц үгийг хэзээ ч үгүй).
 // Амжилттай нэвтэрсний дараа л хадгална; гарахад (logout) устахгүй.
@@ -47,9 +47,9 @@ function MailMark() {
 function loginError(reason: unknown) {
   if (!(reason instanceof ApiError)) return mn.login.offline;
   if (reason.status === 403) return mn.login.wrongDomain;
-  // 400 (нууц үгийн дүрэм, буруу код), 401 (буруу нууц үг), 429 (түр түгжигдсэн, код хэт олон),
-  // 503 (мэйл илгээж чадсангүй)-ийн тайлбарыг сервер өгнө
-  if ([400, 401, 429, 503].includes(reason.status) && reason.message) return reason.message;
+  // 400 (нууц үгийн дүрэм), 401 (буруу нууц үг), 409 (аль хэдийн нууц үгтэй), 429 (түр түгжигдсэн)-ийн
+  // тайлбарыг сервер өгнө
+  if ([400, 401, 409, 429].includes(reason.status) && reason.message) return reason.message;
   return mn.login.failed;
 }
 
@@ -60,17 +60,11 @@ export default function LoginForm() {
   const [email, setEmail] = useState(rememberedEmail);
   const [remember, setRemember] = useState(() => !!rememberedEmail());
   const [step, setStep] = useState<Step | null>(null);
-  const [code, setCode] = useState("");
-  const [codeMinutes, setCodeMinutes] = useState(10);
-  /** Кодыг дахин хүсэж болох цаг (ms) ба тоолуурын "одоо" */
-  const [resendAt, setResendAt] = useState(0);
-  const [now, setNow] = useState(0);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const emailInput = useRef<HTMLInputElement>(null);
   const passwordInput = useRef<HTMLInputElement>(null);
-  const codeInput = useRef<HTMLInputElement>(null);
   const steps = useRef<HTMLDivElement>(null);
   const emailStep = useRef<HTMLDivElement>(null);
   const passwordStep = useRef<HTMLDivElement>(null);
@@ -97,21 +91,12 @@ export default function LoginForm() {
   }, [step]);
 
   useEffect(() => {
-    if (step === "code") {
-      codeInput.current?.focus({ preventScroll: true });
-    } else if (step) {
+    if (step) {
       passwordInput.current?.focus({ preventScroll: true });
     } else if (focusEmail.current) {
       emailInput.current?.focus({ preventScroll: true });
       focusEmail.current = false;
     }
-  }, [step]);
-
-  // Код дахин илгээх тоолуур — секунд тутам шинэчилнэ
-  useEffect(() => {
-    if (step !== "code") return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
   }, [step]);
 
   // Имэйлийг бичиж дуусмагц (350ms) /auth/check-ийг урьдчилан асууна — "Үргэлжлүүлэх" дарахад
@@ -134,33 +119,16 @@ export default function LoginForm() {
     return () => window.clearTimeout(id);
   }, [email, step]);
 
-  /** Алхам 1: имэйл нууц үгтэй юу (нэвтэрнэ) эсвэл шинэ үү (мэйлээр код авч нууц үг үүсгэнэ) */
+  /** Алхам 1: имэйл нууц үгтэй юу (нэвтэрнэ) эсвэл шинэ үү (нууц үг үүсгэнэ) */
   async function checkEmail() {
     if (working) return;
     if (!EMAIL_RE.test(email.trim())) { setError(mn.login.badEmail); return; }
     setWorking(true); setError("");
     try {
       const { next } = await askCheck(email.trim());
-      if (next === "login") { setStep("login"); setPassword(""); setConfirm(""); }
-      else await sendCode();
+      setStep(next); setPassword(""); setConfirm("");
     } catch (reason) { setError(loginError(reason)); }
     finally { setWorking(false); }
-  }
-
-  /** Шинэ хэрэглэгчийн мэйл рүү 6 оронтой код илгээнэ (эсвэл дахин илгээнэ) */
-  async function sendCode() {
-    if (sending) return;
-    setSending(true); setError("");
-    try {
-      const sent = await apiPost<OtpSent>("/auth/otp/request", { email: email.trim() });
-      const at = Date.now();
-      setCodeMinutes(Math.round(sent.expiresIn / 60));
-      setNow(at); setResendAt(at + sent.resendAfter * 1000);
-      if (step !== "code") { setCode(""); setPassword(""); setConfirm(""); }
-      setStep("code");
-      codeInput.current?.focus({ preventScroll: true });
-    } catch (reason) { setError(loginError(reason)); }
-    finally { setSending(false); }
   }
 
   /** "Нууц үгээ мартсан уу?" — админд хүсэлт илгээнэ; админ шинэ нууц үгийг тавьж өгнө */
@@ -174,36 +142,33 @@ export default function LoginForm() {
     finally { setSending(false); }
   }
 
-  /** Алхам 2: нууц үгээрээ нэвтэрнэ, эсвэл код + шинэ нууц үгээр нэвтэрнэ — JWT session эхэлнэ */
+  /** Алхам 2: нууц үгээрээ нэвтэрнэ, эсвэл шинэ нууц үг үүсгээд нэвтэрнэ — JWT session эхэлнэ */
   async function submitPassword() {
     if (working || sending || !step) return;
-    if (step === "code") {
-      if (!/^\d{6}$/.test(code)) { setError(mn.login.badCode); codeInput.current?.focus(); return; }
+    if (step === "register") {
       if (password.length < 4 || password.length > 8) { setError(mn.login.tooShort); return; }
       if (password !== confirm) { setError(mn.login.mismatch); return; }
     }
     setWorking(true); setError(""); setNotice("");
     try {
-      const session = step === "code"
-        ? await apiPost<PortalSession>("/auth/otp/verify", { email: email.trim(), code, password })
+      const session = step === "register"
+        ? await apiPost<PortalSession>("/auth/register", { email: email.trim(), password })
         : await apiPost<PortalSession>("/auth/login", { email: email.trim(), password });
       await startSession(session);
       saveRemembered(remember ? email.trim().toLowerCase() : null);
     } catch (reason) {
       setError(loginError(reason));
-      if (step === "code") { setCode(""); codeInput.current?.focus(); }
-      else { setPassword(""); setConfirm(""); passwordInput.current?.focus(); }
+      setPassword(""); setConfirm(""); passwordInput.current?.focus();
       setWorking(false);
     }
   }
 
   function changeEmail() {
     focusEmail.current = true;
-    setStep(null); setCode(""); setPassword(""); setConfirm(""); setShowPassword(false); setError(""); setNotice("");
+    setStep(null); setPassword(""); setConfirm(""); setShowPassword(false); setError(""); setNotice("");
   }
 
-  const coding = step === "code";
-  const resendLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const coding = step === "register";
   const submitLabel = sending ? mn.login.sending
     : step
       ? working ? mn.login.signingIn : coding ? mn.login.create : mn.login.signIn
@@ -233,19 +198,6 @@ export default function LoginForm() {
             <span>{email.trim()}</span>
             <button type="button" className={styles.linkBtn} aria-label={mn.login.changeEmail} disabled={working} onClick={changeEmail}>{mn.login.changeEmailShort}</button>
           </div>
-          {coding && <>
-            <label htmlFor="login-code">{mn.login.codeLabel}</label>
-            <input id="login-code" ref={codeInput} type="text" inputMode="numeric" autoComplete="one-time-code"
-              placeholder="000000" value={code}
-              onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} />
-            <div className={styles.loginLinks}>
-              <p className={styles.loginNote}>{mn.login.codeSent(codeMinutes)}</p>
-              <button type="button" className={styles.linkBtn} disabled={working || sending || resendLeft > 0}
-                onClick={() => void sendCode()}>
-                {resendLeft > 0 ? mn.login.resendIn(resendLeft) : mn.login.resend}
-              </button>
-            </div>
-          </>}
           <label htmlFor="login-password">{coding ? mn.login.newPasswordLabel : mn.login.passwordLabel}</label>
           <div className={styles.passwordField}>
             <input id="login-password" ref={passwordInput} type={showPassword ? "text" : "password"}
@@ -269,7 +221,7 @@ export default function LoginForm() {
         {mn.login.remember}
       </label>
       <button type="submit" className={styles.primary}
-        disabled={working || sending || (step ? !password || (coding && (!code || !confirm)) : !email.trim())}>
+        disabled={working || sending || (step ? !password || (coding && !confirm) : !email.trim())}>
         {!step && <MailMark />}{submitLabel}
       </button>
       {step === "login" && <button type="button" className={`${styles.linkBtn} ${styles.forgotLink}`} disabled={working || sending}
