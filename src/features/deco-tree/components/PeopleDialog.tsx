@@ -26,27 +26,40 @@ export default function PeopleDialog({
   useEffect(() => {
     let active = true;
     fetchPeople(session)
-      .then((result) => { if (active) setPeople(result); })
-      .catch((reason) => { if (active) setError(errorMessage(reason)); });
-    return () => { active = false; };
+      .then((result) => {
+        if (active) setPeople(result);
+      })
+      .catch((reason) => {
+        if (active) setError(errorMessage(reason));
+      });
+    return () => {
+      active = false;
+    };
   }, [session]);
 
   // Компаниуд хүний тоогоороо, олон хүнтэй нь эхэнд
   const companyCounts = new Map<string, number>();
   for (const person of people ?? []) {
-    if (person.company) companyCounts.set(person.company, (companyCounts.get(person.company) ?? 0) + 1);
+    if (person.company)
+      companyCounts.set(
+        person.company,
+        (companyCounts.get(person.company) ?? 0) + 1,
+      );
   }
-  const companies = [...companyCounts].sort((left, right) => right[1] - left[1]);
+  const companies = [...companyCounts].sort(
+    (left, right) => right[1] - left[1],
+  );
 
   const search = query.trim().toLowerCase();
   const matches = (people ?? []).filter(
     (person) =>
       (company === null || person.company === company) &&
-      (person.name.toLowerCase().includes(search) || person.email.toLowerCase().includes(search)),
+      (person.name.toLowerCase().includes(search) ||
+        person.email.toLowerCase().includes(search)),
   );
 
   return (
-    <Modal title="Хэний модыг чимэх вэ?" onClose={onClose}>
+    <Modal title="Хамт олны мод чимэх" onClose={onClose}>
       <input
         className={styles.search}
         type="search"
@@ -56,20 +69,38 @@ export default function PeopleDialog({
       />
       {companies.length > 1 && (
         <div className={styles.chips} role="group" aria-label="Компаниар шүүх">
-          <button type="button" aria-pressed={company === null} onClick={() => setCompany(null)}>
+          <button
+            type="button"
+            aria-pressed={company === null}
+            onClick={() => setCompany(null)}
+          >
             Бүгд
           </button>
           {companies.map(([name, count]) => (
-            <button key={name} type="button" aria-pressed={company === name} onClick={() => setCompany(name)}>
+            <button
+              key={name}
+              type="button"
+              aria-pressed={company === name}
+              onClick={() => setCompany(name)}
+            >
               {name} <small>{count}</small>
             </button>
           ))}
         </div>
       )}
-      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
       {!people && !error && (
         <ul className={styles.people} role="status" aria-label="Уншиж байна">
-          {Array.from({ length: 5 }, (_, index) => <li key={index} className={`${styles.skeleton} ${styles.skeletonRow}`} />)}
+          {Array.from({ length: 5 }, (_, index) => (
+            <li
+              key={index}
+              className={`${styles.skeleton} ${styles.skeletonRow}`}
+            />
+          ))}
         </ul>
       )}
       <ul className={styles.people}>
@@ -81,12 +112,13 @@ export default function PeopleDialog({
                 <strong>{person.name}</strong>
                 <small>{person.email}</small>
               </div>
-              <small>🎄 {person.ornamentCount}</small>
             </button>
           </li>
         ))}
       </ul>
-      {people && matches.length === 0 && <p className={styles.hint}>Олдсонгүй.</p>}
+      {people && matches.length === 0 && (
+        <p className={styles.hint}>Олдсонгүй.</p>
+      )}
     </Modal>
   );
 }
