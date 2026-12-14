@@ -74,7 +74,7 @@ test.describe("the game road", () => {
     await expect(panel).toContainText("тоглоогүй");
     await node(15).locator("button").click();
     await expect(panel).toContainText("Тоглосон");
-    await expect(dayCard(page).getByRole("button", { name: "Тоглож эхлэх" })).toHaveCount(1);
+    await expect(dayCard(page).getByRole("button", { name: "Эхлэх" })).toHaveCount(1);
     await node(17).locator("button").click();
     await expect(page.getByText("Хэрхэн тоглох вэ?")).toBeVisible();
     await expect(page).toHaveURL(/\/games\/unblock/);

@@ -117,7 +117,7 @@ test.describe("no answers in browser network responses", () => {
       const responses = record(page);
       await openCity(page, player, { showAnswer: false });
       await openGames(page);
-      await dayCard(page).getByRole("button", { name: "Тоглож эхлэх" }).click();
+      await dayCard(page).getByRole("button", { name: "Эхлэх" }).click();
 
       await PLAY[game](page, player, day);
       // The answer the test fetched for itself once the game started (mini games)
