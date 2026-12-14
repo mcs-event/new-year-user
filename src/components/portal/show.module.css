@@ -381,7 +381,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(98%, 73svh, 620px);
+  width: min(115%, 88svh, 745px);
   height: auto;
   pointer-events: none;
   filter: drop-shadow(0 5px 10px #08073488) drop-shadow(0 0 24px #b4aeff66);

@@ -25,7 +25,7 @@ export function Applause({ label = "APPLAUSE" }: { label?: string }) {
 const MOON_W = 1044, MOON_H = 948;
 let moonArt: Promise<HTMLCanvasElement> | null = null;
 
-// Preserve the original moon and lettering. Add pixel accents outside the artwork.
+// Preserve the original moon and lettering.
 // Drawn once per page load; every curtain after that copies the finished canvas.
 function loadMoonArt() {
   moonArt ??= new Promise((resolve, reject) => {
@@ -51,19 +51,11 @@ function loadMoonArt() {
         }
       }
       ctx.putImageData(frame, 0, 0);
-      // Stepped four-point glints in the stage palette.
-      for (const [x, y, unit] of [[144, 235, 9], [203, 173, 4], [872, 204, 6], [930, 624, 8], [873, 748, 4], [232, 798, 6]]) {
-        ctx.fillStyle = "#ffcd70";
-        ctx.fillRect(x - unit / 2, y - 4 * unit, unit, 8 * unit);
-        ctx.fillRect(x - unit, y - 2 * unit, 2 * unit, 4 * unit);
-        ctx.fillRect(x - 3 * unit, y - unit / 2, 6 * unit, unit);
-        ctx.fillStyle = "#fff5d8";
-        ctx.fillRect(x - unit, y - unit, 2 * unit, 2 * unit);
-      }
-      ctx.fillStyle = "#cec5ff";
-      for (const [x, y, size] of [[177, 266, 8], [812, 153, 10], [946, 564, 7], [280, 828, 9]]) {
-        ctx.fillRect(x, y, size, size);
-      }
+      // The first M extends beyond the lunar disc and shares the matte's navy.
+      // Restore its left stem and diagonal after removing the backdrop.
+      ctx.fillStyle = "#060344";
+      ctx.fill(new Path2D("M210.5 327.5V252H223L247 283.5V304L224 274V327.5Z"));
+
       resolve(art);
     };
     poster.src = "/city/season-five.jpg";
