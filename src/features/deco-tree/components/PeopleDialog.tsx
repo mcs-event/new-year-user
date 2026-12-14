@@ -76,14 +76,14 @@ export default function PeopleDialog({
           >
             Бүгд
           </button>
-          {companies.map(([name, count]) => (
+          {companies.map(([name]) => (
             <button
               key={name}
               type="button"
               aria-pressed={company === name}
               onClick={() => setCompany(name)}
             >
-              {name} <small>{count}</small>
+              {name}
             </button>
           ))}
         </div>
