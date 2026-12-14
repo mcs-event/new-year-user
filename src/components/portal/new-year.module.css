@@ -721,7 +721,7 @@
 .loginBody .loginTitle {
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 2px;
   padding: 18px 14px 14px;
 }
 
@@ -732,6 +732,7 @@
 }
 
 .loginSeason {
+  margin-bottom: 10px;
   color: var(--gold);
   font: 800 12px/1 var(--display, system-ui);
   letter-spacing: 0.22em;
@@ -742,11 +743,16 @@
   display: grid;
   grid-template-columns: 47fr 50fr;
   align-items: center;
-  gap: 9px;
-  width: min(calc(80% + 12px), 203px);
+  gap: 7px;
+  width: min(calc(80% + 10px), 201px);
+}
+
+.presenter img:first-child {
+  transform: translateY(-6px);
 }
 
 .presenter img:last-child {
+  transform: translateY(-6px);
   filter: brightness(0) invert(1);
 }
 
