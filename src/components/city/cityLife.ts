@@ -96,5 +96,5 @@ export const WALKS: Walk[] = [
   // Талбайн өмнөх явган зам
   { path: makePath(rect(-8.6, 7.8, 5.12, 5.5)), count: 4, speed: 0.7, ...ADULT },
   // Сургуулийн хашаанд хүүхдүүд цасан хүнийг тойрно
-  { path: makePath(rect(11.8, 15.8, 9.8, 11.5, true)), count: 5, speed: 0.55, ...KID },
+  { path: makePath(rect(14.2, 18.8, 10.9, 12.4, true)), count: 5, speed: 0.55, ...KID },
 ];

@@ -18,7 +18,7 @@ export const mn = {
     kicker: "Өнөөдрийн challenge",
     todayKicker: (day: string) => `Өнөөдөр · ${dateLabel(day)}`,
     soonTitle: "Challenge удахгүй эхэлнэ",
-    soonLine: "12-р сарын 14-нөөс өдөр бүр нэг тоглоом. Оноо цуглуулаад шагнал аваарай!",
+    soonLine: "12-р сарын 15-наас өдөр бүр нэг тоглоом. Оноо цуглуулаад шагнал аваарай!",
     soonUnits: ["Өдөр", "Цаг", "Мин"] as const,
     /** Before 12:00 on a game day */
     opensAt: (time: string) => `${time}-д нээгдэнэ`,
