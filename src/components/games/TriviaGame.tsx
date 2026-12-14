@@ -16,14 +16,14 @@ const LETTERS = ["A", "B", "C", "D"];
 /** The server times a question out 1 s after its deadline */
 const GRACE_MS = 1100;
 
-/** Seconds left on the server's clock for the open question. */
-function useCountdown(state: TriviaState | null, offset: number, onExpired: () => void) {
+/** Seconds left on the server's clock for the open question. Stands still while `paused`. */
+function useCountdown(state: TriviaState | null, offset: number, paused: boolean, onExpired: () => void) {
   const [msLeft, setMsLeft] = useState(20_000);
   const expired = useRef(onExpired);
   useEffect(() => { expired.current = onExpired; });
   const deadline = state?.phase === "question" ? state.question?.deadline : undefined;
   useEffect(() => {
-    if (!deadline) return;
+    if (!deadline || paused) return;
     let fired = false;
     const tick = () => {
       const left = Date.parse(deadline) - (Date.now() + offset);
@@ -33,12 +33,14 @@ function useCountdown(state: TriviaState | null, offset: number, onExpired: () =
     tick();
     const timer = window.setInterval(tick, 100);
     return () => window.clearInterval(timer);
-  }, [deadline, offset]);
+  }, [deadline, offset, paused]);
   return msLeft;
 }
 
-function Choices({ options, chosen, correct, answerSlot, disabled, onPick }: {
+function Choices({ options, chosen, correct, answerSlot, pending, disabled, onPick }: {
   options: string[]; chosen?: number | null; correct?: number | null; answerSlot?: number;
+  /** The slot whose answer is being sent */
+  pending?: number | null;
   disabled: boolean; onPick?: (slot: number) => void;
 }) {
   return <div className={styles.choices}>
@@ -46,8 +48,9 @@ function Choices({ options, chosen, correct, answerSlot, disabled, onPick }: {
       const result = correct === undefined ? undefined
         : slot === correct ? "right" : slot === chosen ? "wrong" : "dim";
       return <button key={slot} disabled={disabled} onClick={() => onPick?.(slot)} data-result={result}
+        data-pending={pending === slot ? "" : undefined} aria-busy={pending === slot || undefined}
         data-dev-answer={answerSlot === slot ? "" : undefined}>
-        <span aria-hidden="true">{LETTERS[slot]}</span>{option}
+        <span aria-hidden="true">{pending === slot ? <i className={styles.spinner} /> : LETTERS[slot]}</span>{option}
         {answerSlot === slot && <em className={styles.devAnswer}>{t.devAnswer}</em>}
       </button>;
     })}
@@ -67,6 +70,7 @@ export default function TriviaGame({ token, onClose, onOpenBoard }: {
   const [state, setState] = useState<TriviaState | null>(null);
   const [offset, setOffset] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
   const [error, setError] = useState("");
   // When the 3rd answer (or time-out) ends the game, show its result before the results screen
   const [justFinished, setJustFinished] = useState(false);
@@ -92,7 +96,8 @@ export default function TriviaGame({ token, onClose, onOpenBoard }: {
     return () => window.clearTimeout(first);
   }, [run, token]);
 
-  const msLeft = useCountdown(state, offset, () => void run(() => triviaState(token)));
+  // The answer is in: stop the clock while it is being sent
+  const msLeft = useCountdown(state, offset, picked !== null, () => void run(() => triviaState(token)));
 
   function close() { refreshGames(); onClose(); }
 
@@ -124,7 +129,8 @@ export default function TriviaGame({ token, onClose, onOpenBoard }: {
     <div className={styles.timerBar} aria-hidden="true"><i style={{ transform: `scaleX(${msLeft / 20_000})` }} /></div>
     <h2 className={styles.question}>{q.text}</h2>
     <Choices options={q.options} disabled={busy || msLeft <= 0} answerSlot={getDevAnswer() ? q.devAnswerSlot : undefined}
-      onPick={(slot) => void run(() => triviaAnswer(token, q.position, slot))} />
+      pending={picked}
+      onPick={(slot) => { setPicked(slot); void run(() => triviaAnswer(token, q.position, slot)).finally(() => setPicked(null)); }} />
   </section>;
 
   const lastResult = last && (state?.phase === "answered" || (state?.phase === "done" && justFinished));

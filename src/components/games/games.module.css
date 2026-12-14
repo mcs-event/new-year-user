@@ -711,6 +711,27 @@
   opacity: 0.6;
 }
 
+.choices [data-pending] {
+  border: 2px solid var(--gold);
+}
+
+.choices:has([data-pending]) button:not([data-pending]) {
+  opacity: 0.6;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .choices [data-dev-answer] {
   outline: 2px dashed var(--gold);
   outline-offset: 2px;
