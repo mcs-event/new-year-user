@@ -36,13 +36,6 @@
   text-transform: uppercase;
 }
 
-.lit[data-size="sm"] .litMain em {
-  display: inline;
-  font-size: 1em;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .litSub {
   font-family: var(--display);
   font-size: 16px;
@@ -51,31 +44,19 @@
   text-transform: uppercase;
 }
 
-.litBadge {
-  display: grid;
-  place-items: center;
-  min-width: 30px;
-  height: 24px;
-  padding: 0 6px;
-  border-radius: 6px;
-  background: var(--gold);
-  color: var(--sky-0);
-  font-family: var(--display);
-  font-size: 14px;
-  font-weight: 800;
-}
 
 .lit[data-size="sm"] {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px 6px 14px;
+  padding: 8px 14px;
   border-radius: 12px;
 }
 
-.lit[data-size="sm"] .litMain {
-  font-size: 18px;
-  text-shadow: 0 0 8px rgba(255, 241, 214, 0.7), 0 0 16px rgba(232, 181, 74, 0.6);
+.homeLogo {
+  display: block;
+  width: min(200px, 62vw);
+  height: auto;
 }
 
 .lit[data-size="lg"] {
