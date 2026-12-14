@@ -193,47 +193,6 @@
 @keyframes curtainOpenL { from { transform: translateX(0); } to { transform: translateX(-102%); } }
 @keyframes curtainOpenR { from { transform: translateX(0); } to { transform: translateX(102%); } }
 
-/* Шинэ хуудас удаж байвал (≈0.3s-ээс) хөшгийн голд алтан цэгүүд гэрэлтэнэ */
-.curtainWait {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  gap: 10px;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-}
-
-.curtain[data-phase="wait"] .curtainWait {
-  animation: curtainWaitIn 0.25s ease 0.3s forwards;
-}
-
-.curtainWait span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 12px rgba(232, 181, 74, 0.8);
-  animation: curtainDot 0.9s ease-in-out infinite;
-}
-
-.curtainWait span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.curtainWait span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes curtainWaitIn { to { opacity: 1; } }
-
-@keyframes curtainDot {
-  0%,
-  80%,
-  100% { opacity: 0.45; transform: scale(0.6); }
-  40% { opacity: 1; transform: scale(1); }
-}
-
 /* Сегмент нээгдэхэд гэрлийн зурвас гүйнэ */
 .sweep {
   position: absolute;
@@ -393,7 +352,7 @@
 @keyframes curtainFadeIn { from { opacity: 0; } }
 @keyframes curtainFadeOut { to { opacity: 0; } }
 
-.curtain[data-phase="wait"]:has(.introMoon[data-ready])::before {
+.curtain[data-phase="wait"]:has(.introMoon[data-ready]:not([data-loop]))::before {
   animation: moonIntro 1.26s ease-in-out both;
   content: "";
   position: absolute;
@@ -404,8 +363,20 @@
     radial-gradient(ellipse at center, #352b8040, #04082785 78%, #030621b0);
 }
 
-.introMoon {
+/* Хөшиг нээгдэхэд сар зөөлөн алга болно (анивчилт дундаас тасрахгүй) */
+.moonWrap {
+  position: absolute;
+  inset: 0;
   z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.curtain[data-phase="open"] .moonWrap {
+  opacity: 0;
+}
+
+.introMoon {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -418,9 +389,19 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .curtain[data-phase="wait"] .introMoon[data-ready] {
+  .curtain[data-phase="wait"] .introMoon[data-ready]:not([data-loop]) {
     animation: moonIntro 1.26s ease-in-out both;
   }
+
+  /* Хуудас солих: ≈0.3s-ээс удвал сар fade in/out давтана */
+  .curtain:not([data-phase="close"]) .introMoon[data-ready][data-loop] {
+    animation: moonPulse 1.6s ease-in-out 0.3s infinite both;
+  }
+}
+
+@keyframes moonPulse {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 
 @keyframes moonIntro {

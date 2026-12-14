@@ -22,16 +22,21 @@ export function Applause({ label = "APPLAUSE" }: { label?: string }) {
   return <div className={styles.applause} role="status">{label}</div>;
 }
 
+const MOON_W = 1044, MOON_H = 948;
+let moonArt: Promise<HTMLCanvasElement> | null = null;
+
 // Preserve the original moon and lettering. Add pixel accents outside the artwork.
-function PixelMoon({ onDone }: { onDone: () => void }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+// Drawn once per page load; every curtain after that copies the finished canvas.
+function loadMoonArt() {
+  moonArt ??= new Promise((resolve, reject) => {
     const poster = new Image();
+    poster.onerror = () => { moonArt = null; reject(new Error("moon")); };
     poster.onload = () => {
-      const { width, height } = canvas;
+      const art = document.createElement("canvas");
+      art.width = MOON_W; art.height = MOON_H;
+      const ctx = art.getContext("2d");
+      if (!ctx) { moonArt = null; reject(new Error("moon")); return; }
+      const { width, height } = art;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(poster, 0, 0, width, height);
       const frame = ctx.getImageData(0, 0, width, height);
@@ -59,24 +64,42 @@ function PixelMoon({ onDone }: { onDone: () => void }) {
       for (const [x, y, size] of [[177, 266, 8], [812, 153, 10], [946, 564, 7], [280, 828, 9]]) {
         ctx.fillRect(x, y, size, size);
       }
-      canvas.dataset.ready = "true";
+      resolve(art);
     };
     poster.src = "/city/season-five.jpg";
-    return () => { poster.onload = null; };
+  });
+  return moonArt;
+}
+
+/**
+ * The show's moon on the curtain. First load: fades in and out once (onDone). Page changes
+ * (loop): pulses while the next page loads, only if that takes longer than a moment.
+ */
+function PixelMoon({ onDone, loop }: { onDone?: () => void; loop?: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let live = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    loadMoonArt().then((art) => {
+      const canvas = ref.current;
+      if (!live || !canvas) return;
+      canvas.getContext("2d")?.drawImage(art, 0, 0);
+      canvas.dataset.ready = "true";
+    }).catch(() => {});
+    return () => { live = false; };
   }, []);
-  return <canvas ref={ref} width={1044} height={948} className={styles.introMoon} onAnimationEnd={onDone} />;
+  return <canvas ref={ref} width={MOON_W} height={MOON_H} className={styles.introMoon}
+    data-loop={loop || undefined} onAnimationEnd={onDone} />;
 }
 
 export type CurtainPhase = "close" | "wait" | "open";
 
-// Route солих хөшиг: close (хаагдана) → wait (шинэ хуудас render болтол хаалттай, удвал гэрэлтэх цэгүүд)
+// Route солих хөшиг: close (хаагдана) → wait (шинэ хуудас render болтол хаалттай, удвал сар анивчина)
 // → open (нээгдэнэ). Үе шатыг CityShell удирдана. Хөдөлгөөн багасгах горимд энгийн fade.
 export function Curtain({ phase, onIntroEnd }: { phase: CurtainPhase; onIntroEnd?: () => void }) {
   return <div className={styles.curtain} data-phase={phase} data-fade aria-hidden="true">
     <i /><i />
-    {onIntroEnd ? (
-      <PixelMoon onDone={onIntroEnd} />
-    ) : <b className={styles.curtainWait}><span /><span /><span /></b>}
+    <span className={styles.moonWrap}><PixelMoon onDone={onIntroEnd} loop={!onIntroEnd} /></span>
   </div>;
 }
 
