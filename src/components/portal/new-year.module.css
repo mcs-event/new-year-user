@@ -688,8 +688,8 @@
   --login-clearance: max(calc(var(--safe-top) + 52px), calc(env(safe-area-inset-bottom) + 12px));
   position: absolute;
   top: 50%;
-  left: 18px;
-  right: 18px;
+  left: 26px;
+  right: 26px;
   translate: 0 -50%;
   z-index: 15;
   display: flex;
@@ -1908,12 +1908,16 @@
   text-transform: uppercase;
 }
 
+.login .countBig {
+  container-type: inline-size;
+}
+
 .login .countBig > div {
   padding: 8px 4px 6px;
 }
 
 .login .countBig strong {
-  font-size: clamp(30px, 9.4vw, 42px);
+  font-size: clamp(18px, calc(15cqw - 9px), 42px);
 }
 
 .loginNote {
