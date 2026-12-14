@@ -221,13 +221,21 @@ export default function CityShell({ children }: { children: ReactNode }) {
   // Нэвтрэлт шийдэгдэх хүртэл (эсвэл redirect хийж байх үед) хуудсыг харуулахгүй
   const showPage = ready && (isLogin ? !profile : signedIn);
 
-  // Эхний ачаалалд хөшиг хаалттай байна. Нэвтрэлт, redirect дуусаж хуудсыг зурмагц нээнэ.
+  // Wait for both the first page and the intro. A slow login must not replay the moon.
+  const [introDone, setIntroDone] = useState(false);
   useEffect(() => {
-    if (!showPage || curtain?.key !== 0 || curtain.phase !== "wait") return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Fallback if animationend is suppressed.
+    const timer = window.setTimeout(() => setIntroDone(true), reduced ? 0 : 1760);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!introDone || !showPage || curtain?.key !== 0 || curtain.phase !== "wait") return;
     let second = 0;
     const first = requestAnimationFrame(() => { second = requestAnimationFrame(openCurtain); });
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
-  }, [curtain, showPage, openCurtain]);
+  }, [curtain, introDone, showPage, openCurtain]);
 
   return <CityContext.Provider value={{ selected, select: setPicked, sheetCollapsed, closeSheet, restoreSheet, go, open, home, startMidnight, sound, seconds, party, onAir, dusk }}>
     <main className={styles.app} data-night={night || undefined}>
@@ -269,7 +277,7 @@ export default function CityShell({ children }: { children: ReactNode }) {
         </button>}
       </nav>}
       {signedIn && session && profile?.admin && !preview && <DevPanel token={session.token} email={session.user.email} />}
-      {curtain && <Curtain key={curtain.key} phase={curtain.phase} showWaitIndicator={curtain.key !== 0} />}
+      {curtain && <Curtain key={curtain.key} phase={curtain.phase} onIntroEnd={curtain.key === 0 ? () => setIntroDone(true) : undefined} />}
     </main>
   </CityContext.Provider>;
 }

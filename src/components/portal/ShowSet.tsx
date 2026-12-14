@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import styles from "./show.module.css";
 
 // MCSTechNight Show-ийн тайзны элементүүд: сар, хөшиг, тоноглол, гэрэлтэй гарчиг
@@ -21,14 +22,61 @@ export function Applause({ label = "APPLAUSE" }: { label?: string }) {
   return <div className={styles.applause} role="status">{label}</div>;
 }
 
+// Preserve the original moon and lettering. Add pixel accents outside the artwork.
+function PixelMoon({ onDone }: { onDone: () => void }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const poster = new Image();
+    poster.onload = () => {
+      const { width, height } = canvas;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(poster, 0, 0, width, height);
+      const frame = ctx.getImageData(0, 0, width, height);
+      const pixels = frame.data;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const dx = x - 521, dy = y - 472;
+          if (dx * dx + dy * dy <= 369 * 369) continue;
+          const i = (y * width + x) * 4;
+          // Remove the navy backdrop while retaining the violet orbit tips.
+          pixels[i + 3] = (pixels[i + 2] - 80) * 2.6;
+        }
+      }
+      ctx.putImageData(frame, 0, 0);
+      // Stepped four-point glints in the stage palette.
+      for (const [x, y, unit] of [[144, 235, 9], [203, 173, 4], [872, 204, 6], [930, 624, 8], [873, 748, 4], [232, 798, 6]]) {
+        ctx.fillStyle = "#ffcd70";
+        ctx.fillRect(x - unit / 2, y - 4 * unit, unit, 8 * unit);
+        ctx.fillRect(x - unit, y - 2 * unit, 2 * unit, 4 * unit);
+        ctx.fillRect(x - 3 * unit, y - unit / 2, 6 * unit, unit);
+        ctx.fillStyle = "#fff5d8";
+        ctx.fillRect(x - unit, y - unit, 2 * unit, 2 * unit);
+      }
+      ctx.fillStyle = "#cec5ff";
+      for (const [x, y, size] of [[177, 266, 8], [812, 153, 10], [946, 564, 7], [280, 828, 9]]) {
+        ctx.fillRect(x, y, size, size);
+      }
+      canvas.dataset.ready = "true";
+    };
+    poster.src = "/city/season-five.jpg";
+    return () => { poster.onload = null; };
+  }, []);
+  return <canvas ref={ref} width={1044} height={948} className={styles.introMoon} onAnimationEnd={onDone} />;
+}
+
 export type CurtainPhase = "close" | "wait" | "open";
 
 // Route солих хөшиг: close (хаагдана) → wait (шинэ хуудас render болтол хаалттай, удвал гэрэлтэх цэгүүд)
 // → open (нээгдэнэ). Үе шатыг CityShell удирдана. Хөдөлгөөн багасгах горимд энгийн fade.
-export function Curtain({ phase, showWaitIndicator = true }: { phase: CurtainPhase; showWaitIndicator?: boolean }) {
+export function Curtain({ phase, onIntroEnd }: { phase: CurtainPhase; onIntroEnd?: () => void }) {
   return <div className={styles.curtain} data-phase={phase} data-fade aria-hidden="true">
     <i /><i />
-    {showWaitIndicator && <b className={styles.curtainWait}><span /><span /><span /></b>}
+    {onIntroEnd ? (
+      <PixelMoon onDone={onIntroEnd} />
+    ) : <b className={styles.curtainWait}><span /><span /><span /></b>}
   </div>;
 }
 

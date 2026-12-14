@@ -392,3 +392,38 @@
 
 @keyframes curtainFadeIn { from { opacity: 0; } }
 @keyframes curtainFadeOut { to { opacity: 0; } }
+
+.curtain[data-phase="wait"]:has(.introMoon[data-ready])::before {
+  animation: moonIntro 1.26s ease-in-out both;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 0%, #a5b9ff26, transparent 58%),
+    radial-gradient(ellipse at center, #352b8040, #04082785 78%, #030621b0);
+}
+
+.introMoon {
+  z-index: 2;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(98%, 73svh, 620px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 10px #08073488) drop-shadow(0 0 24px #b4aeff66);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .curtain[data-phase="wait"] .introMoon[data-ready] {
+    animation: moonIntro 1.26s ease-in-out both;
+  }
+}
+
+@keyframes moonIntro {
+  0%, 100% { opacity: 0; }
+  19.84%, 80.16% { opacity: 1; }
+}
