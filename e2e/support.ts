@@ -79,21 +79,20 @@ export class Player {
   }
 }
 
-/** Local test password for the seeded test accounts (4–8 characters, set on first use) */
+/** Local test password for the seeded test accounts (4–8 characters, set by `seed:dev`) */
 const TEST_PASSWORD = process.env.E2E_TEST_PASSWORD ?? "e2e-pass";
 
 /**
- * Signs a seeded test account in the normal way. The DEV tools (clock, reset) need dev rights,
- * which the backend gives to admins only, so the local test accounts must be admins. One-time
- * local setup, in new-year-backend: `npm run seed:dev`, `dev.local` in ALLOWED_EMAIL_DOMAINS, then
+ * Signs a seeded test account in with its app password. The DEV tools (clock, reset) need dev
+ * rights, which the backend gives to admins only, so the local test accounts must be admins.
+ * There is no public registration: one-time local setup, in new-year-backend:
+ *   E2E_TEST_PASSWORD=e2e-pass pnpm seed:dev   (sets the test accounts' password)
  *   docker exec newyear-mongo mongosh mcsevent --eval 'db.users.updateMany({isTest:true},{$set:{isAdmin:true}})'
- * The first run sets the password.
  */
 export async function devLogin(request: APIRequestContext, email: string): Promise<Session> {
   const data = { email, password: TEST_PASSWORD };
-  let res = await request.post(`${API}/auth/login`, { data });
-  if (res.status() === 401) res = await request.post(`${API}/auth/register`, { data });
-  expect(res.ok(), `test login ${email}: ${res.status()} ${await res.text()} (seed:dev done? dev.local in ALLOWED_EMAIL_DOMAINS?)`).toBe(true);
+  const res = await request.post(`${API}/auth/login`, { data });
+  expect(res.ok(), `test login ${email}: ${res.status()} ${await res.text()} (E2E_TEST_PASSWORD=… pnpm seed:dev done?)`).toBe(true);
   const session = (await res.json()) as Session & { user: { dev?: boolean } };
   expect(session.user.dev, `${email} has no dev rights: make the local test accounts admins (see above)`).toBe(true);
   return session;

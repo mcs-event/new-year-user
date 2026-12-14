@@ -12,7 +12,13 @@ async function openBackstage(page: Page, now: string) {
   }, now);
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByLabel("Имэйл", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Microsoft-оор нэвтрэх" })).toBeVisible();
+}
+
+/** Backend-ийн Microsoft тохиргоог дуурайлгана */
+async function microsoftOn(page: Page, on = true) {
+  await page.route(`${API}/auth/providers`, (route) =>
+    route.fulfill({ json: { microsoft: on, microsoftPasswordReset: "https://passwordreset.microsoftonline.com/" } }));
 }
 
 const tabBar = (page: Page) => page.getByRole("navigation");
@@ -25,7 +31,8 @@ const TABLE_NAMES = ["Мөнхөө", "Энхээ", "Саруул"];
 const TABLE_KEYS = ["tablemates", "members"];
 
 test.describe("backstage", () => {
-  test("email then password on a centered login card", async ({ page, player }) => {
+  test("Microsoft first, the app password as the secondary sign-in", async ({ page, player }) => {
+    await microsoftOn(page);
     await openBackstage(page, "2026-12-10T12:00:00+08:00");
     // The title is on the page once (not again behind the splash)
     expect(await page.locator("body").innerText().then((t) => t.split("MCSTechNight").length - 1)).toBe(1);
@@ -33,24 +40,13 @@ test.describe("backstage", () => {
       const card = (await page.locator("[aria-labelledby='login-title']").boundingBox())!;
       return Math.abs(card.y + card.height / 2 - page.viewportSize()!.height / 2);
     }).toBeLessThan(1);
+    await expect(page.getByRole("button", { name: "Microsoft-оор нэвтрэх" })).toBeEnabled();
+    await expect(page.getByText("Байгууллагын Microsoft хаягаараа нэвтэрнэ үү.")).toBeVisible();
+    // No public registration anywhere
+    await expect(page.getByLabel("Нууц үгээ давтана уу")).toHaveCount(0);
 
-    // Email first, the password only after "Үргэлжлүүлэх" (the check is stubbed: which domains
-    // may sign in is backend config, and this account must stay passwordless)
+    await page.getByRole("button", { name: "Апп-ын нууц үгээр нэвтрэх" }).click();
     const password = page.getByLabel("Нууц үг", { exact: true });
-    await expect(password).toBeHidden();
-    const emailBox = (await page.getByLabel("Имэйл", { exact: true }).boundingBox())!;
-    const rememberBox = (await page.getByLabel("Имэйл сануулах").boundingBox())!;
-    expect(rememberBox.y - emailBox.y - emailBox.height).toBeLessThan(24);
-    await page.route(`${API}/auth/check`, (route) => route.fulfill({ json: { next: "login" } }));
-    await page.getByLabel("Имэйл", { exact: true }).fill(player.session.user.email);
-    await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
-    await expect(password).toBeVisible();
-    await expect(page.getByLabel("Имэйл", { exact: true })).toBeHidden();
-    await page.getByRole("button", { name: "Имэйл солих" }).click();
-    await expect(password).toBeHidden();
-    await expect(page.getByLabel("Имэйл", { exact: true })).toBeVisible();
-
-    await expect(page.getByRole("button", { name: "Тест хэрэглэгчээр нэвтрэх" })).toHaveCount(0);
     await page.route(`${API}/auth/login`, (route) => route.fulfill({ json: player.session }));
     // The local test accounts are admins (for the DEV tools); here we want an ordinary player
     await page.route(`${API}/winter/me`, async (route) => {
@@ -58,7 +54,6 @@ test.describe("backstage", () => {
       route.fulfill({ response: res, json: { ...(await res.json()), admin: false } });
     });
     await page.getByLabel("Имэйл", { exact: true }).fill(player.session.user.email);
-    await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
     await password.fill("test-password");
     await page.getByRole("button", { name: "Нэвтрэх", exact: true }).click();
     await expect(page).toHaveURL(/\/countdown$/);
@@ -66,47 +61,43 @@ test.describe("backstage", () => {
     await expect(page.getByRole("button", { name: "DEV", exact: true })).toHaveCount(0);
   });
 
-  test("first sign-in creates a password right away", async ({ page }) => {
-    await openBackstage(page, "2026-12-10T12:00:00+08:00");
-    await page.route(`${API}/auth/check`, (route) => route.fulfill({ json: { next: "register" } }));
+  test("coming back from Microsoft exchanges the one-time code for a session", async ({ page, player }) => {
+    await microsoftOn(page);
     const sent: unknown[] = [];
-    await page.route(`${API}/auth/register`, (route) => {
+    await page.route(`${API}/auth/microsoft/exchange`, (route) => {
       sent.push(route.request().postDataJSON());
-      return route.fulfill({ status: 409, json: { message: "Энэ имэйл нууц үгтэй байна. Нууц үгээрээ нэвтэрнэ үү" } });
+      return route.fulfill({ json: player.session });
     });
-    await page.getByLabel("Имэйл", { exact: true }).fill("new-user@example.mn");
-    await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
-    await expect(page.getByLabel("Имэйл", { exact: true })).toBeHidden();
-    await expect(page.getByText("new-user@example.mn", { exact: true })).toBeVisible();
-    await expect(page.getByLabel("Мэйлд ирсэн код")).toHaveCount(0);
-    await page.getByLabel("Шинэ нууц үг", { exact: true }).fill("abcdef");
-    const confirm = page.getByLabel("Нууц үгээ давтана уу");
-    const create = page.getByRole("button", { name: "Нууц үг үүсгээд нэвтрэх" });
-    await expect(create).toBeDisabled();
-    await confirm.fill("abcdef");
-    await expect(create).toBeEnabled();
-    await create.click();
-    await expect(page.getByRole("alert").filter({ hasText: "Энэ имэйл нууц үгтэй байна" })).toBeVisible();
-    expect(sent).toEqual([{ email: "new-user@example.mn", password: "abcdef" }]);
-    await page.getByRole("button", { name: "Имэйл солих" }).click();
-    await expect(confirm).toBeHidden();
-    await expect(page.getByLabel("Имэйл", { exact: true })).toBeVisible();
+    await page.addInitScript(() => {
+      document.cookie = "newYearSession=; Path=/; Max-Age=0";
+      sessionStorage.setItem("mcstnSplashSeen", "1");
+    });
+    const code = "a".repeat(43);
+    await page.goto(`/login#ms_code=${code}`);
+    await expect(page).not.toHaveURL(/login/);
+    expect(sent).toEqual([{ code }]);
+    expect(page.url()).not.toContain(code);
   });
 
-  test("forgot password sends a request to the admin", async ({ page }) => {
+  test("Microsoft errors are explained, and an unconfigured Microsoft is disabled", async ({ page }) => {
+    await microsoftOn(page, false);
+    await page.addInitScript(() => { document.cookie = "newYearSession=; Path=/; Max-Age=0"; });
+    await page.goto("/login#ms_error=not_employee");
+    const alert = page.getByRole("alert").filter({ hasText: "Таны бүртгэл ажилтны жагсаалтад олдсонгүй." });
+    await expect(alert).toContainText("Хүний нөөцийн ажилтантай холбогдоно уу.");
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("button", { name: "Microsoft-оор нэвтрэх" })).toBeDisabled();
+    await expect(page.getByText("Microsoft нэвтрэлт хараахан тохируулагдаагүй байна. Түр хүлээнэ үү.")).toBeVisible();
+  });
+
+  test("login has no password recovery on either sign-in screen", async ({ page }) => {
+    await microsoftOn(page);
     await openBackstage(page, "2026-12-10T12:00:00+08:00");
-    await page.route(`${API}/auth/check`, (route) => route.fulfill({ json: { next: "login" } }));
-    const sent: unknown[] = [];
-    await page.route(`${API}/auth/reset-request`, (route) => {
-      sent.push(route.request().postDataJSON());
-      return route.fulfill({ json: { ok: true } });
-    });
-    await page.getByLabel("Имэйл", { exact: true }).fill("someone@example.mn");
-    await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
-    await page.getByRole("button", { name: "Нууц үгээ мартсан уу?" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Хүсэлтийг админд илгээлээ" })).toBeVisible();
+    const recovery = page.getByText(/Нууц үгээ мартсан|Нууц үг сэргээх|Код илгээх/i);
+    await expect(recovery).toHaveCount(0);
+    await page.getByRole("button", { name: "Апп-ын нууц үгээр нэвтрэх" }).click();
     await expect(page.getByLabel("Нууц үг", { exact: true })).toBeVisible();
-    expect(sent).toEqual([{ email: "someone@example.mn" }]);
+    await expect(recovery).toHaveCount(0);
   });
 
   test("counts to the party, 24 Dec 18:00, then says it has started", async ({ page }) => {

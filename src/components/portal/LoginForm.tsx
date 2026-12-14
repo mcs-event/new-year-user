@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ApiError, apiPost } from "@/lib/api";
-import type { EmailCheck, PortalSession } from "@/lib/session";
+import { API_URL, ApiError, apiGet, apiPost } from "@/lib/api";
+import type { AuthProviders, PortalSession } from "@/lib/session";
 import { mn } from "@/locales/mn";
 import { useCity } from "./CityShell";
 import { BigCountdown } from "./Countdown";
@@ -11,19 +11,18 @@ import { useSession } from "./SessionProvider";
 import { LitTitle } from "./ShowSet";
 import styles from "./new-year.module.css";
 
+// Нэвтрэх:
+// - Үндсэн: "Microsoft-оор нэвтрэх" → backend /auth/microsoft → Microsoft → backend callback →
+//   /login#ms_code=… (нэг удаагийн солих код, JWT биш) → POST /auth/microsoft/exchange → session.
+// - Хоёрдогч: апп-ын тусдаа нууц үгтэй бүртгэл (админ г.м.) имэйл + нууц үгээр.
+// Нийтэд бүртгүүлэх, нууц үг үүсгэх алхам байхгүй.
+
+type View = "main" | "local";
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Имэйл → "Үргэлжлүүлэх" → нууц үгтэй бол нууц үгээрээ нэвтэрнэ. Шинэ хэрэглэгч бол шууд
-// шинэ нууц үг (давтаж) үүсгээд нэвтэрнэ. "Нууц үгээ мартсан уу?" — админд хүсэлт очно,
-// админ шинэ нууц үг тавьж өгнө (/admin).
-// Амжилттай бол CityShell `?next=` (эсвэл нүүр) руу шилжүүлнэ.
-
-/** Нууц үгийн алхам: `login` — нууц үгээр, `register` — шинэ нууц үг үүсгэх */
-type Step = "login" | "register";
-
-// "Имэйл сануулах": зөвхөн имэйлийг энэ төхөөрөмжийн localStorage-д хадгална (нууц үгийг хэзээ ч үгүй).
-// Амжилттай нэвтэрсний дараа л хадгална; гарахад (logout) устахгүй.
 const rememberKey = "newYearRememberEmail";
+/** Microsoft руу явахын өмнөх `?next=` (буцаж ирэхэд сэргээнэ) */
+const nextKey = "mcstnLoginNext";
 
 function rememberedEmail() {
   try { return localStorage.getItem(rememberKey) ?? ""; } catch { return ""; }
@@ -36,145 +35,137 @@ function saveRemembered(email: string | null) {
   } catch { /* localStorage хаалттай */ }
 }
 
-// Имэйлээр нэвтрэх товчны дугтуйн тэмдэг
-function MailMark() {
-  return <svg className={styles.mailMark} viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-    <path d="M4 7.5 12 13l8-5.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+type MsResult = { code: string } | { error: string } | null;
+let msResultOnce: MsResult | undefined;
+let exchangeOnce: Promise<PortalSession> | null = null;
+
+/** Microsoft-оос буцаж ирсэн #ms_code / #ms_error-ийг нэг удаа уншина (StrictMode-ийн давхар render-т ч) */
+function takeMsResult(): MsResult {
+  if (msResultOnce !== undefined) return msResultOnce;
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const code = params.get("ms_code");
+  const error = params.get("ms_error");
+  msResultOnce = code ? { code } : error ? { error } : null;
+  return msResultOnce;
+}
+
+/** Кодыг URL-ээс арилгана (түүх, Referer-т үлдэхгүй), Microsoft руу явахын өмнөх `?next=`-ийг сэргээнэ */
+function cleanMsHash() {
+  if (!window.location.hash.includes("ms_")) return;
+  let next: string | null = null;
+  try { next = sessionStorage.getItem(nextKey); sessionStorage.removeItem(nextKey); } catch { /* storage хаалттай */ }
+  window.history.replaceState(null, "", next ? `/login?next=${encodeURIComponent(next)}` : "/login");
+}
+
+function msErrorText(code: string) {
+  return mn.login.msErrors[code] ?? mn.login.msErrors.failed;
+}
+
+function MicrosoftLogo() {
+  return <svg className={styles.msLogo} viewBox="0 0 21 21" aria-hidden="true">
+    <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+    <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+    <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+    <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
   </svg>;
 }
 
-function loginError(reason: unknown) {
+function apiErrorText(reason: unknown) {
   if (!(reason instanceof ApiError)) return mn.login.offline;
   if (reason.status === 403) return mn.login.wrongDomain;
-  // 400 (нууц үгийн дүрэм), 401 (буруу нууц үг), 409 (аль хэдийн нууц үгтэй), 429 (түр түгжигдсэн)-ийн
-  // тайлбарыг сервер өгнө
-  if ([400, 401, 409, 429].includes(reason.status) && reason.message) return reason.message;
+  // 400 (код, нууц үгийн дүрэм), 401 (буруу нууц үг), 429 (хязгаар), 503 (мэйл)-ийн тайлбарыг сервер өгнө
+  if ([400, 401, 429, 503].includes(reason.status) && reason.message) return reason.message;
   return mn.login.failed;
 }
 
 export default function LoginForm() {
   const { startSession, restoreError } = useSession();
   const { party } = useCity();
-  // LoginForm зөвхөн browser дээр (session шалгасны дараа) render болдог тул localStorage-ийг шууд уншина
+  const [msResult] = useState(takeMsResult);
+  const [view, setView] = useState<View>("main");
+  const [msEnabled, setMsEnabled] = useState<boolean | null>(null);
   const [email, setEmail] = useState(rememberedEmail);
   const [remember, setRemember] = useState(() => !!rememberedEmail());
-  const [step, setStep] = useState<Step | null>(null);
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const emailInput = useRef<HTMLInputElement>(null);
-  const passwordInput = useRef<HTMLInputElement>(null);
-  const steps = useRef<HTMLDivElement>(null);
-  const emailStep = useRef<HTMLDivElement>(null);
-  const passwordStep = useRef<HTMLDivElement>(null);
-  const focusEmail = useRef(false);
-  const [error, setError] = useState(restoreError);
-  /** Амжилттай мэдэгдэл (жишээ нь нууц үг сэргээх хүсэлт илгээгдсэн) */
-  const [notice, setNotice] = useState("");
+  const [error, setError] = useState(() => (msResult && "error" in msResult ? msErrorText(msResult.error) : restoreError));
   const [working, setWorking] = useState(false);
-  const [sending, setSending] = useState(false);
+  const [finishing, setFinishing] = useState(() => !!msResult && "code" in msResult);
+  const [redirecting, setRedirecting] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const firstView = useRef(true);
 
-  useLayoutEffect(() => {
-    const viewport = steps.current;
-    const activeStep = step ? passwordStep.current : emailStep.current;
-    if (!viewport || !activeStep) return;
-
-    // Keep the previous pixel height as the transition's starting point.
-    const updateHeight = () => {
-      viewport.style.height = `${activeStep.getBoundingClientRect().height}px`;
-    };
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(activeStep);
-    return () => observer.disconnect();
-  }, [step]);
-
+  // Microsoft идэвхтэй эсэх (тохиргоогүй бол товч идэвхгүй, тайлбартай)
   useEffect(() => {
-    if (step) {
-      passwordInput.current?.focus({ preventScroll: true });
-    } else if (focusEmail.current) {
-      emailInput.current?.focus({ preventScroll: true });
-      focusEmail.current = false;
-    }
-  }, [step]);
+    let live = true;
+    apiGet<AuthProviders>("/auth/providers")
+      .then((p) => { if (live) setMsEnabled(!!p.microsoft); })
+      .catch(() => { if (live) setMsEnabled(false); });
+    return () => { live = false; };
+  }, []);
 
-  // Имэйлийг бичиж дуусмагц (350ms) /auth/check-ийг урьдчилан асууна — "Үргэлжлүүлэх" дарахад
-  // хариу бэлэн байж нууц үгийн талбар шууд гарна. Нэг имэйлд нэг л хүсэлт.
-  const checks = useRef(new Map<string, Promise<EmailCheck>>());
-  const askCheck = (address: string) => {
-    let pending = checks.current.get(address);
-    if (!pending) {
-      pending = apiPost<EmailCheck>("/auth/check", { email: address });
-      // Алдаатай хариуг хадгалахгүй — дахин дарахад шинээр асууна
-      pending.catch(() => checks.current.delete(address));
-      checks.current.set(address, pending);
-    }
-    return pending;
-  };
+  // Microsoft-оос буцаж ирсэн бол URL-ийг цэвэрлээд солих кодоор session авна (нэг удаа)
   useEffect(() => {
-    const address = email.trim();
-    if (step || !EMAIL_RE.test(address)) return;
-    const id = window.setTimeout(() => { void askCheck(address).catch(() => { /* дарахад алдааг харуулна */ }); }, 350);
-    return () => window.clearTimeout(id);
-  }, [email, step]);
+    if (!msResult) return;
+    cleanMsHash();
+    if (!("code" in msResult)) return;
+    exchangeOnce ??= apiPost<PortalSession>("/auth/microsoft/exchange", { code: msResult.code });
+    exchangeOnce.then(startSession).catch((reason: unknown) => {
+      setError(reason instanceof ApiError ? msErrorText("expired") : mn.login.offline);
+      setFinishing(false);
+    });
+  }, [msResult, startSession]);
 
-  /** Алхам 1: имэйл нууц үгтэй юу (нэвтэрнэ) эсвэл шинэ үү (нууц үг үүсгэнэ) */
-  async function checkEmail() {
+  // Алхам солигдоход эхний талбар/товч руу focus
+  useEffect(() => {
+    if (firstView.current) { firstView.current = false; return; }
+    body.current?.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
+  }, [view]);
+
+  function go(next: View) {
+    setView(next); setError(""); setPassword(""); setShowPassword(false);
+  }
+
+  function signInMicrosoft() {
+    if (!msEnabled || redirecting) return;
+    setRedirecting(true); setError("");
+    try {
+      const next = new URLSearchParams(window.location.search).get("next");
+      if (next) sessionStorage.setItem(nextKey, next); else sessionStorage.removeItem(nextKey);
+    } catch { /* storage хаалттай */ }
+    window.location.assign(`${API_URL}/auth/microsoft`);
+  }
+
+  async function signInLocal() {
     if (working) return;
     if (!EMAIL_RE.test(email.trim())) { setError(mn.login.badEmail); return; }
     setWorking(true); setError("");
     try {
-      const { next } = await askCheck(email.trim());
-      setStep(next); setPassword(""); setConfirm("");
-    } catch (reason) { setError(loginError(reason)); }
-    finally { setWorking(false); }
-  }
-
-  /** "Нууц үгээ мартсан уу?" — админд хүсэлт илгээнэ; админ шинэ нууц үгийг тавьж өгнө */
-  async function requestReset() {
-    if (sending) return;
-    setSending(true); setError(""); setNotice("");
-    try {
-      await apiPost<{ ok: true }>("/auth/reset-request", { email: email.trim() });
-      setNotice(mn.login.resetSent);
-    } catch (reason) { setError(loginError(reason)); }
-    finally { setSending(false); }
-  }
-
-  /** Алхам 2: нууц үгээрээ нэвтэрнэ, эсвэл шинэ нууц үг үүсгээд нэвтэрнэ — JWT session эхэлнэ */
-  async function submitPassword() {
-    if (working || sending || !step) return;
-    if (step === "register") {
-      if (password.length < 4 || password.length > 8) { setError(mn.login.tooShort); return; }
-      if (password !== confirm) { setError(mn.login.mismatch); return; }
-    }
-    setWorking(true); setError(""); setNotice("");
-    try {
-      const session = step === "register"
-        ? await apiPost<PortalSession>("/auth/register", { email: email.trim(), password })
-        : await apiPost<PortalSession>("/auth/login", { email: email.trim(), password });
+      const session = await apiPost<PortalSession>("/auth/login", { email: email.trim(), password });
       await startSession(session);
       saveRemembered(remember ? email.trim().toLowerCase() : null);
     } catch (reason) {
-      setError(loginError(reason));
-      setPassword(""); setConfirm(""); passwordInput.current?.focus();
+      setError(apiErrorText(reason));
+      setPassword("");
       setWorking(false);
     }
   }
 
-  function changeEmail() {
-    focusEmail.current = true;
-    setStep(null); setPassword(""); setConfirm(""); setShowPassword(false); setError(""); setNotice("");
-  }
+  const passwordToggle = <button type="button" className={styles.linkBtn} aria-pressed={showPassword}
+    onClick={() => setShowPassword((v) => !v)}>{showPassword ? mn.login.hide : mn.login.show}</button>;
+  const backButton = (to: View) => <button type="button" className={`${styles.linkBtn} ${styles.loginBack}`}
+    disabled={working} onClick={() => go(to)}>← {mn.login.back}</button>;
+  const messages = <>
+    {error && <p role="alert" className={styles.error}>{error}</p>}
+  </>;
+  const emailField = <>
+    <label htmlFor="login-email">{mn.login.emailLabel}</label>
+    <input id="login-email" data-first type="email" inputMode="email" autoComplete="username"
+      autoCapitalize="none" spellCheck={false} placeholder={mn.login.emailPlaceholder} value={email}
+      onChange={(e) => { setEmail(e.target.value); setError(""); }} />
+  </>;
 
-  const coding = step === "register";
-  const submitLabel = sending ? mn.login.sending
-    : step
-      ? working ? mn.login.signingIn : coding ? mn.login.create : mn.login.signIn
-      : working ? mn.login.checking : mn.login.next;
-
-  return <section className={styles.login} aria-labelledby="login-title"><div className={styles.loginBody}>
+  return <section className={styles.login} aria-labelledby="login-title"><div className={styles.loginBody} ref={body}>
     <div className={styles.loginHead}>
       <p className={styles.kicker}>{mn.login.kicker}</p>
       <Image className={styles.logo} src="/techpack-logo-white.png" alt="TechPack" width={120} height={46} priority />
@@ -182,52 +173,44 @@ export default function LoginForm() {
     <h1 id="login-title" className={styles.loginTitle}><LitTitle size="md" /></h1>
     <p className={styles.countLabel}>{mn.show.countdown}</p>
     <BigCountdown seconds={party} doneText={mn.show.started} label={mn.show.countdown} />
-    <form className={styles.form} noValidate
-      onSubmit={(e) => { e.preventDefault(); void (step ? submitPassword() : checkEmail()); }}>
-      <div ref={steps} className={styles.loginSteps} data-password={!!step}>
-        <div ref={emailStep} className={styles.emailStep} inert={!!step}>
-          <label htmlFor="login-email">{mn.login.emailLabel}</label>
-          <input id="login-email" ref={emailInput} type="email" inputMode="email" autoComplete="username"
-            autoCapitalize="none" spellCheck={false} placeholder={mn.login.emailPlaceholder} value={email}
-            onChange={(e) => { setEmail(e.target.value); setError(""); }} />
-        </div>
-        <div ref={passwordStep} className={styles.passwordStep} inert={!step}>
-          {/* Аль бүртгэлээр нэвтэрч байгаа нь харагдана; дарж имэйлээ солино */}
-          <div className={styles.emailChip}>
-            <MailMark />
-            <span>{email.trim()}</span>
-            <button type="button" className={styles.linkBtn} aria-label={mn.login.changeEmail} disabled={working} onClick={changeEmail}>{mn.login.changeEmailShort}</button>
-          </div>
-          <label htmlFor="login-password">{coding ? mn.login.newPasswordLabel : mn.login.passwordLabel}</label>
-          <div className={styles.passwordField}>
-            <input id="login-password" ref={passwordInput} type={showPassword ? "text" : "password"}
-              autoComplete={coding ? "new-password" : "current-password"} value={password}
-              maxLength={coding ? 8 : undefined}
-              onChange={(e) => { setPassword(e.target.value); setError(""); }} />
-            <button type="button" className={styles.linkBtn} aria-pressed={showPassword}
-              onClick={() => setShowPassword((v) => !v)}>{showPassword ? mn.login.hide : mn.login.show}</button>
-          </div>
-          {coding ? <>
-            <label htmlFor="login-confirm">{mn.login.confirmLabel}</label>
-            <input id="login-confirm" type={showPassword ? "text" : "password"} autoComplete="new-password" maxLength={8} value={confirm}
-              onChange={(e) => { setConfirm(e.target.value); setError(""); }} />
-            <p className={styles.loginNote}>{mn.login.newUser}</p>
-          </> : null}
-        </div>
+
+    {view === "main" && <div className={styles.form}>
+      <h2 className={styles.loginWelcome}>{mn.login.welcome}</h2>
+      <p className={styles.loginNote}>{mn.login.msIntro}</p>
+      <button type="button" className={styles.msButton} data-first onClick={signInMicrosoft}
+        disabled={!msEnabled || redirecting || finishing} aria-busy={redirecting || finishing || undefined}>
+        <MicrosoftLogo />
+        {finishing ? mn.login.msFinishing : redirecting ? mn.login.msRedirecting : mn.login.microsoft}
+      </button>
+      {msEnabled === false && <p className={styles.loginNote}>{mn.login.msOff}</p>}
+      {/* Microsoft-ын алдааг товчны дор шууд (утсан дээр картын доод талд нуугдахгүй) */}
+      {messages}
+      <div className={styles.orDivider}><span>{mn.login.or}</span></div>
+      <button type="button" className={styles.secondary} disabled={finishing} onClick={() => go("local")}>
+        {mn.login.usePassword}
+      </button>
+    </div>}
+
+    {view === "local" && <form className={styles.form} noValidate onSubmit={(e) => { e.preventDefault(); void signInLocal(); }}>
+      {backButton("main")}
+      <p className={styles.loginNote}>{mn.login.localIntro}</p>
+      {emailField}
+      <label htmlFor="login-password">{mn.login.passwordLabel}</label>
+      <div className={styles.passwordField}>
+        <input id="login-password" type={showPassword ? "text" : "password"} autoComplete="current-password"
+          value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} />
+        {passwordToggle}
       </div>
       <label className={styles.remember}>
         <input type="checkbox" checked={remember}
           onChange={(e) => { setRemember(e.target.checked); if (!e.target.checked) saveRemembered(null); }} />
         {mn.login.remember}
       </label>
-      <button type="submit" className={styles.primary}
-        disabled={working || sending || (step ? !password || (coding && !confirm) : !email.trim())}>
-        {!step && <MailMark />}{submitLabel}
+      <button type="submit" className={styles.primary} disabled={working || !email.trim() || !password}>
+        {working ? mn.login.signingIn : mn.login.signIn}
       </button>
-      {step === "login" && <button type="button" className={`${styles.linkBtn} ${styles.forgotLink}`} disabled={working || sending}
-        onClick={() => void requestReset()}>{mn.login.forgot}</button>}
-      {error && <p role="alert" className={styles.error}>{error}</p>}
-      {notice && <p role="status" className={styles.loginNote}>{notice}</p>}
-    </form>
+    </form>}
+
+    {view !== "main" && messages}
   </div></section>;
 }
