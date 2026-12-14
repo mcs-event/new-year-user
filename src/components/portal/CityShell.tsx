@@ -260,7 +260,7 @@ export default function CityShell({ children }: { children: ReactNode }) {
 
       <header className={styles.top}>
         <div className={styles.chip} role="timer" aria-label={mn.show.countdown}>
-          <PixelIcon name="snow" size={18} />{chipText(party)}
+          <MenuIcon name="alarm" size={18} />{chipText(party)}
         </div>
         <div className={styles.topRight}>
           {signedIn && <>
