@@ -58,7 +58,7 @@ function Row({ row }: { row: BoardRow }) {
     <span className={styles.rank}>{row.rank ?? "–"}</span>
     <span className={styles.who}>
       <strong>{row.name}{row.me && <em className={styles.youTag}>{t.you}</em>}</strong>
-      {row.organizer ? <small className={styles.orgBadge}>{t.organizer}</small> : row.department && <small>{row.department}</small>}
+      {row.organizer ? <small className={styles.orgBadge}>{t.organizer}</small> : row.company && <small>{row.company}</small>}
     </span>
     <span className={styles.pts}>{formatNumber(row.points)}</span>
     <span className={styles.prize}>{row.prize ? t.prize(formatNumber(row.prize)) : ""}</span>

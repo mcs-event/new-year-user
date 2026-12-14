@@ -8,7 +8,7 @@ import { mn } from "@/locales/mn";
 import { useCity } from "./CityShell";
 import { BigCountdown } from "./Countdown";
 import { useSession } from "./SessionProvider";
-import { LitTitle } from "./ShowSet";
+import show from "./show.module.css";
 import styles from "./new-year.module.css";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -175,11 +175,16 @@ export default function LoginForm() {
       : working ? mn.login.checking : mn.login.next;
 
   return <section className={styles.login} aria-labelledby="login-title"><div className={styles.loginBody}>
-    <div className={styles.loginHead}>
-      <p className={styles.kicker}>{mn.login.kicker}</p>
-      <Image className={styles.logo} src="/techpack-logo-white.png" alt="TechPack" width={120} height={46} priority />
-    </div>
-    <h1 id="login-title" className={styles.loginTitle}><LitTitle size="md" /></h1>
+    <p className={styles.kicker}>{mn.login.kicker}</p>
+    <h1 id="login-title" className={`${show.lit} ${styles.loginTitle}`}>
+      <span className={styles.loginSeason}>Season 5</span>
+      <Image src="/show-title-white.png" alt="MCSTech Night Show"
+        width={2400} height={254} sizes="(max-width: 476px) 80vw, 380px" priority />
+      <span className={styles.presenter}>
+        <Image src="/show-presenter-white.png" alt="Presented by" width={3572} height={692} sizes="94px" priority />
+        <Image src="/techpack-logo-white.png" alt="TechPack" width={1600} height={608} sizes="100px" priority />
+      </span>
+    </h1>
     <p className={styles.countLabel}>{mn.show.countdown}</p>
     <BigCountdown seconds={party} doneText={mn.show.started} label={mn.show.countdown} />
     <form className={styles.form} noValidate

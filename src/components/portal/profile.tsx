@@ -40,6 +40,12 @@ export function tenure(hiredOn: string) {
 // Зураасаар (Бат-Оргил, TechPack-д) мөр тасрахгүй байлгах
 export const noBreak = (text: string) => text.replace(/-/g, "‑");
 
+/** "Овог Нэр" → "Нэр" (backend-ийн splitName-тэй ижил: эхний үг овог). Нэг үгтэй бол хэвээр. */
+export function firstNameOf(fullName: string) {
+  const [first, ...rest] = fullName.trim().split(/\s+/);
+  return rest.length ? rest.join(" ") : first;
+}
+
 export function Sample({ children = "Жишээ" }: { children?: ReactNode }) {
   return <span className={styles.sample}>{children}</span>;
 }
