@@ -986,6 +986,9 @@
   }
 
   .sheetBody {
+    /* Grid мөр агуулгаараа өсөж sheet-ээс хальдаг тул scroll-ын өндрийг энд тогтооно:
+       45svh − sheet-ийн (12px хүрээ + 18px padding) × 2 — доод талд дээд талтай ижил зай үлдэнэ */
+    max-height: calc(45svh - 60px);
     margin-inline: -4px;
     padding: 4px;
     overflow-y: auto;
