@@ -42,7 +42,7 @@ const BULBS = ["#ffd34d", "#c8323c", "#ffe2a8", "#8fd0ff", "#a6e39a"].map((c) =>
 // Цамхгийн самбарууд жижиг тул илүү ойртоно — лого уншигдана
 const ZOOM: Record<CityPick, number> = {
   tower: 1.12, neighbour: 1.3, hall: 1.6, tree: 1.65, cafe: 1.8, blocks: 1.4,
-  mcs: 2.4, techpack: 2.4, artiors: 2.4, powerintel: 2.4, em: 2.4, verticalharvest: 1.8, eschool: 1.7,
+  mcs: 2.4, techpack: 2.4, artiors: 2.4, powerintel: 2.4, em: 2.4, verticalharvest: 2.0, eschool: 2.0,
 };
 const CAM_UP = 50;
 const CAM_OUT = 60;
@@ -52,9 +52,9 @@ const FIRE_LIFE = 1.8;
 
 // Явган зам (cityLife.ts), сургуулийн хашаанд саад болохгүйгээр байрласан
 const TREES: [number, number, number][] = [
-  [-23.3, -13.6, 0.9], [-17.2, -14.2, 0.8], [-21.5, -10, 1.1], [-21, 1, 0.9], [-20.5, 6, 1], [-21, 15, 1.2],
+  [-23.3, -13.6, 0.9], [-17.2, -14.2, 0.8], [-21.5, -10, 1.1], [-22.5, 3.2, 0.9], [-20.5, 6, 1], [-21, 15, 1.2],
   [-19, 21, 0.9], [-12, 21, 1], [-8.3, 23.2, 0.8], [-1.2, 23.3, 1.1], [7.2, 23.4, 0.9], [13, 20, 1],
-  [19.6, 22.3, 1.2], [21.5, 10, 0.9], [21, 2, 1], [21, -8, 1.1], [22.6, -18.4, 0.9], [16, -20, 1],
+  [19.6, 22.3, 1.2], [24, 12.5, 0.9], [21, 2, 1], [21, -8, 1.1], [22.6, -18.4, 0.9], [16, -20, 1],
   [4, -19, 0.8], [-9, -19.5, 1], [-1.5, 13.6, 0.7], [7.2, 13, 0.75], [-11.6, 14.5, 0.8], [11.8, 1.5, 0.7],
   [-7.3, 0.2, 0.6], [6.97, -4.6, 0.45],
 ];
@@ -826,37 +826,41 @@ export class CityEngine {
   }
 
   private buildGreenhouse() {
-    const X = -15.2, Z = -3, W = 4.4, D = 3, BASE = 0.3, WALL = 2, RIDGE = 0.9;
-    const g = this.group("verticalharvest", [X, 1.8, Z]);
+    // Том хүлэмж: 7.2 × 4.8, босоо фермийн 3 эгнээ, цагаан хүрээ, хаалганы саравч, усны сав
+    const X = -17.4, Z = -2.2, W = 7.2, D = 4.8, BASE = 0.35, WALL = 2.7, RIDGE = 1.5;
+    const g = this.group("verticalharvest", [X, 2.2, Z]);
     const flat = (color: number) => new THREE.MeshLambertMaterial({ color, flatShading: true });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(W, BASE, D), flat(0xd5d2c8));
+    const white = flat(0xf4f7fb);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, BASE, D + 0.3), flat(0xd5d2c8));
     base.position.set(X, BASE / 2, Z);
     base.castShadow = true;
     base.receiveShadow = true;
-    // Шил: тунгалаг цэнхэр-ногоон, цагаан пиксел хүрээтэй
+    // Шил: тунгалаг цэнхэр-ногоон, нарийн цагаан пиксел хүрээтэй
     const pane = makeCanvas(16, 16);
-    pane.ctx.fillStyle = "rgba(63,144,157,0.32)";
+    pane.ctx.fillStyle = "rgba(63,144,157,0.30)";
     pane.ctx.fillRect(0, 0, 16, 16);
+    pane.ctx.fillStyle = "rgba(190,230,235,0.5)";
+    pane.ctx.fillRect(2, 2, 5, 1); pane.ctx.fillRect(2, 3, 1, 3); // гялбаа
     pane.ctx.fillStyle = "#f4f7fb";
-    pane.ctx.fillRect(0, 0, 16, 1); pane.ctx.fillRect(0, 15, 16, 1); pane.ctx.fillRect(0, 0, 1, 16); pane.ctx.fillRect(8, 0, 1, 16);
+    pane.ctx.fillRect(0, 0, 16, 1); pane.ctx.fillRect(0, 15, 16, 1); pane.ctx.fillRect(0, 0, 1, 16);
     const glassTex = pixelTexture(pane.c);
     glassTex.wrapS = glassTex.wrapT = THREE.RepeatWrapping;
-    glassTex.repeat.set(2, 1);
+    glassTex.repeat.set(6, 2);
     const glass = new THREE.MeshLambertMaterial({ map: glassTex, transparent: true, depthWrite: false });
     const walls = new THREE.Mesh(new THREE.BoxGeometry(W - 0.1, WALL, D - 0.1), glass);
     walls.position.set(X, BASE + WALL / 2, Z);
-    // Гонзгой дээвэр: хоёр налуу шил, нурууны дагуу цас
+    // Гонзгой дээвэр: хоёр налуу шил, нурууны дагуу зузаан цас
     const half = W / 2 - 0.05;
     const slope = Math.atan2(RIDGE, half);
     const len = Math.hypot(RIDGE, half);
     const eave = BASE + WALL;
     for (const side of [-1, 1]) {
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, D), glass);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(len, 0.06, D), glass);
       roof.rotation.z = -side * slope;
       roof.position.set(X + (side * half) / 2, eave + RIDGE / 2, Z);
-      const snow = new THREE.Mesh(new THREE.BoxGeometry(len * 0.5, 0.1, D + 0.12), this.snowMat);
+      const snow = new THREE.Mesh(new THREE.BoxGeometry(len * 0.55, 0.14, D + 0.2), this.snowMat);
       snow.rotation.z = -side * slope;
-      snow.position.set(X + (side * half) / 4 + side * Math.sin(slope) * 0.06, eave + RIDGE * 0.75 + Math.cos(slope) * 0.06, Z);
+      snow.position.set(X + (side * half) / 4 + side * Math.sin(slope) * 0.07, eave + RIDGE * 0.75 + Math.cos(slope) * 0.07, Z);
       snow.castShadow = true;
       g.add(roof, snow);
     }
@@ -867,72 +871,159 @@ export class CityEngine {
       if (dz < 0) tri.rotation.y = Math.PI;
       g.add(tri);
     }
-    // Дотор: босоо фермийн тавиурууд, тавиур бүрт ногоо, доор нь ургуулах гэрэл (шөнө асна)
+    // Цагаан хүрээ: булан ба 1.2 тутмын босоо тулгуур, шалны/дээврийн дам нуруу, нурууны дам
+    const frames: THREE.Matrix4[] = [];
+    const bar = (cx: number, cy: number, cz: number, sx: number, sy: number, sz: number) =>
+      frames.push(new THREE.Matrix4().compose(new THREE.Vector3(cx, cy, cz), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz)));
+    for (let k = 0; k <= 6; k++) {
+      const px = X - W / 2 + 0.05 + (k * (W - 0.1)) / 6;
+      bar(px, BASE + WALL / 2, Z + D / 2 - 0.02, 0.09, WALL, 0.09);
+      bar(px, BASE + WALL / 2, Z - D / 2 + 0.02, 0.09, WALL, 0.09);
+    }
+    for (const pz of [-D / 2 + 0.02, D / 2 - 0.02]) { bar(X, BASE + 0.03, Z + pz, W, 0.07, 0.09); bar(X, eave, Z + pz, W, 0.09, 0.09); }
+    for (const px of [-W / 2 + 0.05, W / 2 - 0.05]) { bar(X + px, eave, Z, 0.09, 0.09, D); bar(X + px, BASE + WALL / 2, Z, 0.09, WALL, 0.09); }
+    bar(X, eave + RIDGE + 0.02, Z, 0.12, 0.12, D + 0.1); // нурууны дам
+    const frame = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), white, frames.length);
+    frames.forEach((mat, i) => frame.setMatrixAt(i, mat));
+    frame.castShadow = true;
+    // Дотор: босоо фермийн тавиурууд (3 эгнээ × 4 давхар), тавиур бүрт ногоо, доор нь ургуулах гэрэл (шөнө асна)
     const shelves: THREE.Matrix4[] = [];
     const plants: THREE.Vector3[] = [];
     const { m, q, s } = this.tmp;
     q.identity();
-    for (const rz of [-0.65, 0.65]) {
-      for (const sy of [0.75, 1.3, 1.85]) {
-        shelves.push(new THREE.Matrix4().compose(new THREE.Vector3(X, sy, Z + rz), q, s.set(3.6, 0.05, 0.62)));
-        for (let k = 0; k < 6; k++) plants.push(new THREE.Vector3(X - 1.5 + k * 0.6, sy + 0.14, Z + rz));
+    for (const rz of [-1.45, 0, 1.45]) {
+      for (const sy of [0.8, 1.35, 1.9, 2.45]) {
+        shelves.push(new THREE.Matrix4().compose(new THREE.Vector3(X, sy, Z + rz), q, s.set(6.4, 0.05, 0.7)));
+        for (let k = 0; k < 10; k++) plants.push(new THREE.Vector3(X - 2.8 + k * 0.62, sy + 0.14, Z + rz));
       }
     }
     const shelf = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), flat(0xece8dc), shelves.length);
     shelves.forEach((mat, i) => shelf.setMatrixAt(i, mat));
     this.growLight = new THREE.MeshBasicMaterial({ color: 0x9aa3ae, toneMapped: false });
     const lights = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), this.growLight, shelves.length);
-    shelves.forEach((mat, i) => lights.setMatrixAt(i, m.copy(mat).multiply(new THREE.Matrix4().makeTranslation(0, -1, 0)).scale(new THREE.Vector3(0.9, 0.6, 0.3))));
-    const greens = ["#3a9a5c", "#2f7d4a", "#4fb06a"].map((c) => new THREE.Color(c));
-    const plant = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.24, 0.4), new THREE.MeshLambertMaterial({ color: 0xffffff }), plants.length);
+    shelves.forEach((mat, i) => lights.setMatrixAt(i, m.copy(mat).multiply(new THREE.Matrix4().makeTranslation(0, -1, 0)).scale(new THREE.Vector3(0.92, 0.6, 0.3))));
+    const greens = ["#3a9a5c", "#2f7d4a", "#4fb06a", "#6bc47d"].map((c) => new THREE.Color(c));
+    const plant = new THREE.InstancedMesh(new THREE.BoxGeometry(0.36, 0.26, 0.42), new THREE.MeshLambertMaterial({ color: 0xffffff }), plants.length);
     plants.forEach((p, i) => { plant.setMatrixAt(i, m.makeTranslation(p.x, p.y, p.z)); plant.setColorAt(i, greens[i % greens.length]); });
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.1, 0.06), flat(0x2a3442));
-    door.position.set(X + 1.3, BASE + 0.55, Z + D / 2 + 0.02);
-    g.add(base, walls, shelf, lights, plant, door);
-    // Самбар урд хаалтын (gable) дээр
+    // Урд хаалга: хос хаалга, цастай саравч, шатны хоёр түвшин
+    const DX = X + 2.5;
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 0.07), flat(0x2a3442));
+    door.position.set(DX, BASE + 0.75, Z + D / 2 + 0.03);
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 0.8), white);
+    canopy.position.set(DX, BASE + 1.75, Z + D / 2 + 0.4);
+    const canopySnow = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 0.9), this.snowMat);
+    canopySnow.position.set(DX, BASE + 1.85, Z + D / 2 + 0.4);
+    const step = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.5), flat(0xd5d2c8));
+    step.position.set(DX, 0.07, Z + D / 2 + 0.3);
+    // Гадаа: усны сав (хойд булан), цастай ногооны хайрцагнууд
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.5, 10), flat(0x8aa7b4));
+    tank.position.set(X - W / 2 - 0.9, 0.75, Z - 1.1);
+    const tankCap = new THREE.Mesh(new THREE.ConeGeometry(0.58, 0.3, 10), this.snowMat);
+    tankCap.position.set(tank.position.x, 1.65, tank.position.z);
+    const pipe = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.1), flat(0x5a6678));
+    pipe.position.set(X - W / 2 - 0.45, 1.2, Z - 1.1);
+    const planters: THREE.Mesh[] = [];
+    for (const [px, pz] of [[X - 1.2, Z + D / 2 + 0.55], [X + 0.2, Z + D / 2 + 0.55], [X - 3.2, Z + D / 2 + 0.55]]) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.4, 0.5), flat(0x8e4636));
+      box.position.set(px, 0.2, pz);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 0.4), this.snowMat);
+      top.position.set(px, 0.45, pz);
+      planters.push(box, top);
+    }
+    for (const mesh of [canopy, canopySnow, tank, tankCap, ...planters]) mesh.castShadow = true;
+    g.add(base, walls, frame, shelf, lights, plant, door, canopy, canopySnow, step, tank, tankCap, pipe, ...planters);
+    // Самбар урд хаалтын (gable) дээр, томруулсан
     const board = new THREE.Group();
-    board.position.set(X - 0.2, eave + 0.55, Z + D / 2 + 0.04);
+    board.position.set(X - 0.8, eave + 0.75, Z + D / 2 + 0.06);
+    board.scale.setScalar(1.3);
     this.signBoard("verticalharvest", board);
     g.add(board);
   }
 
   private buildSchool() {
-    const X = 13.8, Z = 7.6, W = 5.6, D = 3.4, H = 2.8;
-    const g = this.group("eschool", [X, 2, Z + 1]);
+    // Том сургууль: 2 давхар гол байшин + спорт заалны жигүүр, багана бүхий үүдний саравч,
+    // цагтай цамхаг, төрийн далбаа
+    const X = 16.5, Z = 7.4, W = 7.4, D = 4.4, H = 4.2;
+    const g = this.group("eschool", [X, 2.4, Z + 1]);
     const flat = (color: number) => new THREE.MeshLambertMaterial({ color, flatShading: true });
-    this.block({ x: X, z: Z, w: W, d: D, h: H, style: "brick", parent: g, roofBoxes: 0, floor: 1.4 });
-    // Хаалганы саравч, цонхтой хонхны цамхаг (оройд нь цас)
-    const door = new THREE.Mesh(new THREE.BoxGeometry(1, 1.1, 0.08), flat(0x2a3442));
-    door.position.set(X, 0.55, Z + D / 2 + 0.04);
-    const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.12, 0.7), flat(0xece8dc));
-    canopy.position.set(X, 1.3, Z + D / 2 + 0.35);
-    const canopySnow = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 0.8), this.snowMat);
-    canopySnow.position.set(X, 1.41, Z + D / 2 + 0.35);
-    const belfry = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 1), flat(0xece8dc));
-    belfry.position.set(X + 1.7, H + 0.35 + 0.45, Z - 0.6);
-    const bell = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.06), new THREE.MeshBasicMaterial({ color: PAL.gold }));
-    bell.position.set(X + 1.7, H + 0.35 + 0.5, Z - 0.08);
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.7, 4), this.snowMat);
+    const cream = flat(0xece8dc);
+    this.block({ x: X, z: Z, w: W, d: D, h: H, style: "brick", parent: g, roofBoxes: 1, floor: 1.4 });
+    // Спорт заалны жигүүр (баруун тал): намхан
+    const WX = X + W / 2 + 1.5;
+    this.block({ x: WX, z: Z - 0.3, w: 3, d: 3.6, h: 2.8, style: "brick", parent: g, roofBoxes: 0, floor: 1.4 });
+    // Үүдний саравч: 4 багана, цагаан тагт, гурвалжин хаяавч (цастай), 3 шат
+    const PZ = Z + D / 2;
+    const portico = new THREE.Group();
+    const pw = 3.2, pd = 1.3;
+    for (const dx of [-1.4, -0.47, 0.47, 1.4]) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.5, 0.2), cream);
+      col.position.set(dx, 1.25 + 0.14, pd - 0.15);
+      col.castShadow = true;
+      portico.add(col);
+    }
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.2, pd), cream);
+    slab.position.set(0, 2.64 + 0.1, pd / 2);
+    const ped = new THREE.Shape([new THREE.Vector2(-pw / 2, 0), new THREE.Vector2(pw / 2, 0), new THREE.Vector2(0, 0.8)]);
+    const pedGeo = new THREE.ExtrudeGeometry(ped, { depth: pd, bevelEnabled: false });
+    const pediment = new THREE.Mesh(pedGeo, cream);
+    pediment.position.set(0, 2.94, 0);
+    const pedSnow = new THREE.Mesh(pedGeo, this.snowMat);
+    pedSnow.scale.set(1.06, 0.18, 1.04);
+    pedSnow.position.set(0, 3.58, -0.02);
+    for (let i = 0; i < 3; i++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.5 - i * 0.2, 0.1, 0.35), flat(0xd5d2c8));
+      st.position.set(0, 0.05 + i * 0.1, pd + 0.5 - i * 0.35);
+      st.receiveShadow = true;
+      portico.add(st);
+    }
+    for (const mesh of [slab, pediment, pedSnow]) { mesh.castShadow = true; portico.add(mesh); }
+    portico.position.set(X, 0.14, PZ);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 0.08), flat(0x2a3442));
+    door.position.set(X, 0.75, PZ + 0.04);
+    g.add(portico, door);
+    // Цагтай цамхаг (дээвэр дээр, баруун тал): хоёр талдаа цаг, цастай пирамид оройтой
+    const TX = X + 2.2, TZ = Z - 0.4, TY = H + 0.35;
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.7, 1.5), cream);
+    tower.position.set(TX, TY + 0.85, TZ);
+    const clock = makeCanvas(32, 32);
+    clock.ctx.fillStyle = "#f4f7fb"; clock.ctx.fillRect(0, 0, 32, 32);
+    clock.ctx.fillStyle = "#1c2533";
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; clock.ctx.fillRect(15 + Math.round(Math.sin(a) * 12), 15 - Math.round(Math.cos(a) * 12), 2, 2); }
+    clock.ctx.fillRect(15, 7, 2, 10); clock.ctx.fillRect(15, 15, 8, 2);
+    clock.ctx.fillStyle = "#c8323c"; clock.ctx.fillRect(14, 14, 4, 4);
+    const clockMat = new THREE.MeshBasicMaterial({ map: pixelTexture(clock.c), toneMapped: false });
+    const faceFront = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), clockMat);
+    faceFront.position.set(TX, TY + 1.0, TZ + 0.76);
+    const faceSide = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), clockMat);
+    faceSide.rotation.y = Math.PI / 2;
+    faceSide.position.set(TX + 0.76, TY + 1.0, TZ);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.1, 4), flat(0x8e4636));
     cap.rotation.y = Math.PI / 4;
-    cap.position.set(X + 1.7, H + 0.35 + 0.9 + 0.35, Z - 0.6);
-    for (const mesh of [canopy, canopySnow, belfry, cap]) { mesh.castShadow = true; g.add(mesh); }
-    g.add(door, bell);
-    // Дээвэр дээрх самбар (хөлтэй)
+    cap.position.set(TX, TY + 1.7 + 0.55, TZ);
+    const capSnow = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.42, 4), this.snowMat);
+    capSnow.rotation.y = Math.PI / 4;
+    capSnow.position.set(TX, TY + 1.7 + 0.9, TZ);
+    const star = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial({ color: PAL.gold }));
+    star.position.set(TX, TY + 1.7 + 1.2, TZ);
+    for (const mesh of [tower, cap]) { mesh.castShadow = true; g.add(mesh); }
+    g.add(faceFront, faceSide, capSnow, star);
+    // Дээвэр дээрх том самбар (хөлтэй)
     const board = new THREE.Group();
+    board.scale.setScalar(1.4);
     const { H: signH } = this.signBoard("eschool", board);
-    board.position.set(X - 0.9, H + 0.35 + 0.25 + signH / 2, Z + D / 2 - 0.45);
-    for (const dx of [-1.2, 1.2]) {
+    board.position.set(X - 1.3, H + 0.35 + 0.35 + (signH * 1.4) / 2, PZ - 0.5);
+    for (const dx of [-1.3, 1.3]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.1), this.signFrame);
       leg.position.set(dx, -signH / 2 - 0.15, 0.06);
       board.add(leg);
     }
     g.add(board);
-    // Хашаа: цэвэрлэсэн талбай, голд нь цасан хүн — хүүхдүүд тойрч алхана (WALKS)
-    const yard = new THREE.Mesh(new THREE.BoxGeometry(5.2, PAVE_Y, 2.6), new THREE.MeshLambertMaterial({ color: 0xdfe4ea }));
-    yard.position.set(X, PAVE_Y / 2, Z + D / 2 + 1.5);
+    // Хашаа: цэвэрлэсэн талбай, голд нь цасан хүн, зүүн талд далбаа — хүүхдүүд тойрч алхана (WALKS)
+    const yard = new THREE.Mesh(new THREE.BoxGeometry(7, PAVE_Y, 3), new THREE.MeshLambertMaterial({ color: 0xdfe4ea }));
+    yard.position.set(X, PAVE_Y / 2, PZ + 1.9);
     yard.receiveShadow = true;
     this.scene.add(yard);
-    const SM = new THREE.Vector3(X, PAVE_Y, Z + D / 2 + 1.35);
+    const SM = new THREE.Vector3(X, PAVE_Y, PZ + 2.0);
     const ball = (r: number, y: number) => {
       const b = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), this.snowMat);
       b.position.set(SM.x, SM.y + y, SM.z);
@@ -944,7 +1035,13 @@ export class CityEngine {
     nose.position.set(SM.x, SM.y + 0.98, SM.z + 0.22);
     const hat = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.24), flat(PAL.ink));
     hat.position.set(SM.x, SM.y + 1.25, SM.z);
-    this.scene.add(ball(0.36, 0.3), ball(0.27, 0.72), ball(0.19, 1.0), nose, hat);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 3.2, 6), flat(0x9aa3ae));
+    pole.position.set(X - 3.1, 1.6, PZ + 1.2);
+    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.04), flat(PAL.red));
+    flag.position.set(X - 3.1 + 0.47, 2.85, PZ + 1.2);
+    const flagTop = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), flat(PAL.gold));
+    flagTop.position.set(X - 3.1, 3.25, PZ + 1.2);
+    this.scene.add(ball(0.36, 0.3), ball(0.27, 0.72), ball(0.19, 1.0), nose, hat, pole, flag, flagTop);
   }
 
   // ---------- амьд хот: явган хүн, машин ----------
