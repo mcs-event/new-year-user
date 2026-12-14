@@ -177,7 +177,8 @@ export default function CityShell({ children }: { children: ReactNode }) {
   }, []);
 
   function closeSheet() {
-    if (!window.matchMedia(mobileSheetQuery).matches) {
+    // Компьютер дээр барилгын картыг хаахад мэндчилгээ гарна; мэндчилгээг хаахад хураагдана
+    if (selected && !window.matchMedia(mobileSheetQuery).matches) {
       setPicked(null);
     } else {
       setCollapsedSheets((sheets) => ({ ...sheets, [sheetId]: true }));
@@ -274,13 +275,18 @@ export default function CityShell({ children }: { children: ReactNode }) {
 }
 
 /** Бүтэн дэлгэцийн сегмент (тоолол, гацуур, хөтөлбөр, ширээ): толгой + буцах товч */
-export function ScreenFrame({ id, children }: { id: BuildingId; children: ReactNode }) {
+export function ScreenFrame({ id, fill, children }: {
+  id: BuildingId;
+  /** Агуулга нь дэлгэцийг дүүргэж өөрөө гүйлгэнэ (Wrapped) */
+  fill?: boolean;
+  children: ReactNode;
+}) {
   const { home } = useCity();
   const feature = featureById[id];
   return <>
     <div className={styles.screenBackdrop} aria-hidden="true" />
     <Sweep key={id} />
-    <section className={styles.screen}>
+    <section className={styles.screen} data-fill={fill || undefined}>
       <div className={styles.screenInner}>
         <header className={styles.screenHead}>
           <button className={styles.iconBtn} aria-label="Хот руу буцах" onClick={() => home(id)}><PixelIcon name="back" size={18} /></button>

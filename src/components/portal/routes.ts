@@ -51,7 +51,7 @@ export const features: Feature[] = [
     title: "Wrapped",
     line: "Өнгөрсөн жилийн ололт амжилтуудыг эргэн нэг санацгаая.",
     action: "Эргэн санах",
-    soon: true,
+    soon: true, // Нээх: энэ мөрийг устгахад Тойм дээр MCS Wrapped слайдууд гарна.
   },
   {
     id: "neighbour",

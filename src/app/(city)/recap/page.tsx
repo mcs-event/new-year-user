@@ -1,13 +1,19 @@
 "use client";
 
-import { ScreenFrame } from "@/components/portal/CityShell";
+import { ScreenFrame, useCity } from "@/components/portal/CityShell";
 import { ComingSoon } from "@/components/portal/Reveal";
 import { featureById } from "@/components/portal/routes";
+import McsWrapped from "@/components/portal/wrapped/McsWrapped";
+import styles from "@/components/portal/new-year.module.css";
 
-// 2026 оны тойм (Хүүхдийн ордон): одоогоор хөшигтэй "Тун удахгүй" (тоолуургүй).
-// Нээх үед: `<Wrapped profile={profile} table={table} close={() => home("hall")} />` руу буцаана.
+// 2026 оны тойм: MCS Wrapped шоу. routes.ts-д hall `soon: true` бол хөшигтэй "Тун удахгүй" (тоолуургүй).
 export default function RecapPage() {
-  return <ScreenFrame id="hall">
-    <ComingSoon title={featureById.hall.title} />
+  const { home } = useCity();
+  const hall = featureById.hall;
+  if (hall.soon) return <ScreenFrame id="hall">
+    <ComingSoon title={hall.title} />
+  </ScreenFrame>;
+  return <ScreenFrame id="hall" fill>
+    <div className={styles.wrappedPanel}><McsWrapped onExit={() => home("hall")} /></div>
   </ScreenFrame>;
 }
