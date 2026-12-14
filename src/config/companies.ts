@@ -22,7 +22,7 @@ const TOWER = "Central Park Tower";
 
 export const companies: Company[] = [
   // TODO: replace with the company's own wording
-  { id: "mcs", name: "MCS Technologies", place: TOWER, icon: "tower", sign: "/city/logos/mcs.png", size: [48, 13], line: "Технологийн шийдлийг хамтдаа бүтээдэг манай том гэр бүлийн гол баг." },
+  { id: "mcs", name: "MCS Technologies", place: TOWER, icon: "tower", sign: "/city/logos/mcs.png", size: [48, 18], line: "Технологийн шийдлийг хамтдаа бүтээдэг манай том гэр бүлийн гол баг." },
   // TODO: replace with the company's own wording
   { id: "techpack", name: "TechPack", place: TOWER, icon: "tower", sign: "/city/logos/techpack.png", size: [48, 13], line: "Програм хангамжийн шийдлүүдийг бүтээж, хамт олонтойгоо хамт өсдөг баг." },
   // TODO: replace with the company's own wording

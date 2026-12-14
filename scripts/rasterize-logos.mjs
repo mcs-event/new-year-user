@@ -16,10 +16,10 @@ const src = resolve(process.argv[2] ?? join(root, "..", "logos"));
 const out = join(root, "public", "city", "logos");
 
 // long: урт талын пиксел, өргөн лого харьцаагаа хадгална. Бага байх тусам "пиксел" харагдана.
-// crop: viewBox-ийн хэсэг. "MCS technologies" 591x56 тул жижиг хэмжээнд уншигдахгүй —
-// тэмдэг + "MCS" хэсгийг л авна.
+// crop: viewBox-ийн хэсэг.
+// mcs.png-г энэ скрипт хийхгүй: хоёр мөрт "MCS technologies" логоны тэмдэг + "MCS"-ийг 48px
+// болгоод, доор нь pixelFont-оор "TECHNOLOGIES" бичсэн (48x18). Дахин ажиллуулахад дарагдахгүй.
 const LOGOS = [
-  { id: "mcs", file: "MSCT logo 1.svg", long: 48, crop: [0, 0, 202, 56] },
   { id: "techpack", file: "TechPack.svg", long: 48 },
   { id: "artiors", file: "Artiors 2.svg", long: 36 },
   { id: "powerintel", file: "Power Intel.svg", long: 48 },
