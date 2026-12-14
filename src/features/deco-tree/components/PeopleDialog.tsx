@@ -105,7 +105,7 @@ export default function PeopleDialog({
   );
 
   return (
-    <Modal title="Хамт олны мод чимэх" onClose={onClose}>
+    <Modal title="Хамт олны мод чимэглэх" onClose={onClose}>
       <div className={styles.searchRow}>
         <input
           className={styles.search}
