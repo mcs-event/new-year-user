@@ -39,6 +39,20 @@ function useLeft(gameDay: GameDay | null, fetchedAt: number, onZero: () => void)
   return left;
 }
 
+/**
+ * Loading: the same outline as the loaded card (kicker, title, button, points and, on the games
+ * page, the road), so the card doesn't jump in height when the data arrives.
+ */
+function GameDaySkeleton({ variant }: { variant: "full" | "home" }) {
+  return <div className={styles.card} aria-busy="true" aria-label={t.kicker}>
+    <span className={styles.skeleton} style={{ width: "42%", height: 14 }} />
+    <span className={styles.skeleton} style={{ width: "64%", height: 28 }} />
+    <span className={styles.skeleton} style={{ height: 50, borderRadius: 999 }} />
+    <span className={styles.skeleton} style={{ width: "36%", height: 24 }} />
+    {variant === "full" && <span className={`${styles.skeleton} ${styles.skeletonRoad}`} />}
+  </div>;
+}
+
 /** Mini games are added one per build step; until then their day shows "being prepared". */
 const PLAYABLE = new Set(["trivia", "snowrun", "connections", "whack", "unblock", "boat"]);
 
@@ -79,7 +93,7 @@ export default function GameDayCard({ token, onPlay, onOpenAdmin, variant = "ful
     <p role="alert">{t.error}</p>
     <button className={portal.secondary} onClick={load}>{t.retry}</button>
   </div>;
-  if (!gameDay) return <div className={styles.card} aria-busy="true"><div className={styles.skeleton} /></div>;
+  if (!gameDay) return <GameDaySkeleton variant={variant} />;
 
   const today = gameDay.calendar.find((d) => d.day === gameDay.day);
   const minutes = Math.floor(left / 60_000);
@@ -89,7 +103,7 @@ export default function GameDayCard({ token, onPlay, onOpenAdmin, variant = "ful
   // Before 12:00: today's game is shown but can't be started yet (a game in progress can)
   const waiting = gameDay.state === "active" && !!countdownTarget(gameDay) && gameDay.todayAttempt !== "started";
 
-  return <section className={styles.card} aria-label={t.kicker}>
+  return <section className={`${styles.card} ${styles.cardIn}`} aria-label={t.kicker}>
     {gameDay.state === "before" && <>
       <p className={portal.kicker}>{t.kicker}</p>
       <h2 className={styles.title}>{t.soonTitle}</h2>

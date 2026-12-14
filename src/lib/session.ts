@@ -1,4 +1,4 @@
-/** Имэйл + нууц үгээр нэвтэрсэн session — browser-ийн cookie-д токен дуусах хүртэл (7 хоног) хадгална */
+/** Имэйл + нууц үгээр нэвтэрсэн session — browser-ийн cookie-д токен дуусах хүртэл (15 хоног) хадгална */
 export type PortalSession = {
   token: string;
   /** Токен дуусах хугацаа (Unix ms) */
