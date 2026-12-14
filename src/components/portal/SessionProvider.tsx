@@ -12,16 +12,19 @@ import { mn } from "@/locales/mn";
 export type WrapUp = { title: string; value: string; people: string[] };
 
 export type Profile = {
-  name: string; company: string; hiredOn: string | null; highlights: string[];
+  name: string; company: string;
   /** Админ: DEV товч болон "Админ" таб (/admin — бусдын нэр, нууц үг тохируулах) харагдана */
   admin?: boolean;
+  /** /winter/me эдгээрийг одоо буцаахгүй (түгжигдсэн тоймын өгөгдөл); хуучин тойм жишээгээр нөхнө */
+  hiredOn?: string | null;
+  highlights?: string[];
   department?: string;
   position?: string;
   wrapUps?: WrapUp[];
 };
 
 // Зөвхөн `pnpm dev` дээр `?preview` — backend-гүйгээр дизайныг харах жишээ профайл
-const previewProfile: Profile = { name: "Болд", company: "TechPack", hiredOn: null, highlights: [] };
+const previewProfile: Profile = { name: "Болд", company: "TechPack" };
 const previewSession: PortalSession = {
   token: "preview", expiresAt: Number.MAX_SAFE_INTEGER, user: { id: "preview", name: "Болд", email: "preview@example.com" },
 };
