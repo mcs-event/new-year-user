@@ -66,10 +66,10 @@ const CAR_COLORS = ["#2f4a6b", "#e6e2d6", "#3c6e71", "#d9a441", "#5a6678", "#8e4
 const PAVE_Y = 0.08;
 /** Самбарын нэг пикселийн хэмжээ (хотын нэгжээр); бүх самбар ижил пиксел нягтаршилтай */
 const SIGN_PAD = 2;
-/** Компанийн пиксел логоны нэг пикселийн хэмжээ (хотын нэгжээр) */
+/** Логоны `size`-ийн нэг нэгжийн хэмжээ (хотын нэгжээр) */
 const LOGO_TEXEL = 0.07;
-/** Нурууны хана дээрх логоны 1px хүрээ: цагаан ханан дээр өдөр үл үзэгдэнэ, шөнө гэрэлтэнэ */
-const LOGO_HALO = "#fff4d6";
+/** Лого гөлгөр харагдахын тулд `size`-ийн нэг нэгжийг canvas дээр хэдэн px-ээр зурах */
+const LOGO_RES = 12;
 /** Нурууны самбаруудын хоорондын зай; ардын хана хоорондоо нийлж цонх цухуйхгүй */
 const SIGN_GAP = 0.75;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -92,6 +92,62 @@ function makeCanvas(w: number, h: number) {
   c.width = w;
   c.height = h;
   return { c, ctx: c.getContext("2d") as CanvasRenderingContext2D };
+}
+
+/** LED-ийн дулаан цагаан гэрэл: логоны хар/саарал хэсэг үүгээр асна */
+const LED_WHITE: [number, number, number] = [255, 244, 222];
+
+/** Өнгийг LED шиг тод болгоно: ханалт ×1.35, гэрэлтэлт дор хаяж 0.55 (HSL) */
+function vividLed(r: number, g: number, b: number): [number, number, number] {
+  const c = new THREE.Color(r / 255, g / 255, b / 255);
+  const hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl);
+  c.setHSL(hsl.h, Math.min(1, hsl.s * 1.35), Math.min(0.68, Math.max(hsl.l, 0.55)));
+  return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)];
+}
+
+/**
+ * Логог LED гэрэл шиг болгоно: хар/саарал хэсэг дулаан цагаан гэрэл, өнгөт хэсэг нь
+ * тод, ханасан болно. Canvas уншигдахгүй бол (taint) бүхэлдээ цагаан гэрлээр будна.
+ */
+function ledLogo(img: HTMLImageElement, w: number, h: number) {
+  const { c, ctx } = makeCanvas(w, h);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, 0, w, h);
+  try {
+    const frame = ctx.getImageData(0, 0, w, h);
+    const d = frame.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+      const chroma = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+      // Зөвхөн хар/саарал хэсэг цагаан гэрэл болно; өнгөт хэсэг өнгөө хадгална
+      if (lum < 0.4 && chroma < 48) {
+        d[i] = LED_WHITE[0]; d[i + 1] = LED_WHITE[1]; d[i + 2] = LED_WHITE[2];
+      } else {
+        // Гэрэлтэж буй өнгөт LED: өнгөө хадгалаад ханалтыг нэмж, бараан өнгийг тодруулна
+        const [r, g, b] = vividLed(d[i], d[i + 1], d[i + 2]);
+        d[i] = r; d[i + 1] = g; d[i + 2] = b;
+      }
+    }
+    ctx.putImageData(frame, 0, 0);
+  } catch {
+    ctx.globalCompositeOperation = "source-in";
+    ctx.fillStyle = `rgb(${LED_WHITE.join(",")})`;
+    ctx.fillRect(0, 0, w, h);
+  }
+  return c;
+}
+
+/** Гөлгөр texture (лого): mipmap-тай тул холоос ч зураас нь сэвсийхгүй */
+function smoothTexture(c: HTMLCanvasElement) {
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 function pixelTexture(c: HTMLCanvasElement) {
@@ -681,48 +737,51 @@ export class CityEngine {
 
   // ---------- компаниуд (самбар, хүлэмж, сургууль) ----------
 
-  /** Компанийн пиксел лого. Локал +z тал руу харна. PNG ачаалагдмагц зурна.
-   *  bare: цагаан самбаргүй, логоны пикселүүд л ханан дээр (Central Park Tower) */
+  /** Компанийн лого (SVG/PNG, гөлгөр). Локал +z тал руу харна. Зураг ачаалагдмагц зурна.
+   *  bare: цагаан самбаргүй, лого шууд ханан дээр (Central Park Tower) */
   private signBoard(id: CompanyId, parent: THREE.Object3D, bare = false) {
     const company = companyById[id];
     const [w, h] = company.size;
     const pad = bare ? 1 : SIGN_PAD;
-    const cv = makeCanvas(w + pad * 2, h + pad * 2);
-    const tex = pixelTexture(cv.c);
+    const R = LOGO_RES;
+    const cv = makeCanvas((w + pad * 2) * R, (h + pad * 2) * R);
+    const tex = smoothTexture(cv.c);
     const paint = (img?: HTMLImageElement) => {
       const { ctx, c } = cv;
       ctx.clearRect(0, 0, c.width, c.height);
+      ctx.imageSmoothingQuality = "high";
       if (!bare) {
         ctx.fillStyle = "#f4f7fb";
         ctx.fillRect(0, 0, c.width, c.height);
         ctx.fillStyle = "#d9dee6";
-        ctx.fillRect(0, c.height - 1, c.width, 1);
+        ctx.fillRect(0, c.height - R, c.width, R);
       }
       if (img && bare) {
-        // Пиксел-арт хүрээ: логоны дүрсийг 4 тийш 1px шилжүүлж цайвар өнгөөр будна
-        const sil = makeCanvas(w, h);
-        sil.ctx.drawImage(img, 0, 0, w, h);
-        sil.ctx.globalCompositeOperation = "source-in";
-        sil.ctx.fillStyle = LOGO_HALO;
-        sil.ctx.fillRect(0, 0, w, h);
-        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.drawImage(sil.c, pad + dx, pad + dy);
-      }
-      if (img) ctx.drawImage(img, pad, pad, w, h);
+        // LED гэрэл шиг: лого гэрэлтэж, эргэн тойрондоо туяа цацна
+        const led = ledLogo(img, w * R, h * R);
+        ctx.save();
+        ctx.shadowColor = "rgba(255, 236, 196, 0.95)";
+        ctx.shadowBlur = R * 1.4;
+        ctx.drawImage(led, pad * R, pad * R);
+        ctx.shadowBlur = R * 0.5;
+        ctx.drawImage(led, pad * R, pad * R);
+        ctx.restore();
+      } else if (img) ctx.drawImage(img, pad * R, pad * R, w * R, h * R);
       tex.needsUpdate = true;
     };
     paint();
     const img = new Image();
     img.onload = () => { if (!this.disposed) { paint(img); this.dirty = true; } };
     img.src = company.sign;
-    const W = cv.c.width * LOGO_TEXEL;
-    const H = cv.c.height * LOGO_TEXEL;
+    const W = (w + pad * 2) * LOGO_TEXEL;
+    const H = (h + pad * 2) * LOGO_TEXEL;
     if (bare) {
       // Логоны ард нурууны цонхнуудыг нуух хоосон хана (нурууны өнгө, ижил гэрэлтүүлэг — самбар биш)
       const wall = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.1, H + SIGN_GAP + 0.02), this.spineWall);
       wall.position.z = 0.015;
       wall.receiveShadow = true;
-      // Ханан дээр будсан мэт: тунгалаг хэсэг огт зурагдахгүй (alphaTest), өдөр шөнөгүй тод
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, toneMapped: false }));
+      // Ханан дээр будсан мэт: ирмэг нь гөлгөр тунгалаг, өдөр шөнөгүй тод
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.02, toneMapped: false }));
       face.position.z = 0.03;
       parent.add(wall, face);
       return { W, H };
@@ -1106,6 +1165,8 @@ export class CityEngine {
     let obj: THREE.Object3D | null = hit?.object ?? null;
     while (obj && !obj.userData.id) obj = obj.parent;
     const id = (obj?.userData.id as CityPick | undefined) ?? null;
+    // Tower-ийн лого дээр дарахад юу ч болохгүй (карт нээхгүй, камер хөдлөхгүй)
+    if (id && (towerSigns as CityPick[]).includes(id)) return;
     this.focus(id, obj ?? undefined);
     this.opts.onSelect(id);
   }
