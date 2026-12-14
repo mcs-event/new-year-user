@@ -1,5 +1,5 @@
 // Цэс (доод tab, барилгын sheet), countdown chip-ийн гөлгөр шугаман icon — 24x24, өнгө нь currentColor
-const PATHS = {
+export const MENU_ICON_PATHS = {
   // Шинэ он: салютын дэлбэрэлт
   fireworks: "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1M12 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z",
   tree: "M12 3 7 10h3l-4.5 6h13L14 10h3zM12 16v5",
@@ -12,11 +12,11 @@ const PATHS = {
   lock: "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4",
 } as const;
 
-export type MenuIconName = keyof typeof PATHS;
+export type MenuIconName = keyof typeof MENU_ICON_PATHS;
 
 export default function MenuIcon({ name, size = 22 }: { name: MenuIconName; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={PATHS[name]} />
+    <path d={MENU_ICON_PATHS[name]} />
   </svg>;
 }
