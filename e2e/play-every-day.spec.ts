@@ -18,7 +18,7 @@ test.describe("play every game day", () => {
       await expect(card.getByText(`Өнөөдөр · ${dateLabel(day)}`)).toBeVisible();
       await expect(card.getByRole("heading")).toHaveText(GAME_NAMES[game]);
       await expect(card.locator("li[aria-current='date']")).toHaveAttribute("aria-label", new RegExp(dateLabel(day)));
-      await card.getByRole("button", { name: "Тоглож эхлэх" }).click();
+      await card.getByRole("button", { name: "Эхлэх" }).click();
 
       const score = await PLAY[game](page, player, day);
       EXPECTED[game](score);
@@ -37,9 +37,9 @@ test.describe("play every game day", () => {
     await player.reset(day);
     await openCity(page, player, { showAnswer: true });
     await openGames(page);
-    await dayCard(page).getByRole("button", { name: "Тоглож эхлэх" }).click();
+    await dayCard(page).getByRole("button", { name: "Эхлэх" }).click();
     const screen = page.locator("section[aria-labelledby='trivia-title']");
-    await screen.getByRole("button", { name: "Тоглож эхлэх" }).click();
+    await screen.getByRole("button", { name: "Эхлэх" }).click();
     await expect(screen.getByText("Асуулт 1/3")).toBeVisible();
     const { question } = await player.get<{ question: { devAnswerSlot: number } }>("/games/trivia/state", true);
     const options = screen.locator("button").filter({ hasText: /^[A-D]/ });
@@ -56,7 +56,7 @@ test.describe("outside the game days", () => {
     const card = dayCard(page);
     await expect(card.getByRole("heading")).toHaveText("Challenge удахгүй эхэлнэ");
     await expect(card.getByRole("timer")).toBeVisible();
-    await expect(card.getByRole("button", { name: "Тоглож эхлэх" })).toHaveCount(0);
+    await expect(card.getByRole("button", { name: "Эхлэх" })).toHaveCount(0);
     expect((await player.post("/games/trivia/start")).status()).toBeGreaterThanOrEqual(400);
   });
 
@@ -66,7 +66,7 @@ test.describe("outside the game days", () => {
     await openGames(page);
     const card = dayCard(page);
     await expect(card.getByRole("heading")).toHaveText("Эцсийн дүн");
-    await expect(card.getByRole("button", { name: "Тоглож эхлэх" })).toHaveCount(0);
+    await expect(card.getByRole("button", { name: "Эхлэх" })).toHaveCount(0);
     expect((await player.post("/games/trivia/start")).status()).toBeGreaterThanOrEqual(400);
     expect((await player.post("/games/mini/start")).status()).toBeGreaterThanOrEqual(400);
 

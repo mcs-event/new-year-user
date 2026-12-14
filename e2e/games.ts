@@ -47,7 +47,7 @@ export const PLAY: Record<Game, Play> = {
   /** Q1 right, Q2 wrong, Q3 right (on the 14th Q1 is also refreshed mid-question). */
   async trivia(page, player, day) {
     const screen = page.locator("section[aria-labelledby='trivia-title']");
-    await act(page, screen.getByRole("button", { name: "Тоглож эхлэх" }), "/games/trivia/start");
+    await act(page, screen.getByRole("button", { name: "Эхлэх" }), "/games/trivia/start");
     for (const position of [1, 2, 3]) {
       await expect(screen.getByText(`Асуулт ${position}/3`)).toBeVisible();
       if (day === SCHEDULE[0].day && position === 1) {

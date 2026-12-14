@@ -16,7 +16,7 @@ test.describe("opening hours", () => {
     const card = dayCard(page);
     await expect(card.getByText("12:00-д нээгдэнэ")).toBeVisible();
     await expect(card.getByRole("timer", { name: "Нээгдэх хүртэл" })).toBeVisible();
-    await expect(card.getByRole("button", { name: "Тоглож эхлэх" })).toHaveCount(0);
+    await expect(card.getByRole("button", { name: "Эхлэх" })).toHaveCount(0);
 
     const res = await player.post("/games/trivia/start");
     expect(res.status()).toBe(409);
@@ -30,7 +30,7 @@ test.describe("opening hours", () => {
     await openGames(page);
     const card = dayCard(page);
     await expect(card.getByText("12:00-д нээгдэнэ")).toBeVisible();
-    await expect(card.getByRole("button", { name: "Тоглож эхлэх" })).toBeVisible({ timeout: 15_000 });
+    await expect(card.getByRole("button", { name: "Эхлэх" })).toBeVisible({ timeout: 15_000 });
     await expect(card.getByText("12:00-д нээгдэнэ")).toHaveCount(0);
   });
 
