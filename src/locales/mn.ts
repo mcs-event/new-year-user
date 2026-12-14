@@ -423,7 +423,7 @@ export const mn = {
   hub: {
     tab: "Challenge",
     title: "Challenge",
-    line: "Challenge-д оролцож оноо цуглуулаад шилдэг 50 хүнийн нэг болоорой!",
+    line: "Challenge-д оролцоод оноо цуглуул - шилдэг 50-д багтаарай!",
     action: "Өрсөлдөх",
     tabsLabel: "Тоглоомын хэсэг",
     today: "Өнөөдрийн challenge",
