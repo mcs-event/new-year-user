@@ -282,7 +282,6 @@ export default function CityShell({ children }: { children: ReactNode }) {
         {tabFeatures.map((f) => <button key={f.id} aria-current={selected === f.id || undefined} data-soon={f.soon || undefined}
           aria-label={f.soon ? `${f.tab}, ${mn.reveal.tabSoon}` : undefined} onClick={() => tabClick(f.id)}>
           <MenuIcon name={f.icon} size={22} /><span>{f.tab}</span>
-          {f.soon && <i className={styles.tabSoon} aria-hidden="true"><MenuIcon name="lock" size={9} />{mn.reveal.tabSoon}</i>}
         </button>)}
         {profile?.admin && <button onClick={() => go("/admin")}>
           <MenuIcon name="lock" size={22} /><span>{mn.passwordAdmin.kicker}</span>
