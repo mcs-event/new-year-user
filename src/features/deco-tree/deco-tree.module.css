@@ -346,6 +346,17 @@ div.paperBadge { cursor: default; }
 .people small { color: var(--muted); }
 .person { flex: 1; display: grid; min-width: 0; }
 .person small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Компаниар шүүх товчтой ижил хэлбэр, жижиг хэмжээтэй */
+.companyBadge {
+  flex: none;
+  padding: 2px 8px;
+  border: 1.5px solid rgba(255, 241, 214, 0.3);
+  border-radius: 999px;
+  color: var(--warm);
+  font: 800 12px var(--body);
+  font-style: normal;
+  white-space: nowrap;
+}
 
 /* ===== Skeleton (ачаалж байхад) ===== */
 .skeleton { animation: skeletonPulse 1.4s ease-in-out infinite; }
