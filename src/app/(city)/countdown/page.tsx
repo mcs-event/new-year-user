@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { ScreenFrame, useCity } from "@/components/portal/CityShell";
 import { BigCountdown } from "@/components/portal/Countdown";
-import { noBreak } from "@/components/portal/profile";
+import { firstNameOf, noBreak } from "@/components/portal/profile";
 import { useSession } from "@/components/portal/SessionProvider";
 import styles from "@/components/portal/new-year.module.css";
 
@@ -25,7 +25,7 @@ export default function CountdownPage() {
           <BigCountdown seconds={seconds} />
           <h2>
             Шинэ жилийн мэнд,{" "}
-            <span className={styles.name}>{noBreak(profile.name)}</span>!
+            <span className={styles.name}>{noBreak(firstNameOf(profile.name))}</span>!
           </h2>
           {/* <p>{profile.company} · 00:00-д хот бүхэлдээ гэрэлтэнэ ✦</p> */}
         </div>

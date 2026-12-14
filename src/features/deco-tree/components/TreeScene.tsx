@@ -5,13 +5,8 @@ import PixelTree, { treeHalfWidth } from "./PixelTree";
 import { ornamentStyle, SLOTS } from "../ornaments";
 import OrnamentIcon from "./OrnamentIcon";
 import type { Ornament } from "../types";
+import { firstNameOf } from "@/components/portal/profile";
 import styles from "../deco-tree.module.css";
-
-/** "Овог Нэр" → "Нэр" (backend-ийн splitName-тэй ижил: эхний үг овог). Нэг үгтэй бол хэвээр. */
-function firstNameOf(fullName: string) {
-  const [first, ...rest] = fullName.trim().split(/\s+/);
-  return rest.length ? rest.join(" ") : first;
-}
 
 /** Хуудас солих эргэлтийн хугацаа */
 const TURN_MS = 1100;
