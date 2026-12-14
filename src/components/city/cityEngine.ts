@@ -70,6 +70,8 @@ const SIGN_PAD = 2;
 const LOGO_TEXEL = 0.07;
 /** Лого гөлгөр харагдахын тулд `size`-ийн нэг нэгжийг canvas дээр хэдэн px-ээр зурах */
 const LOGO_RES = 12;
+// Match the 960px PNGs and rasterize vector lettering at the same density.
+const TOWER_LOGO_RES = 20;
 /** Нурууны самбаруудын хоорондын зай; ардын хана хоорондоо нийлж цонх цухуйхгүй */
 const SIGN_GAP = 0.75;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -95,14 +97,15 @@ function makeCanvas(w: number, h: number) {
 }
 
 /** LED-ийн дулаан цагаан гэрэл: логоны хар/саарал хэсэг үүгээр асна */
-const LED_WHITE: [number, number, number] = [255, 244, 222];
+const LED_WHITE = [255, 252, 245];
+const TECHPACK_WHITE = [255, 244, 222];
 
-/** Өнгийг LED шиг тод болгоно: ханалт бараг бүрэн, гэрэлтэлт 0.45–0.58 (цайраад бүдгэрэхгүй) */
-function vividLed(r: number, g: number, b: number): [number, number, number] {
+/** Өнгийг LED шиг тод болгоно: ханалт бараг бүрэн, гэрэлтэлт нь логоноос хамаарна (цайраад бүдгэрэхгүй) */
+function vividLed(r: number, g: number, b: number, techpack: boolean): [number, number, number] {
   const c = new THREE.Color(r / 255, g / 255, b / 255);
   const hsl = { h: 0, s: 0, l: 0 };
   c.getHSL(hsl);
-  c.setHSL(hsl.h, Math.min(1, Math.max(hsl.s * 1.6, 0.9)), Math.min(0.58, Math.max(hsl.l, 0.45)));
+  c.setHSL(hsl.h, Math.min(1, Math.max(hsl.s * 1.6, 0.9)), techpack ? Math.min(0.58, Math.max(hsl.l, 0.45)) : Math.min(0.78, Math.max(hsl.l, b > r ? 0.72 : 0.62)));
   return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)];
 }
 
@@ -110,7 +113,8 @@ function vividLed(r: number, g: number, b: number): [number, number, number] {
  * Логог LED гэрэл шиг болгоно: хар/саарал хэсэг дулаан цагаан гэрэл, өнгөт хэсэг нь
  * тод, ханасан болно. Canvas уншигдахгүй бол (taint) бүхэлдээ цагаан гэрлээр будна.
  */
-function ledLogo(img: HTMLImageElement, w: number, h: number) {
+function ledLogo(img: HTMLImageElement, w: number, h: number, techpack: boolean) {
+  const white = techpack ? TECHPACK_WHITE : LED_WHITE;
   const { c, ctx } = makeCanvas(w, h);
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, 0, 0, w, h);
@@ -119,21 +123,21 @@ function ledLogo(img: HTMLImageElement, w: number, h: number) {
     const d = frame.data;
     for (let i = 0; i < d.length; i += 4) {
       if (!d[i + 3]) continue;
-      const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
       const chroma = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
       // Зөвхөн хар/саарал хэсэг цагаан гэрэл болно; өнгөт хэсэг өнгөө хадгална
-      if (lum < 0.4 && chroma < 48) {
-        d[i] = LED_WHITE[0]; d[i + 1] = LED_WHITE[1]; d[i + 2] = LED_WHITE[2];
+      const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+      if (chroma < 48 && (!techpack || lum < 0.4)) {
+        d[i] = white[0]; d[i + 1] = white[1]; d[i + 2] = white[2];
       } else {
         // Гэрэлтэж буй өнгөт LED: өнгөө хадгалаад ханалтыг нэмж, бараан өнгийг тодруулна
-        const [r, g, b] = vividLed(d[i], d[i + 1], d[i + 2]);
+        const [r, g, b] = vividLed(d[i], d[i + 1], d[i + 2], techpack);
         d[i] = r; d[i + 1] = g; d[i + 2] = b;
       }
     }
     ctx.putImageData(frame, 0, 0);
   } catch {
     ctx.globalCompositeOperation = "source-in";
-    ctx.fillStyle = `rgb(${LED_WHITE.join(",")})`;
+    ctx.fillStyle = `rgb(${white.join(",")})`;
     ctx.fillRect(0, 0, w, h);
   }
   return c;
@@ -743,7 +747,8 @@ export class CityEngine {
     const company = companyById[id];
     const [w, h] = company.size;
     const pad = bare ? 1 : SIGN_PAD;
-    const R = LOGO_RES;
+    const techpack = id === "techpack";
+    const R = bare && !techpack ? TOWER_LOGO_RES : LOGO_RES;
     const cv = makeCanvas((w + pad * 2) * R, (h + pad * 2) * R);
     const tex = smoothTexture(cv.c);
     const paint = (img?: HTMLImageElement) => {
@@ -757,14 +762,14 @@ export class CityEngine {
         ctx.fillRect(0, c.height - R, c.width, R);
       }
       if (img && bare) {
-        // LED гэрэл шиг: лого гэрэлтэж, эргэн тойрондоо туяа цацна
-        const led = ledLogo(img, w * R, h * R);
+        const led = ledLogo(img, w * R, h * R, techpack);
         ctx.save();
-        // Туяа сул: хүчтэй цагаан туяа өнгийг угааж бүдгэрүүлдэг
-        ctx.shadowColor = "rgba(255, 236, 196, 0.55)";
-        ctx.shadowBlur = R * 1.1;
+        // Preserve the original TechPack rendering, including both glow passes.
+        ctx.shadowColor = techpack ? "rgba(255, 236, 196, 0.55)" : "rgba(9, 15, 42, 0.95)";
+        ctx.shadowBlur = R * (techpack ? 1.1 : 0.38);
         ctx.drawImage(led, pad * R, pad * R);
-        ctx.shadowBlur = R * 0.3;
+        ctx.shadowBlur = techpack ? R * 0.3 : 0;
+        if (!techpack) ctx.shadowColor = "transparent";
         ctx.drawImage(led, pad * R, pad * R);
         ctx.restore();
       } else if (img) ctx.drawImage(img, pad * R, pad * R, w * R, h * R);
@@ -1263,8 +1268,6 @@ export class CityEngine {
     let obj: THREE.Object3D | null = hit?.object ?? null;
     while (obj && !obj.userData.id) obj = obj.parent;
     const id = (obj?.userData.id as CityPick | undefined) ?? null;
-    // Tower-ийн лого дээр дарахад юу ч болохгүй (карт нээхгүй, камер хөдлөхгүй)
-    if (id && (towerSigns as CityPick[]).includes(id)) return;
     this.focus(id, obj ?? undefined);
     this.opts.onSelect(id);
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { devCleanFuture, devClear, devFill, devLogin, devReset, devSchedule, devUsers, getDevAnswer, getDevNow, getDevReveal, setDevAnswer, setDevNow, setDevReveal, type GameType } from "@/lib/games";
 import { storeSession, type PortalSession } from "@/lib/session";
@@ -21,7 +21,8 @@ const ubParts = (iso: string) => {
  */
 export default function DevPanel({ token, email }: { token: string; email: string }) {
   const [users, setUsers] = useState<{ id: string; name: string; email: string }[] | null>(null);
-  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const [override, setOverride] = useState<string | null>(null);
   const [day, setDay] = useState("2026-12-15");
   const [time, setTime] = useState("10:00");
@@ -99,60 +100,67 @@ export default function DevPanel({ token, email }: { token: string; email: strin
   const shown = override ? ubParts(override) : null;
 
   const toggle = <button className={styles.devToggle} data-on={override ? "" : undefined} data-inline={slot ? undefined : ""}
-    aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+    aria-haspopup="dialog" aria-controls="dev-panel" onClick={() => {
+      dialog.current?.showModal();
+      body.current?.scrollTo(0, 0);
+    }}>
     {t.open}
   </button>;
 
   return <>
     {slot ? createPortal(toggle, slot) : toggle}
-    {open && <section className={styles.devPanel} aria-label={t.title}>
+    <dialog ref={dialog} id="dev-panel" className={styles.devPanel} aria-labelledby="dev-title">
       <div className={styles.devHead}>
-        <h2>{t.title}</h2>
-        <button className={styles.devBtn} onClick={() => setOpen(false)}>{t.close}</button>
+        <h2 id="dev-title">{t.title}</h2>
+        <button className={styles.devBtn} onClick={() => dialog.current?.close()}>{t.close}</button>
       </div>
 
-      <p className={styles.devStatus} role="status">{shown ? t.override(shown.day, shown.time) : t.realClock}</p>
-      <div className={styles.devRow}>
-        <label>{t.day}
-          <select value={day} onChange={(e) => { setDay(e.target.value); apply(e.target.value, time); }}>
-            {DAYS.map((d) => <option key={d} value={d}>{games[d] ? `${dateLabel(d)} · ${gameNames[games[d]]}` : dateLabel(d)}</option>)}
-          </select>
-        </label>
-        <label>{t.time}
-          <input type="time" value={time} onChange={(e) => { setTime(e.target.value); apply(day, e.target.value); }} />
-        </label>
-      </div>
-      <div className={styles.devRow}>
-        <button className={styles.devBtn} aria-pressed={!!override} onClick={() => apply()}>{t.apply}</button>
-        <button className={styles.devBtn} aria-pressed={!override} onClick={realClock}>{t.realClock}</button>
-      </div>
-      <button className={styles.devBtn} aria-pressed={showAnswer}
-        onClick={() => { setDevAnswer(!showAnswer); setShowAnswer(!showAnswer); }}>
-        {showAnswer ? "☑" : "☐"} {t.showAnswer}
-      </button>
-      <button className={styles.devBtn} aria-pressed={reveal}
-        onClick={() => { setDevReveal(!reveal); setReveal(!reveal); }}>
-        {reveal ? "☑" : "☐"} {t.previewReveal}
-      </button>
+      <div ref={body} className={styles.devBody}>
+        <p className={styles.devStatus} role="status">{shown ? t.override(shown.day, shown.time) : t.realClock}</p>
+        <div className={styles.devFields}>
+          <label><span>{t.day}</span>
+            <select aria-label={t.day} value={day} onChange={(e) => { setDay(e.target.value); apply(e.target.value, time); }}>
+              {DAYS.map((d) => <option key={d} value={d}>{d !== day && games[d] ? `${dateLabel(d)} · ${gameNames[games[d]]}` : dateLabel(d)}</option>)}
+            </select>
+          </label>
+          <label>{t.time}
+            <input type="time" value={time} onChange={(e) => { setTime(e.target.value); apply(day, e.target.value); }} />
+          </label>
+        </div>
+        {games[day] && <p className={styles.devNote}>{gameNames[games[day]]}</p>}
+        <div className={styles.devRow}>
+          <button className={styles.devBtn} aria-pressed={!!override} onClick={() => apply()}>{t.apply}</button>
+          <button className={styles.devBtn} aria-pressed={!override} onClick={realClock}>{t.realClock}</button>
+        </div>
+        <button className={styles.devBtn} aria-pressed={showAnswer}
+          onClick={() => { setDevAnswer(!showAnswer); setShowAnswer(!showAnswer); }}>
+          {showAnswer ? "☑" : "☐"} {t.showAnswer}
+        </button>
+        <button className={styles.devBtn} aria-pressed={reveal}
+          onClick={() => { setDevReveal(!reveal); setReveal(!reveal); }}>
+          {reveal ? "☑" : "☐"} {t.previewReveal}
+        </button>
 
-      <h2>{t.users}</h2>
-      <ul className={styles.devUsers}>
-        {users.map((u) => <li key={u.id}>
-          <button className={styles.devBtn} aria-pressed={u.email === email} style={{ width: "100%" }}
-            onClick={() => void switchUser(u.email)}>
-            {u.name} · {u.email}{u.email === email ? ` (${t.current})` : ""}
-          </button>
-        </li>)}
-      </ul>
+        <h2>{t.users}</h2>
+        <ul className={styles.devUsers}>
+          {users.map((u) => <li key={u.id}>
+            <button className={styles.devBtn} aria-pressed={u.email === email}
+              onClick={() => void switchUser(u.email)}>
+              <span>{u.name}{u.email === email ? ` (${t.current})` : ""}</span>
+              <span className={styles.devEmail}>{u.email}</span>
+            </button>
+          </li>)}
+        </ul>
 
-      <button className={styles.devBtn} onClick={() => void reset()}>{t.reset}</button>
-      <button className={styles.devBtn} onClick={() => void cleanFuture()}>{t.cleanFuture}</button>
-      <div className={styles.devRow}>
-        <button className={styles.devBtn} onClick={() => void fill()}>{t.fill}</button>
-        <button className={styles.devBtn} onClick={() => void clear()}>{t.clear}</button>
+        <button className={styles.devBtn} onClick={() => void reset()}>{t.reset}</button>
+        <button className={styles.devBtn} onClick={() => void cleanFuture()}>{t.cleanFuture}</button>
+        <div className={styles.devRow}>
+          <button className={styles.devBtn} onClick={() => void fill()}>{t.fill}</button>
+          <button className={styles.devBtn} onClick={() => void clear()}>{t.clear}</button>
+        </div>
+        {note && <p className={styles.devStatus} role="status">{note}</p>}
+        <p className={styles.devNote}>{t.later}</p>
       </div>
-      {note && <p className={styles.devStatus} role="status">{note}</p>}
-      <p className={styles.devNote}>{t.later}</p>
-    </section>}
+    </dialog>
   </>;
 }

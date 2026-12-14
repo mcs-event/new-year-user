@@ -22,7 +22,7 @@ export const features: Feature[] = [
     tab: "Шинэ он",
     icon: "fireworks",
     title: "Showtime",
-    line: "Шинэ жилийн ид шидийг мэдрэхэд хэдхэн хоног үлдлээ",
+    line: "Эвент хүртэл...",
     action: "Showtime",
   },
   {

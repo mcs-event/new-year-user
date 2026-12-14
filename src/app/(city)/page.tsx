@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import CompanySheet from "@/components/city/CompanySheet";
 import MenuIcon from "@/components/city/MenuIcon";
 import PixelIcon from "@/components/city/PixelIcon";
 import GameDayCard from "@/components/games/GameDayCard";
@@ -21,7 +20,6 @@ export default function HomePage() {
   const { session, profile, preview, table } = useSession();
   const {
     selected,
-    select,
     sheetCollapsed,
     closeSheet,
     restoreSheet,
@@ -37,11 +35,8 @@ export default function HomePage() {
   }, [router]);
 
   if (!session || !profile) return null;
-  // Компанийн самбар дээр дарвал тэр компанийн sheet
-  if (isCompany(selected))
-    return (
-      <CompanySheet key={selected} id={selected} onClose={() => select(null)} />
-    );
+  // Компанийн самбар/барилга дээр дарвал зөвхөн камер ойртоно, карт гарахгүй
+  if (isCompany(selected)) return null;
   const feature = selected ? featureById[selected] : null;
 
   const closeButton = (
