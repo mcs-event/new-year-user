@@ -103,7 +103,7 @@ export default function GameDayCard({ token, onPlay, onOpenAdmin, variant = "ful
       <p className={portal.kicker}>{t.todayKicker(gameDay.day)}</p>
       {today?.status === "played" ? <>
         <h2 className={styles.title}>{t.playedTitle}</h2>
-        <p className={styles.line}>{t.playedLine}</p>
+        <p className={styles.line}>{gameDay.calendar.at(-1)?.day === gameDay.day ? t.playedLineLast : t.playedLine}</p>
         {PLAYABLE.has(gameDay.game) && <button className={portal.secondary} onClick={() => onPlay(gameDay.game!)}>{t.seeResult}</button>}
       </> : waiting ? <>
         <h2 className={styles.title}><span className={styles.lit}>{gameNames[gameDay.game]}</span></h2>

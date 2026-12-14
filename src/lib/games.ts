@@ -3,6 +3,8 @@ import type { Pop, Tally } from "@/components/games/whack/rules";
 import { ApiError, apiGet, apiPost, API_URL, reportStatus } from "@/lib/api";
 
 export type GameType = "trivia" | "snowrun" | "connections" | "whack" | "unblock" | "boat";
+/** The last game day (the final, a trivia day) */
+export const FINAL_DAY = "2026-12-24";
 export type CalendarStatus = "played" | "missed" | "today" | "locked";
 export type MyStanding = {
   rank: number | null;
