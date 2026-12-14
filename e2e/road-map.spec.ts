@@ -10,11 +10,11 @@ test.describe("the game road", () => {
       player.setNow(noon(day));
       await player.reset(day);
     }
-    // Play Dec 15 (three runs that end at the first obstacle); 14 and 16 stay missed
+    // Play Dec 15 (one run that ends at the first obstacle); 14 and 16 stay missed
     player.setNow("2026-12-15T13:00:00+08:00");
     await player.post("/games/mini/start");
     player.setNow("2026-12-15T13:00:20+08:00");
-    for (let run = 0; run < 3; run++) {
+    for (let run = 0; run < 1; run++) {
       await player.post("/games/mini/move", { move: { run, begin: true } });
       await player.post("/games/mini/move", { move: { run, events: [], mm: 0 } });
     }

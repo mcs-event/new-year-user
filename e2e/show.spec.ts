@@ -154,7 +154,7 @@ test.describe("games section", () => {
 
     await openGames(page);
     await expect(page.getByRole("tab")).toHaveText(["Өнөөдрийн challenge", "Онооны самбар"]);
-    await expect(page.locator("section[aria-label='Өдрийн challenge'] ol")).toBeVisible(); // the 11-day strip
+    await expect(page.locator("section[aria-label='Өнөөдрийн challenge'] ol")).toBeVisible(); // the 11-day strip
     await page.getByRole("tab", { name: "Онооны самбар" }).click();
     await expect(page.locator("#board-title")).toHaveText("Онооны самбар");
     // Arrow keys move between the tabs
