@@ -44,6 +44,8 @@ const ZOOM: Record<CityPick, number> = {
   tower: 1.12, neighbour: 1.3, hall: 1.6, tree: 1.65, cafe: 1.8, blocks: 1.4,
   mcs: 2.4, techpack: 2.4, artiors: 2.4, powerintel: 2.4, em: 2.4, verticalharvest: 2.0, eschool: 2.0,
 };
+// Хэрэглэгч чимхэж/дугуйгаар ойртуулах дээд хязгаар (тухайн харагдацын zoom-оос хэд дахин)
+const MAX_USER_ZOOM = 2.5;
 const CAM_UP = 50;
 const CAM_OUT = 60;
 const BURSTS = 10;
@@ -218,8 +220,15 @@ export class CityEngine {
   private target = new THREE.Vector3(2, 5, 1);
   private targetGoal = new THREE.Vector3(2, 5, 1);
   private zoomGoal = 1;
+  /** Одоогийн харагдацын zoom: хэрэглэгч үүнээс цааш холдуулж чадахгүй */
+  private baseZoom = 1;
   private halfHeight = 26;
   private pointer: { x: number; y: number; t: number; lastX: number; moved: boolean } | null = null;
+  /** Ойртуулсан үед харагдацыг дэлгэцийн хавтгайд шилжүүлэх зай (world нэгж; x баруун, y дээш) */
+  private pan = { x: 0, y: 0 };
+  /** Дэлгэцэн дээрх хуруунууд — хоёр болбол чимхэх zoom */
+  private touches = new Map<number, { x: number; y: number }>();
+  private pinch: { dist: number; zoom: number; midX: number; midY: number } | null = null;
 
   static supported() {
     try {
@@ -271,6 +280,8 @@ export class CityEngine {
     el.addEventListener("pointermove", this.onMove);
     el.addEventListener("pointerup", this.onUp);
     el.addEventListener("pointercancel", this.onCancel);
+    // passive: false — хуудас өөрөө zoom/scroll хийхээс сэргийлж preventDefault дуудна
+    el.addEventListener("wheel", this.onWheel, { passive: false });
     document.addEventListener("visibilitychange", this.onVisibility);
     this.renderer.setAnimationLoop(this.loop);
   }
@@ -287,13 +298,15 @@ export class CityEngine {
   focus(id: CityPick | null, group?: THREE.Object3D) {
     if (!id) {
       this.targetGoal.set(2, 5, 1);
-      this.zoomGoal = 1;
+      this.baseZoom = 1;
     } else {
       const g = group ?? this.pickables.find((p) => p.userData.id === id);
       const f = g?.userData.focus as THREE.Vector3 | undefined;
       if (f) this.targetGoal.copy(f);
-      this.zoomGoal = ZOOM[id];
+      this.baseZoom = ZOOM[id];
     }
+    this.zoomGoal = this.baseZoom;
+    this.pan = { x: 0, y: 0 };
     if (this.reduced) this.snapCamera();
     this.dirty = true;
   }
@@ -334,6 +347,7 @@ export class CityEngine {
     el.removeEventListener("pointermove", this.onMove);
     el.removeEventListener("pointerup", this.onUp);
     el.removeEventListener("pointercancel", this.onCancel);
+    el.removeEventListener("wheel", this.onWheel);
     document.removeEventListener("visibilitychange", this.onVisibility);
     const textures = new Set<THREE.Texture>();
     this.scene.traverse((obj) => {
@@ -1253,10 +1267,21 @@ export class CityEngine {
     const n = dir.clone().normalize();
     const up = new THREE.Vector3(0, 1, 0).addScaledVector(n, -n.y).normalize();
     // Доод sheet-д дарагдахгүйн тулд барилгыг дэлгэцийн дээд хэсэгт байрлуулна
-    const shift = this.zoomGoal > 1 ? 0.28 : 0.12;
-    const look = this.target.clone().addScaledVector(up, -(this.halfHeight / this.camera.zoom) * shift);
+    const shift = this.lookShift();
+    const right = up.clone().cross(n);
+    const look = this.target.clone()
+      .addScaledVector(up, -(this.halfHeight / this.camera.zoom) * shift + this.pan.y)
+      .addScaledVector(right, this.pan.x);
     this.camera.position.copy(look).add(dir);
     this.camera.lookAt(look);
+  }
+
+  /**
+   * Доод sheet-д дарагдахгүйн тулд барилгыг дэлгэцийн дээд хэсэгт байрлуулах хэмжээ.
+   * Харагдацаас хамаарна (хэрэглэгчийн zoom биш) — чимхэхэд хот үсрэхгүй.
+   */
+  private lookShift() {
+    return this.baseZoom > 1 ? 0.28 : 0.12;
   }
 
   private pick(clientX: number, clientY: number) {
@@ -1272,13 +1297,76 @@ export class CityEngine {
     this.opts.onSelect(id);
   }
 
+  /**
+   * Хэрэглэгчийн zoom: (clientX, clientY) цэг дор байгаа газар байрандаа үлдэнэ.
+   * Одоогийн харагдацаас холдохгүй, MAX_USER_ZOOM-оос хэтрэхгүй. Хуруу дагаж шууд хөдөлнө (lerp-гүй).
+   */
+  private zoomTo(zoom: number, clientX: number, clientY: number) {
+    const from = this.camera.zoom;
+    const to = Math.min(this.baseZoom * MAX_USER_ZOOM, Math.max(this.baseZoom, zoom));
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
+    // Цэг байрандаа үлдэх нөхцөл; босоо тэнхлэгт lookShift-ийн zoom-оос хамаарлыг нөхнө
+    this.pan.x += nx * this.camera.right * (1 / from - 1 / to);
+    this.pan.y += (ny - this.lookShift()) * this.camera.top * (1 / from - 1 / to);
+    this.zoomGoal = to;
+    this.camera.zoom = to;
+    this.camera.updateProjectionMatrix();
+    this.clampPan();
+  }
+
+  /** Хоёр хуруугаар чирэх: дэлгэцийн px-ийг world нэгж рүү хөрвүүлж шилжүүлнэ */
+  private panBy(dxPx: number, dyPx: number) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pan.x -= (dxPx / rect.width) * 2 * (this.camera.right / this.camera.zoom);
+    this.pan.y += (dyPx / rect.height) * 2 * (this.camera.top / this.camera.zoom);
+    this.clampPan();
+  }
+
+  /**
+   * Анхны харагдацын хүрээнээс гарахгүй: zoom анхны түвшиндээ буцахад pan 0 болно.
+   * Босоо хүрээ lookShift-ээс болж тэгш биш (дээш бага, доош их зай).
+   */
+  private clampPan() {
+    const room = Math.max(0, 1 / this.baseZoom - 1 / this.camera.zoom);
+    const shift = this.lookShift();
+    const maxX = this.camera.right * room;
+    this.pan.x = Math.min(maxX, Math.max(-maxX, this.pan.x));
+    this.pan.y = Math.min(this.camera.top * (1 - shift) * room, Math.max(-this.camera.top * (1 + shift) * room, this.pan.y));
+    this.dirty = true;
+  }
+
+  private touchPair() {
+    const [a, b] = [...this.touches.values()];
+    return { dist: Math.hypot(a.x - b.x, a.y - b.y), midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2 };
+  }
+
   private onDown = (e: PointerEvent) => {
     if (!this.interactive) return;
-    this.pointer = { x: e.clientX, y: e.clientY, t: performance.now(), lastX: e.clientX, moved: false };
     this.renderer.domElement.setPointerCapture(e.pointerId);
+    this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.touches.size === 2) {
+      // Хоёр дахь хуруу: эргүүлэх, дарах үйлдлийг цуцалж чимхэх горимд орно
+      this.pointer = null;
+      this.pinch = { ...this.touchPair(), zoom: this.camera.zoom };
+      return;
+    }
+    if (this.touches.size > 2 || this.pinch) return;
+    this.pointer = { x: e.clientX, y: e.clientY, t: performance.now(), lastX: e.clientX, moved: false };
   };
 
   private onMove = (e: PointerEvent) => {
+    if (this.touches.has(e.pointerId)) this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.pinch && this.touches.size >= 2) {
+      const now = this.touchPair();
+      // Эхлээд хоёр хурууны дунд цэгийг дагаж чирнэ, дараа нь тэр цэг рүү ойртуулна
+      this.panBy(now.midX - this.pinch.midX, now.midY - this.pinch.midY);
+      this.pinch.midX = now.midX;
+      this.pinch.midY = now.midY;
+      if (this.pinch.dist > 0) this.zoomTo(this.pinch.zoom * (now.dist / this.pinch.dist), now.midX, now.midY);
+      return;
+    }
     const p = this.pointer;
     if (!p) return;
     if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6) p.moved = true;
@@ -1292,12 +1380,29 @@ export class CityEngine {
   };
 
   private onUp = (e: PointerEvent) => {
+    this.touches.delete(e.pointerId);
+    if (this.pinch) {
+      // Чимхэж дууссаны дараа үлдсэн хуруу барилга сонгохгүй
+      if (this.touches.size === 0) this.pinch = null;
+      return;
+    }
     const p = this.pointer;
     this.pointer = null;
     if (p && !p.moved && performance.now() - p.t < 600) this.pick(e.clientX, e.clientY);
   };
 
-  private onCancel = () => { this.pointer = null; };
+  private onCancel = (e: PointerEvent) => {
+    this.touches.delete(e.pointerId);
+    if (this.touches.size === 0) this.pinch = null;
+    this.pointer = null;
+  };
+
+  // Хулганы дугуй; Mac trackpad-ийн чимхэлт ctrlKey-тэй wheel болж ирнэ
+  private onWheel = (e: WheelEvent) => {
+    if (!this.interactive) return;
+    e.preventDefault();
+    this.zoomTo(this.camera.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
+  };
 
   private onVisibility = () => {
     if (this.disposed) return;
