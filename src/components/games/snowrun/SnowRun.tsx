@@ -11,9 +11,9 @@ import { DUCK, DUCK_UP, FPS, JUMP, JUMP_UP, RunSim, type InputEvent } from "./si
 import styles from "./snowrun.module.css";
 
 const t = mn.snowrun;
+/** One attempt per player (keep equal to RUNS in the backend snowrun.ts) */
+const RUNS = 1;
 const STEP = 1000 / FPS;
-/** A drag this far down while pressing is a swipe: duck instead of jump */
-const SWIPE_PX = 22;
 
 type Phase = "ready" | "running" | "paused" | "over";
 
@@ -60,7 +60,7 @@ export default function SnowRun({ data, progress, devAuto, onBegin, onRun, onRes
   const bot = useRef<SnowRunBot | null>(null);
   const phaseRef = useRef<Phase>("ready");
   const pending = useRef<{ run: number; events: InputEvent[]; mm: number } | null>(null);
-  const press = useRef<{ id: number; y: number; swiped: boolean } | null>(null);
+  const press = useRef<{ id: number } | null>(null);
 
   const setP = (p: Phase) => { phaseRef.current = p; setPhase(p); };
 
@@ -159,48 +159,42 @@ export default function SnowRun({ data, progress, devAuto, onBegin, onRun, onRes
     return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onHide); };
   }, [data, input, send]);
 
-  // Keyboard: space / ↑ jump, ↓ duck
+  // Keyboard: space / ↑ jump
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.repeat) return;
       if (e.key === " " || e.key === "ArrowUp" || e.key === "w") {
         e.preventDefault();
         if (phaseRef.current === "ready") start(); else input(JUMP);
-      } else if (e.key === "ArrowDown" || e.key === "s") { e.preventDefault(); input(DUCK); }
+      }
     };
     const up = (e: KeyboardEvent) => {
       if (e.key === " " || e.key === "ArrowUp" || e.key === "w") input(JUMP_UP);
-      else if (e.key === "ArrowDown" || e.key === "s") input(DUCK_UP);
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
   }, [input, start]);
 
-  // The play field: tap = jump (hold for higher), swipe down = duck
+  // The play field: tap = jump (hold for higher)
   const fieldDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("button")) return;
     if (phaseRef.current === "ready") { start(); return; }
     if (phaseRef.current !== "running" || press.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    press.current = { id: e.pointerId, y: e.clientY, swiped: false };
+    press.current = { id: e.pointerId };
     input(JUMP);
-  };
-  const fieldMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const p = press.current;
-    if (!p || p.id !== e.pointerId || p.swiped) return;
-    if (e.clientY - p.y > SWIPE_PX) { p.swiped = true; input(JUMP_UP); input(DUCK); }
   };
   const fieldUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     const p = press.current;
     if (!p || p.id !== e.pointerId) return;
     press.current = null;
-    input(p.swiped ? DUCK_UP : JUMP_UP);
+    input(JUMP_UP);
   };
 
-  const runNo = Math.min(3, runIdx + 1);
+  const runNo = Math.min(RUNS, runIdx + 1);
   const best = Math.max(progress.best, last?.m ?? 0);
-  const left = 3 - runIdx;
+  const left = RUNS - runIdx;
 
   return <div className={styles.game}>
     <div className={styles.hud}>
@@ -209,7 +203,7 @@ export default function SnowRun({ data, progress, devAuto, onBegin, onRun, onRes
       <span>{t.best} {t.meters(best)}</span>
     </div>
     <div className={styles.field} data-night={night ? "" : undefined}
-      onPointerDown={fieldDown} onPointerMove={fieldMove} onPointerUp={fieldUp} onPointerCancel={fieldUp}
+      onPointerDown={fieldDown} onPointerUp={fieldUp} onPointerCancel={fieldUp}
       onContextMenu={(e) => e.preventDefault()}>
       <canvas ref={canvasRef} width={W} height={H} className={styles.canvas} role="img" aria-label={t.canvas} />
       {phase === "ready" && <div className={styles.overlay}>
@@ -233,7 +227,7 @@ export default function SnowRun({ data, progress, devAuto, onBegin, onRun, onRes
       </div>}
     </div>
     {note && <p className={styles.note} role="status">{note}</p>}
-    {progress.runs.length > 0 && <ol className={styles.runs} aria-label={t.runs}>
+    {RUNS > 1 && progress.runs.length > 0 && <ol className={styles.runs} aria-label={t.runs}>
       {progress.runs.map((r, i) => <li key={i} data-best={r.m === progress.best && r.m > 0 ? "" : undefined}>
         <span>{t.run(i + 1)}</span><strong>{t.meters(r.m)}</strong>
       </li>)}
@@ -252,7 +246,7 @@ export function SnowRunExample() {
     drawScene(c, {
       mm: 40_000, y: 900, ducking: false, grounded: false, frame: 0, crashed: false,
       course: [{ x: 40_100, kind: "gift" }, { x: 47_000, kind: "snowman" }, { x: 54_000, kind: "tree" }],
-      dayMm: 700_000, finishMm: 2_000_000, t: 0, still: true,
+      dayMm: 250_000, finishMm: 500_000, t: 0, still: true,
     });
   }, []);
   return <canvas ref={ref} width={W} height={H} className={styles.canvas} role="img" aria-label={mn.snowrun.exampleLine} />;

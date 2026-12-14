@@ -24,7 +24,7 @@ export type Game = (typeof SCHEDULE)[number]["game"];
 
 export const GAME_NAMES: Record<Game, string> = {
   trivia: "Өнөөдрийн асуулт",
-  snowrun: "Цасан гүйлт",
+  snowrun: "Running Santa",
   connections: "Холбоос",
   whack: "Цасан хүн цохих",
   unblock: "Машиныг гарга",
@@ -120,7 +120,7 @@ export async function openCity(page: Page, player: Player, opts: { showAnswer: b
 }
 
 /** The game card (in the games section; the home sheet opens on the tower now), after it loaded the day. */
-export const dayCard = (page: Page) => page.locator("section[aria-label='Өдрийн challenge']");
+export const dayCard = (page: Page) => page.locator("section[aria-label='Өнөөдрийн challenge']");
 
 /** Opens the games section (Challenge) from the tab bar, on one of its two tabs. */
 export async function openGames(page: Page, tab: "Өнөөдрийн challenge" | "Онооны самбар" = "Өнөөдрийн challenge") {

@@ -23,7 +23,7 @@ test.describe("Цасан гүйлт", () => {
     expect(s.move?.outcome).toBe("mismatch");
     expect(s.progress.runs[0]).toMatchObject({ rejected: "mismatch", crashed: true });
     expect(s.progress.runs[0].m).toBeLessThan(80);
-    expect(s.progress.score).toBe(Math.round(1000 * Math.sqrt(s.progress.runs[0].m / 2000)));
+    expect(s.progress.score).toBe(Math.min(1000, 2 * s.progress.runs[0].m));
   });
 
   test("a run sent sooner than it could have been run counts 0 m", async ({ player }) => {
