@@ -34,6 +34,11 @@ const caveat = Caveat({
   preload: false,
 });
 
+// Amplify урьдчилан бэлдсэн (static) хуудсанд RSC хүсэлт ирэхэд ч HTML буцаадаг тул Next хуудас
+// солих бүрт бүтэн хуудсаа дахин ачаалж (intro дахин тоглогдож) байсан. Dynamic бол Next сервер
+// RSC-г зөв буцаана.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "MCSTechNight Show · Season 5",
   description: "MCSTechNight Show, Season 5 by TechPack: шинэ жилийн шоуны апп",

@@ -73,9 +73,10 @@ function loadMoonArt() {
 
 /**
  * The show's moon on the curtain. First load: fades in and out once (onDone). Page changes
- * (loop): pulses while the next page loads, only if that takes longer than a moment.
+ * (hold): one moon fades in if the next page takes longer than a moment, and stays
+ * until the curtain opens.
  */
-function PixelMoon({ onDone, loop }: { onDone?: () => void; loop?: boolean }) {
+function PixelMoon({ onDone, hold }: { onDone?: () => void; hold?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let live = true;
@@ -89,17 +90,17 @@ function PixelMoon({ onDone, loop }: { onDone?: () => void; loop?: boolean }) {
     return () => { live = false; };
   }, []);
   return <canvas ref={ref} width={MOON_W} height={MOON_H} className={styles.introMoon}
-    data-loop={loop || undefined} onAnimationEnd={onDone} />;
+    data-hold={hold || undefined} onAnimationEnd={onDone} />;
 }
 
 export type CurtainPhase = "close" | "wait" | "open";
 
-// Route солих хөшиг: close (хаагдана) → wait (шинэ хуудас render болтол хаалттай, удвал сар анивчина)
+// Route солих хөшиг: close (хаагдана) → wait (шинэ хуудас render болтол хаалттай, удвал сар гарна)
 // → open (нээгдэнэ). Үе шатыг CityShell удирдана. Хөдөлгөөн багасгах горимд энгийн fade.
 export function Curtain({ phase, onIntroEnd }: { phase: CurtainPhase; onIntroEnd?: () => void }) {
   return <div className={styles.curtain} data-phase={phase} data-fade aria-hidden="true">
     <i /><i />
-    <span className={styles.moonWrap}><PixelMoon onDone={onIntroEnd} loop={!onIntroEnd} /></span>
+    <span className={styles.moonWrap}><PixelMoon onDone={onIntroEnd} hold={!onIntroEnd} /></span>
   </div>;
 }
 
