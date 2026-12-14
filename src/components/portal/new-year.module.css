@@ -986,6 +986,9 @@
   }
 
   .sheetBody {
+    /* Grid мөр агуулгаараа өсөж sheet-ээс хальдаг тул scroll-ын өндрийг энд тогтооно:
+       45svh − sheet-ийн (12px хүрээ + 18px padding) × 2 — доод талд дээд талтай ижил зай үлдэнэ */
+    max-height: calc(45svh - 60px);
     margin-inline: -4px;
     padding: 4px;
     overflow-y: auto;
@@ -1097,28 +1100,10 @@
   color: var(--gold);
 }
 
-/* Түгжээтэй цэс: бүдэг дүрс, дээд талд нь цоожтой "Удахгүй" тэмдэг */
+/* Түгжээтэй цэс: бүдэг дүрс */
 .tabs button[data-soon] > svg,
 .tabs button[data-soon] > span {
   opacity: 0.55;
-}
-
-.tabSoon {
-  position: absolute;
-  top: 1px;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 6px 1px 5px;
-  border-radius: 999px;
-  background: var(--gold);
-  color: #1a1446;
-  font: 800 9px/1.4 var(--body);
-  font-style: normal;
-  letter-spacing: 0.02em;
-  transform: translateX(-50%);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
 /* ---------- Сегментийн дэлгэц ---------- */
