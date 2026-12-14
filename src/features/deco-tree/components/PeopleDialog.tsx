@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import PixelIcon from "@/components/city/PixelIcon";
 import type { PortalSession } from "@/lib/session";
 import { errorMessage, fetchPeople } from "../api";
@@ -24,9 +24,30 @@ export default function PeopleDialog({
   /** Хоосон = бүх компани */
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [filterOpen, setFilterOpen] = useState(false);
-  const chipsId = useId();
+  const menuId = useId();
+  const filterRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  /** Олныг зэрэг сонгоно: самбар нээлттэй хэвээр, дахин дарвал сонголтоос хасна */
+  // Dropdown-оос гадуур дарахад хаагдана
+  useEffect(() => {
+    if (!filterOpen) return;
+    function closeOutside(event: PointerEvent) {
+      if (!filterRef.current?.contains(event.target as Node))
+        setFilterOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [filterOpen]);
+
+  // Esc: эхлээд dropdown-ыг л хаана. preventDefault-гүй бол <dialog> өөрөө хаагдана
+  function closeOnEscape(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !filterOpen) return;
+    event.preventDefault();
+    setFilterOpen(false);
+    toggleRef.current?.focus();
+  }
+
+  /** Олныг зэрэг сонгоно: dropdown нээлттэй хэвээр, дахин дарвал сонголтоос хасна */
   function toggleCompany(name: string) {
     setSelected((current) => {
       const next = new Set(current);
@@ -94,46 +115,61 @@ export default function PeopleDialog({
           onChange={(event) => setQuery(event.target.value)}
         />
         {companies.length > 1 && (
-          <button
-            type="button"
-            className={styles.filterToggle}
-            aria-label={`Компаниар шүүх: ${selectedNames.join(", ") || "Бүгд"}`}
-            aria-expanded={filterOpen}
-            aria-controls={chipsId}
-            data-active={selectedNames.length ? "" : undefined}
-            onClick={() => setFilterOpen((open) => !open)}
+          <div
+            ref={filterRef}
+            className={styles.filter}
+            onKeyDown={closeOnEscape}
           >
-            {filterLabel}
-            <PixelIcon name={filterOpen ? "up" : "down"} size={12} />
-          </button>
+            <button
+              ref={toggleRef}
+              type="button"
+              className={styles.filterToggle}
+              aria-label={`Компаниар шүүх: ${selectedNames.join(", ") || "Бүгд"}`}
+              aria-expanded={filterOpen}
+              aria-controls={menuId}
+              data-active={selectedNames.length ? "" : undefined}
+              onClick={() => setFilterOpen((open) => !open)}
+            >
+              {filterLabel}
+              <PixelIcon name={filterOpen ? "up" : "down"} size={12} />
+            </button>
+            {filterOpen && (
+              <div
+                id={menuId}
+                className={styles.filterMenu}
+                role="group"
+                aria-label="Компаниар шүүх"
+              >
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selected.size === 0}
+                    onChange={() => setSelected(new Set())}
+                  />
+                  <span className={styles.checkBox} aria-hidden="true">
+                    <PixelIcon name="check" size={12} />
+                  </span>
+                  Бүгд
+                </label>
+                <hr />
+                {companies.map(([name]) => (
+                  <label key={name}>
+                    <input
+                      type="checkbox"
+                      checked={selected.has(name)}
+                      onChange={() => toggleCompany(name)}
+                    />
+                    <span className={styles.checkBox} aria-hidden="true">
+                      <PixelIcon name="check" size={12} />
+                    </span>
+                    {name}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </div>
-      {companies.length > 1 && filterOpen && (
-        <div
-          id={chipsId}
-          className={styles.chips}
-          role="group"
-          aria-label="Компаниар шүүх"
-        >
-          <button
-            type="button"
-            aria-pressed={selected.size === 0}
-            onClick={() => setSelected(new Set())}
-          >
-            Бүгд
-          </button>
-          {companies.map(([name]) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={selected.has(name)}
-              onClick={() => toggleCompany(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
       {error && (
         <p role="alert" className={styles.error}>
           {error}
