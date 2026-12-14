@@ -112,6 +112,9 @@ export default function PeopleDialog({
                 <strong>{person.name}</strong>
                 <small>{person.email}</small>
               </div>
+              {person.company && (
+                <em className={styles.companyBadge}>{person.company}</em>
+              )}
             </button>
           </li>
         ))}
