@@ -705,7 +705,7 @@
   max-height: calc(100% - 2 * var(--login-clearance));
   margin: 0 auto;
   padding: 16px;
-  overflow: hidden;
+  overflow: visible; /* The inner loginBody scrolls, leaving the border lights visible. */
   animation: sheetUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
