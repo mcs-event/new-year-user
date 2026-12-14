@@ -300,7 +300,6 @@ div.paperBadge { cursor: default; }
   white-space: nowrap;
   cursor: pointer;
 }
-.chips button small { color: var(--muted); font-weight: 600; }
 .chips button[aria-pressed="true"] {
   border-color: var(--gold);
   background: rgba(232, 181, 74, 0.2);
