@@ -9,10 +9,10 @@ const t = mn.games;
 const m = mn.games.map;
 
 // A small pixel board drawn straight on the app's night blue, in a 144 × 170 grid of art pixels:
-//   14 → 15 → 16
-//   19 ← 18 ← 17
-//   20 → 21 → 22
-//   tree 24 ← 23
+//   15 → 16 → 17
+//   20 ← 19 ← 18
+//   21 → 22 → 23
+//   tree      24
 // One road winds through every day, turning round the ends of the rows. The days are
 // buttons laid over it in %; trees, lamps, snowmen and gifts fill the gaps.
 const W = 144;
@@ -23,14 +23,14 @@ const TURN_L = 8;
 const TURN_R = 136;
 const TILE = 24;
 const TODAY_TILE = 28;
-/** Where each of the 11 days sits */
+/** Where each of the 10 days sits */
 const SPOTS: [number, number][] = [
   [COLS[0], ROWS[0]], [COLS[1], ROWS[0]], [COLS[2], ROWS[0]],
   [COLS[2], ROWS[1]], [COLS[1], ROWS[1]], [COLS[0], ROWS[1]],
   [COLS[0], ROWS[2]], [COLS[1], ROWS[2]], [COLS[2], ROWS[2]],
-  [COLS[2], ROWS[3]], [COLS[1], ROWS[3]],
+  [COLS[2], ROWS[3]],
 ];
-const ROAD = `M${COLS[0]} ${ROWS[0]} H${TURN_R} V${ROWS[1]} H${TURN_L} V${ROWS[2]} H${TURN_R} V${ROWS[3]} H${COLS[1]}`;
+const ROAD = `M${COLS[0]} ${ROWS[0]} H${TURN_R} V${ROWS[1]} H${TURN_L} V${ROWS[2]} H${TURN_R} V${ROWS[3]} H${COLS[2]}`;
 
 // ---- Pixel sprites: one string per row, one character per art pixel ----
 const INK: Record<string, string> = {
@@ -122,7 +122,7 @@ function scenery(today: [number, number] | null) {
 }
 
 /**
- * The 11 game days as a small snowy pixel board (GAMES_SPEC §4): Dec 14 top left, the
+ * The 10 game days as a small snowy pixel board (GAMES_SPEC §4): Dec 15 top left, the
  * finale next to the big tree; each played day shows its points underneath and Santa sits
  * on today. Tapping today opens its game (before 12:00: says when); tapping another day
  * tells what it holds.

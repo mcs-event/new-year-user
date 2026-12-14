@@ -3,7 +3,7 @@ import { expect, openCity, test } from "./support";
 // Цасан гүйлт (Dec 15): the server replays every run's inputs and never trusts the distance
 // the browser claims; a reload mid-run costs that run; the game pauses in the background.
 
-const DAY = "2026-12-15";
+const DAY = "2026-12-16";
 type Run = { m: number; frames: number; crashed: boolean; rejected?: string };
 type State = { phase: string; progress: { runs: Run[]; best: number; score: number }; move?: { outcome: string } | null };
 

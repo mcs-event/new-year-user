@@ -49,8 +49,8 @@ test.describe("play every game day", () => {
 });
 
 test.describe("outside the game days", () => {
-  test("13 Dec: countdown, nothing to play", async ({ page, player }) => {
-    player.setNow("2026-12-13T20:00:00+08:00");
+  test("14 Dec: countdown, nothing to play", async ({ page, player }) => {
+    player.setNow("2026-12-14T20:00:00+08:00");
     await openCity(page, player, { showAnswer: true });
     await openGames(page);
     const card = dayCard(page);

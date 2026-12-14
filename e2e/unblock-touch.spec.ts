@@ -8,7 +8,7 @@ import { expect, openCity, test } from "./support";
 
 test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
 
-const DAY = "2026-12-17";
+const DAY = "2026-12-18";
 const BOARD = "[role=group][aria-label='Зогсоол']";
 
 type Car = { v: number; h: boolean; lo: number; hi: number; x: number; y: number; cell: number; at: number };
