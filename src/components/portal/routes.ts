@@ -38,7 +38,7 @@ export const features: Feature[] = [
     id: "cafe",
     path: "/games",
     tab: mn.hub.tab,
-    icon: "cup",
+    icon: "trophy",
     title: mn.hub.title,
     line: mn.hub.line,
     action: mn.hub.action,
