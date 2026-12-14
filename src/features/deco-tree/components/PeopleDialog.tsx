@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import PixelIcon from "@/components/city/PixelIcon";
 import type { PortalSession } from "@/lib/session";
 import { errorMessage, fetchPeople } from "../api";
 import type { Person } from "../types";
@@ -20,8 +21,41 @@ export default function PeopleDialog({
   const [people, setPeople] = useState<Person[] | null>(null);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  /** null = бүх компани */
-  const [company, setCompany] = useState<string | null>(null);
+  /** Хоосон = бүх компани */
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [filterOpen, setFilterOpen] = useState(false);
+  const menuId = useId();
+  const filterRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Dropdown-оос гадуур дарахад хаагдана
+  useEffect(() => {
+    if (!filterOpen) return;
+    function closeOutside(event: PointerEvent) {
+      if (!filterRef.current?.contains(event.target as Node))
+        setFilterOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [filterOpen]);
+
+  // Esc: эхлээд dropdown-ыг л хаана. preventDefault-гүй бол <dialog> өөрөө хаагдана
+  function closeOnEscape(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !filterOpen) return;
+    event.preventDefault();
+    setFilterOpen(false);
+    toggleRef.current?.focus();
+  }
+
+  /** Олныг зэрэг сонгоно: dropdown нээлттэй хэвээр, дахин дарвал сонголтоос хасна */
+  function toggleCompany(name: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  }
 
   useEffect(() => {
     let active = true;
@@ -50,44 +84,92 @@ export default function PeopleDialog({
     (left, right) => right[1] - left[1],
   );
 
+  // Товч дээр одоо харагдаж буй компаниуд: "Бүх компани" → "TPG" → "TPG +2"
+  const selectedNames = companies
+    .map(([name]) => name)
+    .filter((name) => selected.has(name));
+  const filterLabel =
+    selectedNames.length === 0
+      ? "Бүх компани"
+      : selectedNames.length === 1
+        ? selectedNames[0]
+        : `${selectedNames[0]} +${selectedNames.length - 1}`;
+
   const search = query.trim().toLowerCase();
   const matches = (people ?? []).filter(
     (person) =>
-      (company === null || person.company === company) &&
+      (selected.size === 0 ||
+        (person.company !== null && selected.has(person.company))) &&
       (person.name.toLowerCase().includes(search) ||
         person.email.toLowerCase().includes(search)),
   );
 
   return (
-    <Modal title="Хамт олны мод чимэх" onClose={onClose}>
-      <input
-        className={styles.search}
-        type="search"
-        placeholder="Нэр эсвэл имэйлээр хайх"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      {companies.length > 1 && (
-        <div className={styles.chips} role="group" aria-label="Компаниар шүүх">
-          <button
-            type="button"
-            aria-pressed={company === null}
-            onClick={() => setCompany(null)}
+    <Modal title="Хамт олны мод чимэглэх" onClose={onClose}>
+      <div className={styles.searchRow}>
+        <input
+          className={styles.search}
+          type="search"
+          placeholder="Нэр эсвэл имэйлээр хайх"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {companies.length > 1 && (
+          <div
+            ref={filterRef}
+            className={styles.filter}
+            onKeyDown={closeOnEscape}
           >
-            Бүгд
-          </button>
-          {companies.map(([name]) => (
             <button
-              key={name}
+              ref={toggleRef}
               type="button"
-              aria-pressed={company === name}
-              onClick={() => setCompany(name)}
+              className={styles.filterToggle}
+              aria-label={`Компаниар шүүх: ${selectedNames.join(", ") || "Бүгд"}`}
+              aria-expanded={filterOpen}
+              aria-controls={menuId}
+              data-active={selectedNames.length ? "" : undefined}
+              onClick={() => setFilterOpen((open) => !open)}
             >
-              {name}
+              {filterLabel}
+              <PixelIcon name={filterOpen ? "up" : "down"} size={12} />
             </button>
-          ))}
-        </div>
-      )}
+            {filterOpen && (
+              <div
+                id={menuId}
+                className={styles.filterMenu}
+                role="group"
+                aria-label="Компаниар шүүх"
+              >
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selected.size === 0}
+                    onChange={() => setSelected(new Set())}
+                  />
+                  <span className={styles.checkBox} aria-hidden="true">
+                    <PixelIcon name="check" size={12} />
+                  </span>
+                  Бүгд
+                </label>
+                <hr />
+                {companies.map(([name]) => (
+                  <label key={name}>
+                    <input
+                      type="checkbox"
+                      checked={selected.has(name)}
+                      onChange={() => toggleCompany(name)}
+                    />
+                    <span className={styles.checkBox} aria-hidden="true">
+                      <PixelIcon name="check" size={12} />
+                    </span>
+                    {name}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       {error && (
         <p role="alert" className={styles.error}>
           {error}

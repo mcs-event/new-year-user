@@ -73,7 +73,7 @@ export default function VisitTree({
           className={styles.secondary}
           onClick={() => setChoosing(true)}
         >
-          Хамт олны мод чимэх
+          Хамт олны мод чимэглэх
         </button>
         <button type="button" className={styles.secondary} onClick={onBack}>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style={{ marginRight: 8 }}>

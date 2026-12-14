@@ -60,7 +60,7 @@ export default function MyTree({
           className={styles.primary}
           onClick={() => setChoosing(true)}
         >
-          Хамт олны мод чимэх
+          Хамт олны мод чимэглэх
         </button>
         <button
           type="button"
