@@ -364,6 +364,17 @@
   line-height: 1.2;
 }
 
+.podium li[data-open] strong,
+.row[data-open] .who strong {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.podium li[data-open] .podiumPts,
+.row[data-open] .pts {
+  color: var(--muted);
+}
+
 .podiumRank {
   display: grid;
   place-items: center;

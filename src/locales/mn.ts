@@ -350,15 +350,13 @@ export const mn = {
     prizeLine: "Шагналын шугам",
     organizer: "Зохион байгуулагч",
     you: "Та",
-    empty: "Одоогоор оноо авсан хүн алга. Анхны оноогоо аваарай!",
+    openPlace: "Сул байр",
     points: (n: string) => `${n} оноо`,
     prize: (n: string) => `${n}₮`,
     myPlace: (rank: number) => `${rank}-р байр`,
     noPlace: "Байр хараахан алга",
     toPrize: (n: string) => `50-р байр хүртэл ${n} оноо`,
     inPrize: "Шагналын байранд байна ✦",
-    // Test and disqualified accounts alike; the reason is not shown to the player
-    hidden: "Таны оноо самбарт харагдахгүй",
     error: "Онооны самбарыг татаж чадсангүй.",
   },
   dev: {

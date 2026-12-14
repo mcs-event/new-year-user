@@ -8,6 +8,18 @@ import styles from "./games.module.css";
 
 const t = mn.board;
 const PRIZE_PLACES = 50;
+/** Хүн цөөн байхад ч самбар энэ хэмжээгээр харагдана; хүнгүй байр хоосон мөр болно */
+const MIN_PLACES = 10;
+
+/** The prize for a place, from the board's prize tiers */
+const prizeAt = (board: Board, rank: number) =>
+  board.prizes.find((p) => rank >= p.from && rank <= p.to)?.amount ?? null;
+
+/** Empty places after the last ranked player, up to MIN_PLACES */
+function openPlaces(board: Board) {
+  const taken = board.rows.filter((r) => r.rank !== null).length;
+  return Array.from({ length: Math.max(0, MIN_PLACES - taken) }, (_, i) => taken + i + 1);
+}
 
 /** Refetches the board whenever the server says it changed (plus a slow safety poll). */
 function useBoard(token: string) {
@@ -53,6 +65,15 @@ function Row({ row }: { row: BoardRow }) {
   </li>;
 }
 
+function OpenRow({ rank, prize }: { rank: number; prize: number | null }) {
+  return <li className={styles.row} data-open="" data-prize={prize ? "" : undefined} data-medal={medal(rank)}>
+    <span className={styles.rank}>{rank}</span>
+    <span className={styles.who}><strong>{t.openPlace}</strong></span>
+    <span className={styles.pts}>–</span>
+    <span className={styles.prize}>{prize ? t.prize(formatNumber(prize)) : ""}</span>
+  </li>;
+}
+
 /**
  * Loading: the board's own outline (podium, prize pool line, table rows), drawn with the real
  * table classes so the columns line up and the page doesn't jump when the data arrives.
@@ -85,7 +106,8 @@ function BoardSkeleton() {
 /** The board's content; it lives in the games section's "Онооны самбар" tab. */
 export default function Leaderboard({ token }: { token: string }) {
   const { board, failed, load } = useBoard(token);
-  const top = board?.rows.filter((r) => r.rank !== null && r.rank <= 3) ?? [];
+  const podium = [2, 1, 3].map((rank) => ({ rank, row: board?.rows.find((r) => r.rank === rank) }));
+  const open = board ? openPlaces(board) : [];
   const total = board?.prizes.reduce((s, p) => s + (p.to - p.from + 1) * p.amount, 0) ?? 0;
   const me = board?.me;
 
@@ -102,16 +124,19 @@ export default function Leaderboard({ token }: { token: string }) {
         {!board && !failed && <BoardSkeleton />}
 
         {board && <>
-          {top.length > 0 && <section className={portal.signFrame} aria-label="1–3">
+          <section className={portal.signFrame} aria-label="1–3">
             <ol className={styles.podium}>
-              {[top[1], top[0], top[2]].filter(Boolean).map((r) => <li key={r.rank} data-medal={medal(r.rank)} data-me={r.me ? "" : undefined}>
-                <span className={styles.podiumRank}>{r.rank}</span>
-                <strong>{r.name}</strong>
-                <span className={styles.podiumPts}>{t.points(formatNumber(r.points))}</span>
-                {r.prize && <span className={styles.podiumPrize}>{t.prize(formatNumber(r.prize))}</span>}
-              </li>)}
+              {podium.map(({ rank, row: r }) => {
+                const prize = r ? r.prize : prizeAt(board, rank);
+                return <li key={rank} data-medal={medal(rank)} data-me={r?.me ? "" : undefined} data-open={r ? undefined : ""}>
+                  <span className={styles.podiumRank}>{rank}</span>
+                  <strong>{r ? r.name : t.openPlace}</strong>
+                  <span className={styles.podiumPts}>{r ? t.points(formatNumber(r.points)) : "–"}</span>
+                  {prize && <span className={styles.podiumPrize}>{t.prize(formatNumber(prize))}</span>}
+                </li>;
+              })}
             </ol>
-          </section>}
+          </section>
 
           <details className={styles.pool}>
             <summary>{t.pool(formatNumber(total), PRIZE_PLACES)}</summary>
@@ -121,7 +146,7 @@ export default function Leaderboard({ token }: { token: string }) {
             </table>
           </details>
 
-          {board.rows.length === 0 ? <p className={styles.card}>{t.empty}</p> : <div className={styles.table}>
+          <div className={styles.table}>
             <div className={styles.head} aria-hidden="true">
               <span>{t.cols.rank}</span><span>{t.cols.name}</span><span>{t.cols.points}</span><span>{t.cols.prize}</span>
             </div>
@@ -130,14 +155,15 @@ export default function Leaderboard({ token }: { token: string }) {
                 <Row row={row} />
                 {row.rank === PRIZE_PLACES && <li className={styles.prizeLine} role="separator"><span>{t.prizeLine}</span></li>}
               </Fragment>)}
+              {open.map((rank) => <OpenRow key={`open-${rank}`} rank={rank} prize={prizeAt(board, rank)} />)}
             </ol>
-          </div>}
+          </div>
 
           {me && <aside className={styles.mine} aria-label={t.you}>
             <span className={styles.rank}>{me.organizer ? "–" : me.rank ?? "–"}</span>
             <div>
               <strong>{t.you} · {me.organizer ? t.organizer : me.rank ? t.myPlace(me.rank) : t.noPlace}</strong>
-              <small>{me.hidden ? t.hidden : me.organizer ? "" : me.toPrize ? t.toPrize(formatNumber(me.toPrize)) : me.rank ? t.inPrize : ""}</small>
+              <small>{me.hidden || me.organizer ? "" : me.toPrize ? t.toPrize(formatNumber(me.toPrize)) : me.rank ? t.inPrize : ""}</small>
             </div>
             <span className={styles.pts}>{t.points(formatNumber(me.points))}</span>
           </aside>}
