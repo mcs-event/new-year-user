@@ -179,7 +179,7 @@ export default function LoginForm() {
     <h1 id="login-title" className={`${show.lit} ${styles.loginTitle}`}>
       <span className={styles.loginSeason}>Season 5</span>
       <Image src="/show-title-white.png" alt="MCSTech Night Show"
-        width={13817} height={1464} sizes="(max-width: 476px) 80vw, 380px" priority />
+        width={2400} height={254} sizes="(max-width: 476px) 80vw, 380px" priority />
       <span className={styles.presenter}>
         <Image src="/show-presenter-white.png" alt="Presented by" width={3572} height={692} sizes="94px" priority />
         <Image src="/techpack-logo-white.png" alt="TechPack" width={1600} height={608} sizes="100px" priority />
