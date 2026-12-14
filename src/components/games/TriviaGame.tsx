@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import PixelIcon from "@/components/city/PixelIcon";
 import { Applause } from "@/components/portal/ShowSet";
 import {
-  formatNumber, getDevAnswer, refreshGames, triviaAnswer, triviaNext, triviaStart, triviaState,
+  FINAL_DAY, formatNumber, getDevAnswer, refreshGames, triviaAnswer, triviaNext, triviaStart, triviaState,
   type TriviaAnswered, type TriviaState,
 } from "@/lib/games";
 import { dateLabel, mn } from "@/locales/mn";
@@ -154,7 +154,7 @@ export default function TriviaGame({ token, onClose, onOpenBoard }: {
       <b>{a.correct ? t.plus(formatNumber(a.points)) : a.timedOut ? t.timeout : t.wrong}</b>
     </li>)}</ol>
     {results.expired && <p className={styles.line}>{t.expired}</p>}
-    <p className={styles.line}>{t.tomorrow}</p>
+    <p className={styles.line}>{state.day === FINAL_DAY ? mn.games.playedLineLast : t.tomorrow}</p>
     <div className={styles.stack}>
       <button className={portal.primary} onClick={() => { refreshGames(); onOpenBoard(); }}>{mn.board.title}</button>
       <button className={portal.secondary} onClick={close}>{t.close}</button>
