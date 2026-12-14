@@ -148,13 +148,13 @@ test("mobile building card collapses and reopens above the navbar", async ({ pag
 
 test.describe("games section", () => {
   test("two tabs; the home screen has no leaderboard button", async ({ page, player }) => {
-    player.setNow("2026-12-16T12:00:00+08:00");
+    player.setNow("2026-12-17T12:00:00+08:00");
     await openCity(page, player, { showAnswer: false });
     await expect(page.getByRole("button", { name: "Онооны самбар" })).toHaveCount(0);
 
     await openGames(page);
     await expect(page.getByRole("tab")).toHaveText(["Өнөөдрийн challenge", "Онооны самбар"]);
-    await expect(page.locator("section[aria-label='Өнөөдрийн challenge'] ol")).toBeVisible(); // the 11-day strip
+    await expect(page.locator("section[aria-label='Өнөөдрийн challenge'] ol")).toBeVisible(); // the 10-day strip
     await page.getByRole("tab", { name: "Онооны самбар" }).click();
     await expect(page.locator("#board-title")).toHaveText("Онооны самбар");
     // Arrow keys move between the tabs
@@ -216,7 +216,7 @@ test.describe("agenda and table before the reveal", () => {
   });
 
   test("a test override shows the real screens early", async ({ page, player }) => {
-    player.setNow("2026-12-16T12:00:00+08:00");
+    player.setNow("2026-12-17T12:00:00+08:00");
     await openCity(page, player, { showAnswer: false });
     await openScreen(page, "Хөтөч", "Хөтөлбөр нээх");
     await expect(page.getByText("Тун удахгүй...").first()).toBeVisible();

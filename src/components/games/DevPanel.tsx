@@ -23,7 +23,7 @@ export default function DevPanel({ token, email }: { token: string; email: strin
   const [users, setUsers] = useState<{ id: string; name: string; email: string }[] | null>(null);
   const [open, setOpen] = useState(false);
   const [override, setOverride] = useState<string | null>(null);
-  const [day, setDay] = useState("2026-12-14");
+  const [day, setDay] = useState("2026-12-15");
   const [time, setTime] = useState("10:00");
   const [note, setNote] = useState("");
   const [showAnswer, setShowAnswer] = useState(false);

@@ -3,7 +3,7 @@ import { expect, openCity, test } from "./support";
 // Цасан хүн цохих (Dec 19): the server replays the taps and never trusts the browser's score;
 // one round a day, so a reload mid-round loses it; the round pauses in the background.
 
-const DAY = "2026-12-19";
+const DAY = "2026-12-20";
 type Round = { earned: number; rejected?: string };
 type State = { phase: string; progress: { begun: boolean; round: Round | null; score: number; max: number }; move?: { outcome: string } | null };
 

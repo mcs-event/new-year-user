@@ -8,17 +8,16 @@ export const API = process.env.E2E_API_URL ?? "http://localhost:4000/api";
 const TESTERS = (process.env.E2E_TESTERS ?? "1,2,3,4").split(",").map((s) => s.trim()).filter(Boolean);
 
 export const SCHEDULE = [
-  { day: "2026-12-14", game: "trivia" },
-  { day: "2026-12-15", game: "snowrun" },
-  { day: "2026-12-16", game: "trivia" },
-  { day: "2026-12-17", game: "unblock" },
-  { day: "2026-12-18", game: "trivia" },
-  { day: "2026-12-19", game: "whack" },
-  { day: "2026-12-20", game: "trivia" },
-  { day: "2026-12-21", game: "boat" },
-  { day: "2026-12-22", game: "trivia" },
-  { day: "2026-12-23", game: "connections" },
-  { day: "2026-12-24", game: "trivia" },
+  { day: "2026-12-15", game: "trivia" },
+  { day: "2026-12-16", game: "snowrun" },
+  { day: "2026-12-17", game: "trivia" },
+  { day: "2026-12-18", game: "unblock" },
+  { day: "2026-12-19", game: "trivia" },
+  { day: "2026-12-20", game: "whack" },
+  { day: "2026-12-21", game: "trivia" },
+  { day: "2026-12-22", game: "boat" },
+  { day: "2026-12-23", game: "trivia" },
+  { day: "2026-12-24", game: "connections" },
 ] as const;
 export type Game = (typeof SCHEDULE)[number]["game"];
 
