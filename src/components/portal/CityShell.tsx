@@ -116,7 +116,8 @@ export default function CityShell({ children }: { children: ReactNode }) {
   // Сегментийн route дээр тэр барилга тодорно; нүүрэн дээр хэрэглэгчийн сонголт
   const selected = featureForPath(pathname) ?? (isHome ? picked : null);
   const sheetId = selected ?? "home";
-  const sheetCollapsed = collapsedSheets[sheetId] === true;
+  const sheetCollapsed = collapsedSheets[sheetId] === true ||
+    (isHome && sheetId === "tower" && midnightKey > 0);
 
   // Нэвтрэлт: нэвтрээгүй бол /login, нэвтэрсэн бол /login-оос гарна.
   // Админ ч гэсэн хот руу орно; /admin-д доод цэсний "Админ" табаар очно.
@@ -186,15 +187,25 @@ export default function CityShell({ children }: { children: ReactNode }) {
   }
 
   function restoreSheet() {
+    setMidnightKey(0);
     setCollapsedSheets((sheets) => ({ ...sheets, [sheetId]: false }));
   }
 
+  const playing = useRef(false);
   const startMidnight = useCallback(() => {
+    playing.current = false;
     setNight(true); setPicked("tower");
     setMidnightKey((k) => k + 1);
     if (pathRef.current !== "/" && pathRef.current !== "/login") router.push("/");
     if (soundRef.current) playFireworks();
   }, [router]);
+  // Start only once the city is visible, even on a slow route change.
+  useEffect(() => {
+    if (!midnightKey || (!isHome && !playing.current)) return;
+    playing.current = isHome;
+    const timer = window.setTimeout(() => setMidnightKey(0), isHome ? 5000 : 0);
+    return () => window.clearTimeout(timer);
+  }, [isHome, midnightKey]);
   const seconds = useCountdown(newYear, startMidnight);
   const party = useCountdown(showStart);
   const dusk = seconds === null ? 0 : Math.min(1, Math.max(0, 1 - seconds / (6 * 3600)));
@@ -240,11 +251,11 @@ export default function CityShell({ children }: { children: ReactNode }) {
   return <CityContext.Provider value={{ selected, select: setPicked, sheetCollapsed, closeSheet, restoreSheet, go, open, home, startMidnight, sound, seconds, party, onAir, dusk }}>
     <main className={styles.app} data-night={night || undefined}>
       <div className={styles.sky} aria-hidden="true" />
-      <CityScene className={styles.city} selected={signedIn ? selected : null} night={night} midnightKey={midnightKey}
+      <CityScene className={styles.city} selected={signedIn ? selected : null} night={night} midnightKey={isHome ? midnightKey : 0}
         interactive={signedIn && isHome} showStart={newYear} newYear={newYear} labels={labels} onSelect={setPicked} />
       {snow && <Snow />}
       <StageFrame hasTabs={showTabs} />
-      {signedIn && isHome && <div className={styles.titleRow}><LitTitle size="sm" /></div>}
+      {signedIn && isHome && !midnightKey && <div className={styles.titleRow}><LitTitle size="sm" /></div>}
 
       <header className={styles.top}>
         <div className={styles.chip} role="timer" aria-label={mn.show.countdown}>

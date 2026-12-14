@@ -1864,3 +1864,21 @@
   outline-offset: 2px;
   border-radius: 6px;
 }
+
+/* Keep the countdown and its action inside the scrollable screen on narrow phones. */
+.screenInner:has(.signFrame) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.signFrame .countBig strong {
+  font-size: clamp(18px, calc((100vw - 156px) / 6.6), 48px);
+}
+
+@media (max-height: 550px) {
+  .screenInner:has(.signFrame) > .secondary {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--sky-0);
+  }
+}

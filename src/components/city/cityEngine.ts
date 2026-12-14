@@ -239,11 +239,11 @@ export class CityEngine {
   }
 
   // 00:00 — шөнө, оффис руу ойртож, бүх цонх асаж, салют буудна
-  midnight() {
+  midnight(showBursts = true) {
     this.setNight(true);
     this.setAllLit(true);
     this.focus("tower");
-    if (this.reduced) return; // Хөдөлгөөнгүй горимд зөвхөн гэрэлтсэн төлөв
+    if (!showBursts || this.reduced) return; // Хөдөлгөөнгүй горимд зөвхөн гэрэлтсэн төлөв
     const r = this.rand;
     this.bursts = Array.from({ length: BURSTS }, (_, i) => ({
       start: i * 0.32 + r() * 0.2,
