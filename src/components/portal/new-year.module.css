@@ -914,7 +914,10 @@
   right: 18px;
   bottom: calc(var(--tabs-h) + 30px);
   z-index: 15;
-  display: grid;
+  /* Хүрээ (чийдэн) гадна үлдэж, зөвхөн .sheetBody дотроо scroll хийнэ — :has()-гүйгээр ажиллана */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--safe-top) - var(--tabs-h) - 96px);
   max-width: 520px;
   margin: 0 auto;
   padding: 18px 16px;
@@ -923,8 +926,17 @@
 
 .sheetBody {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
   gap: 10px;
+  flex: 0 1 auto;
   min-height: 0;
+  margin-inline: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 4px;
+  overflow-wrap: anywhere;
 }
 
 .greetingHead {
@@ -980,20 +992,30 @@
 
 @media (max-width: 899px) {
   .sheet {
-    max-height: 45svh;
+    max-height: min(64svh, 100dvh - var(--safe-top) - var(--tabs-h) - 96px);
+    padding: 12px;
     overflow: visible; /* Keep the border bulbs outside the scrolling sheet body. */
     animation: none;
   }
 
   .sheetBody {
-    /* Grid мөр агуулгаараа өсөж sheet-ээс хальдаг тул scroll-ын өндрийг энд тогтооно:
-       45svh − sheet-ийн (12px хүрээ + 18px padding) × 2 — доод талд дээд талтай ижил зай үлдэнэ */
-    max-height: calc(45svh - 60px);
-    margin-inline: -4px;
-    padding: 4px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scroll-padding-block: 4px;
+    gap: 8px;
+  }
+
+  .sheetBody .greeting,
+  .sheetBody h2 {
+    font-size: clamp(18px, 5vw, 22px);
+  }
+
+  .sheetBody > section {
+    margin-top: 2px;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .sheetBody > p,
+  .sheetBody > section > p:not(.kicker) {
+    font-size: 14px;
   }
 }
 

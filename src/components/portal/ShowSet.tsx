@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useEffect, useRef } from "react";
 import styles from "./show.module.css";
 
@@ -7,10 +8,11 @@ import styles from "./show.module.css";
 
 export function LitTitle({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   return <span className={styles.lit} data-size={size}>
-    <strong className={styles.litMain}>MCSTechNight <em>Show</em></strong>
     {size === "sm"
-      ? <span className={styles.litBadge} aria-label="Season 5">S5</span>
-      : <span className={styles.litSub}>Season 5 · by TechPack</span>}
+      ? <NextImage className={styles.homeLogo} src="/show-title-white.png" alt="MCSTech Night Show"
+          width={2400} height={254} sizes="200px" />
+      : <strong className={styles.litMain}>MCSTechNight <em>Show</em></strong>}
+    {size !== "sm" && <span className={styles.litSub}>Season 5 · by TechPack</span>}
   </span>;
 }
 
