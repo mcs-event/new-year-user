@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import type { BuildingId, CityPick } from "@/components/city/cityEngine";
+import MenuIcon from "@/components/city/MenuIcon";
 import PixelIcon from "@/components/city/PixelIcon";
 import { playFireworks } from "@/components/city/sound";
 import { setMusic } from "@/components/city/music";
@@ -280,11 +281,11 @@ export default function CityShell({ children }: { children: ReactNode }) {
       {showTabs && <nav className={styles.tabs} aria-label="Баярын хот">
         {tabFeatures.map((f) => <button key={f.id} aria-current={selected === f.id || undefined} data-soon={f.soon || undefined}
           aria-label={f.soon ? `${f.tab}, ${mn.reveal.tabSoon}` : undefined} onClick={() => tabClick(f.id)}>
-          <PixelIcon name={f.icon} size={22} /><span>{f.tab}</span>
-          {f.soon && <i className={styles.tabSoon} aria-hidden="true"><PixelIcon name="lock" size={9} />{mn.reveal.tabSoon}</i>}
+          <MenuIcon name={f.icon} size={22} /><span>{f.tab}</span>
+          {f.soon && <i className={styles.tabSoon} aria-hidden="true"><MenuIcon name="lock" size={9} />{mn.reveal.tabSoon}</i>}
         </button>)}
         {profile?.admin && <button onClick={() => go("/admin")}>
-          <PixelIcon name="lock" size={22} /><span>{mn.passwordAdmin.kicker}</span>
+          <MenuIcon name="lock" size={22} /><span>{mn.passwordAdmin.kicker}</span>
         </button>}
       </nav>}
       {signedIn && session && profile?.admin && !preview && <DevPanel token={session.token} email={session.user.email} />}

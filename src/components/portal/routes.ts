@@ -1,13 +1,13 @@
 // Хот бол цэс: барилга бүр шоуны нэг сегмент, сегмент бүр өөрийн route-тэй
 import type { BuildingId } from "@/components/city/cityEngine";
-import type { IconName } from "@/components/city/PixelIcon";
+import type { MenuIconName } from "@/components/city/MenuIcon";
 import { mn } from "@/locales/mn";
 
 export type Feature = {
   id: BuildingId;
   path: string;
   tab: string;
-  icon: IconName;
+  icon: MenuIconName;
   title: string;
   line: string;
   action: string;
@@ -20,7 +20,7 @@ export const features: Feature[] = [
     id: "tower",
     path: "/countdown",
     tab: "Шинэ он",
-    icon: "tower",
+    icon: "fireworks",
     title: "Showtime",
     line: "Шинэ жилийн ид шидийг мэдрэхэд хэдхэн хоног үлдлээ",
     action: "Showtime",
