@@ -52,6 +52,11 @@ test.describe("backstage", () => {
 
     await expect(page.getByRole("button", { name: "Тест хэрэглэгчээр нэвтрэх" })).toHaveCount(0);
     await page.route(`${API}/auth/login`, (route) => route.fulfill({ json: player.session }));
+    // The local test accounts are admins (for the DEV tools); here we want an ordinary player
+    await page.route(`${API}/winter/me`, async (route) => {
+      const res = await route.fetch();
+      route.fulfill({ response: res, json: { ...(await res.json()), admin: false } });
+    });
     await page.getByLabel("Имэйл", { exact: true }).fill(player.session.user.email);
     await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
     await password.fill("test-password");
@@ -119,7 +124,7 @@ test("mobile building card collapses and reopens above the navbar", async ({ pag
   const nav = tabBar(page);
   await nav.getByRole("button", { name: "Гацуур" }).click();
   const card = page.locator("#building-sheet");
-  const action = card.getByRole("button", { name: "Тайзан дээр гарах" });
+  const action = card.getByRole("button", { name: "Мод чимэглэх" });
   await expect(action).toBeVisible();
   await card.getByRole("button", { name: "Хаах" }).click();
   await expect(card).toBeHidden();
@@ -132,7 +137,7 @@ test("mobile building card collapses and reopens above the navbar", async ({ pag
 
   await card.getByRole("button", { name: "Хаах" }).click();
   await nav.getByRole("button", { name: "Шинэ он" }).click();
-  await expect(card.getByRole("button", { name: "Тоололд орох" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "Wrap up" })).toBeVisible();
 
   await nav.getByRole("button", { name: "Гацуур" }).click();
   await expect(card).toBeHidden();
@@ -170,7 +175,7 @@ function record(page: Page) {
   return { api, scripts: () => Promise.all(scripts) };
 }
 
-async function openScreen(page: Page, tab: "Хөтөч" | "Ширээ", action: string) {
+async function openScreen(page: Page, tab: "Хөтөч", action: string) {
   await tabBar(page).getByRole("button", { name: tab }).click();
   await page.getByRole("button", { name: action }).click();
 }
@@ -186,14 +191,15 @@ test.describe("agenda and table before the reveal", () => {
     await openCity(page, player, { showAnswer: false });
 
     await openScreen(page, "Хөтөч", "Хөтөлбөр нээх");
-    const soon = page.locator("section[aria-labelledby='soon-title']");
+    // Two curtains on one page: the agenda, then the table
+    const curtains = page.locator("section[aria-labelledby='soon-title']");
+    const soon = curtains.first();
     await expect(soon.getByText("Тун удахгүй...")).toBeVisible();
     await expect(soon.getByRole("heading")).toHaveText("Run of Show");
     await expect(soon.getByText("Хөшиг 12-р сарын 21-нд нээгдэнэ")).toBeVisible();
     await expect(soon.getByRole("timer")).toBeVisible();
 
-    await tabBar(page).getByRole("button", { name: "Ширээ" }).click();
-    await expect(page.locator("section[aria-labelledby='soon-title']").getByRole("heading")).toHaveText("Your Table");
+    await expect(curtains.nth(1).getByRole("heading")).toHaveText("Your Table");
 
     expect(seen.api.some((u) => u.endsWith("/winter/reveal/agenda"))).toBe(true);
     const text = bodies.join("\n") + (await seen.scripts()).join("\n");
@@ -206,7 +212,6 @@ test.describe("agenda and table before the reveal", () => {
     await openCity(page, player, { showAnswer: false });
     await openScreen(page, "Хөтөч", "Хөтөлбөр нээх");
     await expect(page.getByText("Зочдыг угтах")).toBeVisible();
-    await tabBar(page).getByRole("button", { name: "Ширээ" }).click();
     await expect(page.getByText("Ширээний хүмүүс")).toBeVisible();
   });
 
@@ -214,7 +219,7 @@ test.describe("agenda and table before the reveal", () => {
     player.setNow("2026-12-16T12:00:00+08:00");
     await openCity(page, player, { showAnswer: false });
     await openScreen(page, "Хөтөч", "Хөтөлбөр нээх");
-    await expect(page.getByText("Тун удахгүй...")).toBeVisible();
+    await expect(page.getByText("Тун удахгүй...").first()).toBeVisible();
     await page.evaluate(() => sessionStorage.setItem("mcstnDevReveal", "1"));
     await page.reload();
     await expect(page.getByText("Зочдыг угтах")).toBeVisible();

@@ -83,15 +83,20 @@ export class Player {
 const TEST_PASSWORD = process.env.E2E_TEST_PASSWORD ?? "e2e-pass";
 
 /**
- * Signs a seeded test account in the normal way; its token unlocks the DEV tools (isTest).
- * The first run sets the password. Needs `dev.local` in the backend's ALLOWED_EMAIL_DOMAINS.
+ * Signs a seeded test account in the normal way. The DEV tools (clock, reset) need dev rights,
+ * which the backend gives to admins only, so the local test accounts must be admins. One-time
+ * local setup, in new-year-backend: `npm run seed:dev`, `dev.local` in ALLOWED_EMAIL_DOMAINS, then
+ *   docker exec newyear-mongo mongosh mcsevent --eval 'db.users.updateMany({isTest:true},{$set:{isAdmin:true}})'
+ * The first run sets the password.
  */
 export async function devLogin(request: APIRequestContext, email: string): Promise<Session> {
   const data = { email, password: TEST_PASSWORD };
   let res = await request.post(`${API}/auth/login`, { data });
   if (res.status() === 401) res = await request.post(`${API}/auth/register`, { data });
   expect(res.ok(), `test login ${email}: ${res.status()} ${await res.text()} (seed:dev done? dev.local in ALLOWED_EMAIL_DOMAINS?)`).toBe(true);
-  return (await res.json()) as Session;
+  const session = (await res.json()) as Session & { user: { dev?: boolean } };
+  expect(session.user.dev, `${email} has no dev rights: make the local test accounts admins (see above)`).toBe(true);
+  return session;
 }
 
 /**
