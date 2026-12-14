@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import CompanySheet from "@/components/city/CompanySheet";
+import MenuIcon from "@/components/city/MenuIcon";
 import PixelIcon from "@/components/city/PixelIcon";
 import GameDayCard from "@/components/games/GameDayCard";
 import { useCity } from "@/components/portal/CityShell";
@@ -69,7 +70,7 @@ export default function HomePage() {
             <>
               <div className={styles.sheetHead}>
                 <span className={styles.sheetIcon}>
-                  <PixelIcon name={feature.icon} size={26} />
+                  <MenuIcon name={feature.icon} size={26} />
                 </span>
                 <div>
                   <h2>{feature.title}</h2>
