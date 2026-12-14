@@ -26,11 +26,11 @@ export const companies: Company[] = [
   // TODO: replace with the company's own wording
   { id: "techpack", name: "TechPack", place: TOWER, icon: "tower", sign: "/city/logos/techpack.png", size: [48, 13], line: "Програм хангамжийн шийдлүүдийг бүтээж, хамт олонтойгоо хамт өсдөг баг." },
   // TODO: replace with the company's own wording
-  { id: "artiors", name: "Artiors", place: TOWER, icon: "tower", sign: "/city/logos/artiors.svg", size: [36, 36], line: "Бүтээлч санааг бодит ажил болгодог дулаахан хөрш маань." },
+  { id: "artiors", name: "Artiors", place: TOWER, icon: "tower", sign: "/city/logos/artiors.svg", size: [20, 20], line: "Бүтээлч санааг бодит ажил болгодог дулаахан хөрш маань." },
   // TODO: replace with the company's own wording
-  { id: "powerintel", name: "Power Intel", place: TOWER, icon: "tower", sign: "/city/logos/powerintel.svg", size: [48, 31], line: "Шинэ санааг ухаалаг шийдэл болгох гэж өдөр бүр хичээдэг хамт олон." },
+  { id: "powerintel", name: "Power Intel", place: TOWER, icon: "tower", sign: "/city/logos/powerintel.svg", size: [28, 18], line: "Шинэ санааг ухаалаг шийдэл болгох гэж өдөр бүр хичээдэг хамт олон." },
   // TODO: replace with the company's own wording
-  { id: "em", name: "EM", place: TOWER, icon: "tower", sign: "/city/logos/em.svg", size: [48, 28], line: "Хамтын ажиллагаа, шинэ санаагаар урагшилдаг манай хөрш баг." },
+  { id: "em", name: "EM", place: TOWER, icon: "tower", sign: "/city/logos/em.svg", size: [28, 16], line: "Хамтын ажиллагаа, шинэ санаагаар урагшилдаг манай хөрш баг." },
   // TODO: replace with the company's own wording
   { id: "verticalharvest", name: "Vertical Harvest", place: "Ногоон хүлэмж", icon: "tree", sign: "/city/logos/verticalharvest.svg", size: [48, 17], line: "Өвлийн хүйтэнд ч ногоо ургуулдаг ногоон хөрш маань." },
   // TODO: replace with the company's own wording

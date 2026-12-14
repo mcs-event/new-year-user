@@ -97,12 +97,12 @@ function makeCanvas(w: number, h: number) {
 /** LED-ийн дулаан цагаан гэрэл: логоны хар/саарал хэсэг үүгээр асна */
 const LED_WHITE: [number, number, number] = [255, 244, 222];
 
-/** Өнгийг LED шиг тод болгоно: ханалт ×1.35, гэрэлтэлт дор хаяж 0.55 (HSL) */
+/** Өнгийг LED шиг тод болгоно: ханалт бараг бүрэн, гэрэлтэлт 0.45–0.58 (цайраад бүдгэрэхгүй) */
 function vividLed(r: number, g: number, b: number): [number, number, number] {
   const c = new THREE.Color(r / 255, g / 255, b / 255);
   const hsl = { h: 0, s: 0, l: 0 };
   c.getHSL(hsl);
-  c.setHSL(hsl.h, Math.min(1, hsl.s * 1.35), Math.min(0.68, Math.max(hsl.l, 0.55)));
+  c.setHSL(hsl.h, Math.min(1, Math.max(hsl.s * 1.6, 0.9)), Math.min(0.58, Math.max(hsl.l, 0.45)));
   return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)];
 }
 
@@ -760,10 +760,11 @@ export class CityEngine {
         // LED гэрэл шиг: лого гэрэлтэж, эргэн тойрондоо туяа цацна
         const led = ledLogo(img, w * R, h * R);
         ctx.save();
-        ctx.shadowColor = "rgba(255, 236, 196, 0.95)";
-        ctx.shadowBlur = R * 1.4;
+        // Туяа сул: хүчтэй цагаан туяа өнгийг угааж бүдгэрүүлдэг
+        ctx.shadowColor = "rgba(255, 236, 196, 0.55)";
+        ctx.shadowBlur = R * 1.1;
         ctx.drawImage(led, pad * R, pad * R);
-        ctx.shadowBlur = R * 0.5;
+        ctx.shadowBlur = R * 0.3;
         ctx.drawImage(led, pad * R, pad * R);
         ctx.restore();
       } else if (img) ctx.drawImage(img, pad * R, pad * R, w * R, h * R);
