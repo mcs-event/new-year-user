@@ -253,7 +253,6 @@
 }
 
 .error {
-  white-space: pre-line;
   padding: 8px 12px;
   border-radius: 10px;
   background: var(--red);
@@ -634,6 +633,87 @@
 .form {
   display: grid;
   gap: 8px;
+}
+
+.loginSteps {
+  /* Богино: хариу ирмэгц нууц үгийн талбар хурдан гарна */
+  --login-step-duration: 260ms;
+  --login-step-ease: cubic-bezier(0.22, 0.72, 0.24, 1);
+  position: relative;
+  overflow: clip;
+  margin-inline: -4px;
+  padding-inline: 4px;
+  transition: height var(--login-step-duration) var(--login-step-ease);
+}
+
+/* Алхам солигдох: хуучин нь бүдгэрч, шинэ нь богино зайнаас гулсаж орно (бүтэн өргөнөөр биш) */
+.emailStep,
+.passwordStep {
+  display: grid;
+  /* Урт имэйл, мөр тасардаггүй текст алхмыг өргөсгөж хальж гаргахгүй */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  transition:
+    transform var(--login-step-duration) var(--login-step-ease),
+    opacity var(--login-step-duration) var(--login-step-ease),
+    visibility 0s;
+}
+
+.loginSteps[data-password="true"] .emailStep,
+.loginSteps[data-password="false"] .passwordStep {
+  position: absolute;
+  inset: 0 4px auto;
+  visibility: hidden;
+  opacity: 0;
+  transition-delay: 0s, 0s, var(--login-step-duration);
+}
+
+.loginSteps[data-password="true"] .emailStep {
+  transform: translateX(-20px);
+}
+
+.loginSteps[data-password="false"] .passwordStep {
+  transform: translateX(20px);
+}
+
+/* Нууц үгийн алхмын дээр: сонгосон имэйл + "Солих" */
+.emailChip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 6px 0 14px;
+  border: 1px solid rgba(232, 181, 74, 0.55);
+  border-radius: 999px;
+  background: rgba(13, 26, 61, 0.55);
+  color: var(--warm);
+}
+
+.emailChip > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emailChip .linkBtn {
+  flex: none;
+}
+
+/* "Нууц үгээ мартсан уу?" — нэвтрэх товчны доор, голд */
+.forgotLink {
+  justify-self: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loginSteps,
+  .loginSteps .emailStep,
+  .loginSteps .passwordStep {
+    transition: none;
+  }
 }
 
 .form label {
@@ -1715,69 +1795,10 @@
   text-align: center;
 }
 
-.loginWelcome {
-  margin: 4px 0 0;
-  color: var(--warm);
-  font: 800 22px var(--display);
-  text-align: center;
-}
-
-/* Microsoft-ын брэндийн дүрмээр: цагаан дэвсгэр, #8C8C8C хүрээ, 4 өнгийн лого, Segoe UI 600 */
-.msButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 50px;
-  padding: 0 20px;
-  border: 1px solid #8c8c8c;
-  border-radius: 999px;
-  background: #fff;
-  color: #5e5e5e;
-  font: 600 16px "Segoe UI", var(--body);
-  cursor: pointer;
-  box-shadow: 0 0 18px rgba(232, 181, 74, 0.35);
-  transition: transform 0.1s ease;
-}
-
-.msButton:active {
-  transform: translateY(2px);
-}
-
-.msButton:disabled {
-  opacity: 0.7;
-  cursor: default;
-}
-
-.msButton:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.msLogo {
-  width: 21px;
-  height: 21px;
+.mailMark {
+  width: 22px;
+  height: 22px;
   flex: none;
-}
-
-.orDivider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.orDivider::before,
-.orDivider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: rgba(255, 241, 214, 0.25);
-}
-
-.loginBack {
-  justify-self: start;
 }
 
 /* Нууц үгийн талбар + "Харуулах" товч (талбарын баруун талд) */
@@ -1801,6 +1822,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+/* Кодын тайлбар + "Дахин илгээх", эсвэл "Нууц үгээ мартсан уу?" (баруун талд) */
+.loginLinks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.loginLinks .loginNote {
+  margin: 0;
+  text-align: left;
+}
+
+.loginLinks .linkBtn {
+  flex: none;
 }
 
 .linkBtn {

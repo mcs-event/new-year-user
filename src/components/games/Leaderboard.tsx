@@ -53,6 +53,35 @@ function Row({ row }: { row: BoardRow }) {
   </li>;
 }
 
+/**
+ * Loading: the board's own outline (podium, prize pool line, table rows), drawn with the real
+ * table classes so the columns line up and the page doesn't jump when the data arrives.
+ */
+function BoardSkeleton() {
+  const bar = (width: string, height: number) => <span className={styles.skeleton} style={{ width, height }} />;
+  return <div className={styles.boardSkeleton} aria-busy="true" aria-label={t.title}>
+    <section className={portal.signFrame} aria-hidden="true">
+      <div className={styles.podiumSkeleton}>
+        {[86, 100, 80].map((h, i) => <span key={i} className={styles.skeleton} style={{ height: `${h}%` }} />)}
+      </div>
+    </section>
+    <span className={styles.skeleton} style={{ height: 46, borderRadius: 14 }} />
+    <div className={styles.table} aria-hidden="true">
+      <div className={styles.head}>
+        <span>{t.cols.rank}</span><span>{t.cols.name}</span><span>{t.cols.points}</span><span>{t.cols.prize}</span>
+      </div>
+      <ol className={styles.rows}>
+        {Array.from({ length: 8 }, (_, i) => <li key={i} className={styles.row}>
+          <span className={styles.skeleton} style={{ width: 28, height: 28, borderRadius: 999 }} />
+          <span className={styles.who}>{bar(`${70 - (i % 3) * 12}%`, 14)}</span>
+          {bar("80%", 14)}
+          {bar("90%", 14)}
+        </li>)}
+      </ol>
+    </div>
+  </div>;
+}
+
 /** The board's content; it lives in the games section's "Онооны самбар" tab. */
 export default function Leaderboard({ token }: { token: string }) {
   const { board, failed, load } = useBoard(token);
@@ -70,7 +99,7 @@ export default function Leaderboard({ token }: { token: string }) {
           <p role="alert">{t.error}</p>
           <button className={portal.secondary} onClick={load}>{mn.games.retry}</button>
         </div>}
-        {!board && !failed && <div className={styles.card} aria-busy="true"><div className={styles.skeleton} /></div>}
+        {!board && !failed && <BoardSkeleton />}
 
         {board && <>
           {top.length > 0 && <section className={portal.signFrame} aria-label="1–3">

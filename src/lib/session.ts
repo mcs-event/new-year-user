@@ -1,4 +1,4 @@
-/** Нэвтэрсэн session (Microsoft эсвэл нууц үгээр) — browser-ийн cookie-д токен дуусах хүртэл (7 хоног) хадгална */
+/** Имэйл + нууц үгээр нэвтэрсэн session — browser-ийн cookie-д токен дуусах хүртэл (15 хоног) хадгална */
 export type PortalSession = {
   token: string;
   /** Токен дуусах хугацаа (Unix ms) */
@@ -39,5 +39,5 @@ export function clearStoredSession() {
   try { localStorage.removeItem(SESSION_COOKIE); } catch { /* storage хаалттай */ }
 }
 
-/** GET /auth/providers: Microsoft нэвтрэлт идэвхтэй эсэх */
-export type AuthProviders = { microsoft: boolean; microsoftPasswordReset: string };
+/** POST /auth/check хариу: шинэ хэрэглэгч нууц үг үүсгэнэ, бусад нь нууц үгээрээ нэвтэрнэ */
+export type EmailCheck = { next: "register" | "login" };
