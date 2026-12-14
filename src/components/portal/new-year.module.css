@@ -282,6 +282,7 @@
 .card,
 .sheet,
 .login,
+.soonSign,
 .tableHero,
 .screenHead,
 .slideCard,
@@ -318,8 +319,10 @@
 .tableHero::after,
 .screenHead::before,
 .screenHead::after,
+.soonSign::before,
 .signFrame::before,
 .slideCard::before,
+.soonSign::after,
 .signFrame::after,
 .slideCard::after {
   content: "";
@@ -340,6 +343,7 @@
 .login::after,
 .tableHero::after,
 .screenHead::after,
+.soonSign::after,
 .signFrame::after,
 .slideCard::after {
   border-inline: 23px solid transparent;
@@ -361,6 +365,7 @@
 .login::before,
 .tableHero::before,
 .screenHead::before,
+.soonSign::before,
 .signFrame::before,
 .slideCard::before {
   border-block: 23px solid transparent;
@@ -394,8 +399,10 @@
   .tableHero::after,
   .screenHead::before,
   .screenHead::after,
+  .soonSign::before,
   .signFrame::before,
   .slideCard::before,
+  .soonSign::after,
   .signFrame::after,
   .slideCard::after {
     animation: none;
@@ -646,20 +653,6 @@
   border-radius: 26px;
   background: var(--desk) border-box;
   box-shadow: 0 0 0 2px rgba(232, 181, 74, 0.6), 0 0 34px rgba(232, 181, 74, 0.35), var(--shadow);
-}
-
-/* Чийдэн хөдлөхгүй: 16px торон дээр санамсаргүй газрууд нь тодорч (1-р давхарга), унтарна (2-р) */
-@keyframes bulbs {
-  0% { background-position: 52px 52px, 52px 36px, 4px 4px; }
-  10% { background-position: 100px 20px, 20px 36px, 4px 4px; }
-  20% { background-position: 52px 20px, 4px 20px, 4px 4px; }
-  30% { background-position: 36px 20px, 4px 36px, 4px 4px; }
-  40% { background-position: 100px 4px, 68px 20px, 4px 4px; }
-  50% { background-position: 52px 20px, 68px 4px, 4px 4px; }
-  60% { background-position: 100px 4px, 4px 4px, 4px 4px; }
-  70% { background-position: 20px 20px, 68px 4px, 4px 4px; }
-  80% { background-position: 100px 52px, 36px 20px, 4px 4px; }
-  90% { background-position: 68px 20px, 68px 4px, 4px 4px; }
 }
 
 .countHero {
@@ -1835,22 +1828,18 @@
   text-align: center;
 }
 
-/* Lit sign: warm bulbs on a walnut board */
 .soonSign {
-  padding: 10px 18px;
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 8px 8px, #fff 0 2.4px, #fff1d6 3px, rgba(232, 181, 74, 0.55) 4.5px, transparent 6px) 4px 4px / 112px 64px,
-    radial-gradient(circle at 8px 8px, #c08a62 0 1.8px, #a5582a 2.4px 4px, transparent 4.3px) 4px 4px / 80px 48px,
-    radial-gradient(circle, #fff1d6 0 2px, rgba(232, 181, 74, 0.8) 2.6px, transparent 3.6px) 4px 4px / 16px 16px,
-    var(--desk);
-  box-shadow: 0 0 0 2px rgba(232, 181, 74, 0.6), 0 0 30px rgba(232, 181, 74, 0.4);
-  color: var(--warm);
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px 16px;
   font-family: var(--display);
-  font-size: clamp(26px, 8vw, 36px);
-  line-height: 1.1;
-  text-shadow: 0 0 2px #fff, 0 0 10px rgba(255, 241, 214, 0.85), 0 0 22px rgba(232, 181, 74, 0.75);
-  animation: bulbs 9s step-end infinite;
+  font-size: clamp(22px, 7vw, 36px);
+  line-height: 1.15;
+  text-wrap: balance;
+  text-shadow: none;
+  background: var(--desk);
+  box-shadow: 0 0 0 2px rgba(232, 181, 74, 0.6), var(--shadow);
 }
 
 .soonLine {
@@ -1897,8 +1886,7 @@
 @keyframes partingDone { to { visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .soonSpot,
-  .soonSign {
+  .soonSpot {
     animation: none;
   }
 
