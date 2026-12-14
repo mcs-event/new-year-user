@@ -36,7 +36,8 @@ export type GameDay = {
 export type BoardRow = {
   rank: number | null;
   name: string;
-  department: string | null;
+  /** Компанийн товчилсон нэр (TPG, MCST…) */
+  company: string | null;
   points: number;
   prize: number | null;
   organizer: boolean;
