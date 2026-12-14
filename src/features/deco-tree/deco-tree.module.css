@@ -280,13 +280,37 @@ div.paperBadge { cursor: default; }
 .check input { width: 18px; height: 18px; accent-color: var(--gold); }
 
 /* Компанийн шүүлтүүр — admin.module.css-ийн chips-тэй ижил харагдана */
+/* Хайлт + компанийн шүүлтүүрийн товч нэг мөрөнд */
+.searchRow { display: flex; gap: 8px; }
+.searchRow .search { flex: 1; min-width: 0; }
+.filterToggle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(13, 26, 61, 0.55);
+  color: var(--warm);
+  font: 800 14px var(--body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.filterToggle[aria-expanded="true"] { border-color: var(--gold); }
+/* Компани сонгогдсон үед: хаалттай ч шүүлтүүр идэвхтэй гэдэг нь харагдана */
+.filterToggle[data-active] {
+  border-color: var(--gold);
+  background: rgba(232, 181, 74, 0.2);
+  color: var(--gold);
+}
+.filterToggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
 }
 .chips button {
   flex: none;

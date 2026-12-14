@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import PixelIcon from "@/components/city/PixelIcon";
 import type { PortalSession } from "@/lib/session";
 import { errorMessage, fetchPeople } from "../api";
 import type { Person } from "../types";
@@ -20,8 +21,20 @@ export default function PeopleDialog({
   const [people, setPeople] = useState<Person[] | null>(null);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  /** null = бүх компани */
-  const [company, setCompany] = useState<string | null>(null);
+  /** Хоосон = бүх компани */
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [filterOpen, setFilterOpen] = useState(false);
+  const chipsId = useId();
+
+  /** Олныг зэрэг сонгоно: самбар нээлттэй хэвээр, дахин дарвал сонголтоос хасна */
+  function toggleCompany(name: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  }
 
   useEffect(() => {
     let active = true;
@@ -50,29 +63,62 @@ export default function PeopleDialog({
     (left, right) => right[1] - left[1],
   );
 
+  // Товч дээр одоо харагдаж буй компаниуд: "Бүх компани" → "TPG" → "TPG +2"
+  const selectedNames = companies
+    .map(([name]) => name)
+    .filter((name) => selected.has(name));
+  const filterLabel =
+    selectedNames.length === 0
+      ? "Бүх компани"
+      : selectedNames.length === 1
+        ? selectedNames[0]
+        : `${selectedNames[0]} +${selectedNames.length - 1}`;
+
   const search = query.trim().toLowerCase();
   const matches = (people ?? []).filter(
     (person) =>
-      (company === null || person.company === company) &&
+      (selected.size === 0 ||
+        (person.company !== null && selected.has(person.company))) &&
       (person.name.toLowerCase().includes(search) ||
         person.email.toLowerCase().includes(search)),
   );
 
   return (
     <Modal title="Хамт олны мод чимэх" onClose={onClose}>
-      <input
-        className={styles.search}
-        type="search"
-        placeholder="Нэр эсвэл имэйлээр хайх"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      {companies.length > 1 && (
-        <div className={styles.chips} role="group" aria-label="Компаниар шүүх">
+      <div className={styles.searchRow}>
+        <input
+          className={styles.search}
+          type="search"
+          placeholder="Нэр эсвэл имэйлээр хайх"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {companies.length > 1 && (
           <button
             type="button"
-            aria-pressed={company === null}
-            onClick={() => setCompany(null)}
+            className={styles.filterToggle}
+            aria-label={`Компаниар шүүх: ${selectedNames.join(", ") || "Бүгд"}`}
+            aria-expanded={filterOpen}
+            aria-controls={chipsId}
+            data-active={selectedNames.length ? "" : undefined}
+            onClick={() => setFilterOpen((open) => !open)}
+          >
+            {filterLabel}
+            <PixelIcon name={filterOpen ? "up" : "down"} size={12} />
+          </button>
+        )}
+      </div>
+      {companies.length > 1 && filterOpen && (
+        <div
+          id={chipsId}
+          className={styles.chips}
+          role="group"
+          aria-label="Компаниар шүүх"
+        >
+          <button
+            type="button"
+            aria-pressed={selected.size === 0}
+            onClick={() => setSelected(new Set())}
           >
             Бүгд
           </button>
@@ -80,8 +126,8 @@ export default function PeopleDialog({
             <button
               key={name}
               type="button"
-              aria-pressed={company === name}
-              onClick={() => setCompany(name)}
+              aria-pressed={selected.has(name)}
+              onClick={() => toggleCompany(name)}
             >
               {name}
             </button>
