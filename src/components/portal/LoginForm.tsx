@@ -60,6 +60,8 @@ export default function LoginForm() {
   const [email, setEmail] = useState(rememberedEmail);
   const [remember, setRemember] = useState(() => !!rememberedEmail());
   const [step, setStep] = useState<Step | null>(null);
+  // "Харуулах" үед талбар type="text" болдог: утас эхний үсгийг томруулж, автозасвар хийхгүйн тулд
+  // нууц үгийн талбаруудад autoCapitalize/autoCorrect/spellCheck унтраалттай
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -142,6 +144,8 @@ export default function LoginForm() {
     finally { setSending(false); }
   }
 
+  // maxLength ашиглахгүй: 8-аас илүүг чимээгүй тасдаж, хүн бүтэн нууц үгээ бичсэн гэж бодоод
+  // дараа нь нэвтрэхдээ "буруу" авдаг байсан. Оронд нь submit дээр 4–8 гэсэн алдаа харуулна.
   /** Алхам 2: нууц үгээрээ нэвтэрнэ, эсвэл шинэ нууц үг үүсгээд нэвтэрнэ — JWT session эхэлнэ */
   async function submitPassword() {
     if (working || sending || !step) return;
@@ -207,14 +211,15 @@ export default function LoginForm() {
           <div className={styles.passwordField}>
             <input id="login-password" ref={passwordInput} type={showPassword ? "text" : "password"}
               autoComplete={coding ? "new-password" : "current-password"} value={password}
-              maxLength={coding ? 8 : undefined}
+              autoCapitalize="none" autoCorrect="off" spellCheck={false}
               onChange={(e) => { setPassword(e.target.value); setError(""); }} />
             <button type="button" className={styles.linkBtn} aria-pressed={showPassword}
               onClick={() => setShowPassword((v) => !v)}>{showPassword ? mn.login.hide : mn.login.show}</button>
           </div>
           {coding ? <>
             <label htmlFor="login-confirm">{mn.login.confirmLabel}</label>
-            <input id="login-confirm" type={showPassword ? "text" : "password"} autoComplete="new-password" maxLength={8} value={confirm}
+            <input id="login-confirm" type={showPassword ? "text" : "password"} autoComplete="new-password" value={confirm}
+              autoCapitalize="none" autoCorrect="off" spellCheck={false}
               onChange={(e) => { setConfirm(e.target.value); setError(""); }} />
             <p className={styles.loginNote}>{mn.login.newUser}</p>
           </> : null}
