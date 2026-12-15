@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import type { PortalSession } from "@/lib/session";
-import OrnamentIcon from "./OrnamentIcon";
 import type { Ornament } from "../types";
 import { useTree } from "../useTree";
-import Modal from "./Modal";
+import LetterModal from "./LetterModal";
 import PeopleDialog from "./PeopleDialog";
 import TreeScene from "./TreeScene";
 import TreeSkeleton from "./TreeSkeleton";
@@ -83,27 +82,12 @@ export default function MyTree({
       )}
 
       {opened && (
-        <Modal title="Танд ирсэн захиа" onClose={() => setOpened(null)}>
-          {/* Захиа бичих үеийн цаастай ижил: дээд талд чимэглэл, To / шугамтай мөр / From */}
-          <div className={styles.paper}>
-            <div className={styles.paperBadge} aria-hidden="true">
-              <OrnamentIcon kind={opened.kind} size={58} />
-            </div>
-            <p className={styles.paperTo}>To. {session.user.name}</p>
-            <p className={styles.paperMessage}>{opened.message}</p>
-            <div className={styles.paperFoot}>
-              <p className={styles.paperFrom}>
-                From. {opened.authorName ?? "Нууц"}
-                {opened.authorCompany && (
-                  <span className={styles.paperCompany}>
-                    {" "}
-                    {`(${opened.authorCompany})`}
-                  </span>
-                )}
-              </p>
-            </div>
-          </div>
-        </Modal>
+        <LetterModal
+          ornament={opened}
+          title="Танд ирсэн захиа"
+          toName={session.user.name}
+          onClose={() => setOpened(null)}
+        />
       )}
     </>
   );
