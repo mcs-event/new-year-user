@@ -26,7 +26,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 /
 type Turn = { to: number; dir: 1 | -1 };
 
 /**
- * Гацуур + чимэглэлүүд. onOpen өгвөл чимэглэл дээр дарж захидал нээнэ.
+ * Гацуур + чимэглэлүүд. onOpen өгвөл захиа нь ирсэн (message-тэй) чимэглэл дээр дарж нээнэ.
  * Хуудас бүр модны нэг тал: хуудас солиход мод эргэж, урд талын чимэглэлүүд ард орж,
  * ар талынх нь урагш гарч ирнэ.
  */
@@ -105,7 +105,7 @@ export default function TreeScene({
                 zIndex: Math.round(depth * 10),
                 "--glow": color,
               } as CSSProperties}
-              disabled={!onOpen || !!turn}
+              disabled={!onOpen || !ornament.message || !!turn}
               onClick={() => onOpen?.(ornament)}
               aria-label={`${author}-ийн чимэглэл`}
             >

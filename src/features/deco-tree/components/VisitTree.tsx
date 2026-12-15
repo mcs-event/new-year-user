@@ -5,6 +5,7 @@ import type { PortalSession } from "@/lib/session";
 import type { Ornament } from "../types";
 import { useTree } from "../useTree";
 import HangOrnamentDialog from "./HangOrnamentDialog";
+import LetterModal from "./LetterModal";
 import PeopleDialog from "./PeopleDialog";
 import TreeScene from "./TreeScene";
 import TreeSkeleton from "./TreeSkeleton";
@@ -25,6 +26,7 @@ export default function VisitTree({
   const { tree, setTree, error } = useTree(session, ownerId);
   const [hanging, setHanging] = useState(false);
   const [choosing, setChoosing] = useState(false);
+  const [opened, setOpened] = useState<Ornament | null>(null);
 
   function onHung(ornament: Ornament) {
     setTree(
@@ -50,7 +52,8 @@ export default function VisitTree({
         </p>
       )}
       {tree ? (
-        <TreeScene ornaments={tree.ornaments} highlightId={tree.myOrnamentId} />
+        // Backend зочинд зөвхөн өөрийнх нь захиаг илгээдэг тул зөвхөн тэр чимэглэл нээгдэнэ
+        <TreeScene ornaments={tree.ornaments} highlightId={tree.myOrnamentId} onOpen={setOpened} />
       ) : (
         !error && <TreeSkeleton />
       )}
@@ -91,6 +94,15 @@ export default function VisitTree({
             setChoosing(false);
             onVisit(nextOwnerId);
           }}
+        />
+      )}
+
+      {opened && tree && (
+        <LetterModal
+          ornament={opened}
+          title="Таны бичсэн захиа"
+          toName={tree.owner.name}
+          onClose={() => setOpened(null)}
         />
       )}
 
