@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { ApiError, apiGet, SESSION_REJECTED } from "@/lib/api";
+import { API_URL, ApiError, apiGet, SESSION_REJECTED } from "@/lib/api";
 import { fetchReveal, type TableContent } from "@/lib/games";
 import { clearStoredSession, readStoredSession, storeSession, type PortalSession } from "@/lib/session";
 import { mn } from "@/locales/mn";
@@ -68,6 +68,12 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
+    // Сервер дээр токеныг хүчингүй болгоно (бүх төхөөрөмж) — хариуг хүлээхгүй, хуудас шилжсэн ч явна
+    const token = readStoredSession()?.token;
+    if (token && token !== "preview") {
+      void fetch(`${API_URL}/auth/logout`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, keepalive: true })
+        .catch(() => { /* сүлжээгүй бол cookie-г устгахад л хангалттай */ });
+    }
     clearStoredSession();
     setSession(null); setProfile(null); setPreview(false); setTable(null); setRestoreError("");
   }, []);
