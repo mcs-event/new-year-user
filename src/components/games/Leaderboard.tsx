@@ -52,12 +52,18 @@ function useBoard(token: string) {
 
 const medal = (rank: number | null) => (rank === 1 ? "gold" : rank === 2 ? "silver" : rank === 3 ? "bronze" : undefined);
 
+/** Компьютер дээр бүтэн нэр, утсан дээр (≤520px) зөвхөн нэр; firstName байхгүй бол бүтэн нэр */
+function PlayerName({ row }: { row: BoardRow }) {
+  if (!row.firstName) return <>{row.name}</>;
+  return <><span className={styles.fullName}>{row.name}</span><span className={styles.firstName}>{row.firstName}</span></>;
+}
+
 function Row({ row }: { row: BoardRow }) {
   return <li className={styles.row} data-prize={row.prize ? "" : undefined} data-me={row.me ? "" : undefined}
     data-medal={medal(row.rank)} data-organizer={row.organizer ? "" : undefined}>
     <span className={styles.rank}>{row.rank ?? "–"}</span>
     <span className={styles.who}>
-      <strong>{row.name}{row.me && <em className={styles.youTag}>{t.you}</em>}</strong>
+      <strong><PlayerName row={row} />{row.me && <em className={styles.youTag}>{t.you}</em>}</strong>
       {row.organizer ? <small className={styles.orgBadge}>{t.organizer}</small> : row.company && <small>{row.company}</small>}
     </span>
     <span className={styles.pts}>{formatNumber(row.points)}</span>
@@ -130,7 +136,7 @@ export default function Leaderboard({ token }: { token: string }) {
                 const prize = r ? r.prize : prizeAt(board, rank);
                 return <li key={rank} data-medal={medal(rank)} data-me={r?.me ? "" : undefined} data-open={r ? undefined : ""}>
                   <span className={styles.podiumRank}>{rank}</span>
-                  <strong>{r ? r.name : t.openPlace}</strong>
+                  <strong>{r ? <PlayerName row={r} /> : t.openPlace}</strong>
                   <span className={styles.podiumPts}>{r ? t.points(formatNumber(r.points)) : "–"}</span>
                   {prize && <span className={styles.podiumPrize}>{t.prize(formatNumber(prize))}</span>}
                 </li>;
