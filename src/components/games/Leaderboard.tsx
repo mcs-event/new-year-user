@@ -52,10 +52,11 @@ function useBoard(token: string) {
 
 const medal = (rank: number | null) => (rank === 1 ? "gold" : rank === 2 ? "silver" : rank === 3 ? "bronze" : undefined);
 
-/** Компьютер дээр бүтэн нэр, утсан дээр (≤520px) зөвхөн нэр; firstName байхгүй бол бүтэн нэр */
+/** Компьютер дээр бүтэн нэр, утсан дээр (≤520px) овгийн эхний үсэг + нэр (С.Цацрал); firstName байхгүй бол бүтэн нэр */
 function PlayerName({ row }: { row: BoardRow }) {
   if (!row.firstName) return <>{row.name}</>;
-  return <><span className={styles.fullName}>{row.name}</span><span className={styles.firstName}>{row.firstName}</span></>;
+  const shortName = row.lastName ? `${row.lastName.charAt(0).toUpperCase()}.${row.firstName}` : row.firstName;
+  return <><span className={styles.fullName}>{row.name}</span><span className={styles.firstName}>{shortName}</span></>;
 }
 
 function Row({ row }: { row: BoardRow }) {
