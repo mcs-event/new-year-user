@@ -36,6 +36,8 @@ export type GameDay = {
 export type BoardRow = {
   rank: number | null;
   name: string;
+  /** Овоггүй нэр — утсан дээр зөвхөн үүнийг харуулна; хуучин backend эсвэл roster-гүй хүнд байхгүй */
+  firstName?: string | null;
   /** Компанийн товчилсон нэр (TPG, MCST…) */
   company: string | null;
   points: number;
