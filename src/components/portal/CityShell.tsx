@@ -73,7 +73,7 @@ function chipText(seconds: number | null) {
   if (seconds === 0) return <span>{mn.show.started}</span>;
   const [d, h, m, s] = splitTime(seconds);
   // Нарийн дэлгэцэнд секундыг нууна — 360px-д багтана
-  return <span>{d}D {pad(h)}:{pad(m)}<span className={styles.chipSec}>:{pad(s)}</span></span>;
+  return <span>{d}d {pad(h)}:{pad(m)}<span className={styles.chipSec}>:{pad(s)}</span></span>;
 }
 
 const underPath = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);
