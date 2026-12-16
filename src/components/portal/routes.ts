@@ -30,7 +30,7 @@ export const features: Feature[] = [
     path: "/tree",
     tab: "Гацуур",
     icon: "tree",
-    title: "Centre Stage",
+    title: "Center Stage",
     line: "Хамт олныхоо модыг чимэглээрэй",
     action: "Мод чимэглэх",
   },
