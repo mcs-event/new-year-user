@@ -1,7 +1,6 @@
 "use client";
 
 import NextImage from "next/image";
-import { useEffect, useRef } from "react";
 import styles from "./show.module.css";
 
 // MCSTechNight Show-ийн тайзны элементүүд: сар, хөшиг, тоноглол, гэрэлтэй гарчиг
@@ -24,67 +23,19 @@ export function Applause({ label = "APPLAUSE" }: { label?: string }) {
   return <div className={styles.applause} role="status">{label}</div>;
 }
 
-const MOON_W = 1044, MOON_H = 948;
-let moonArt: Promise<HTMLCanvasElement> | null = null;
-
-// Preserve the original moon and lettering.
-// Drawn once per page load; every curtain after that copies the finished canvas.
-function loadMoonArt() {
-  moonArt ??= new Promise((resolve, reject) => {
-    const poster = new Image();
-    poster.onerror = () => { moonArt = null; reject(new Error("moon")); };
-    poster.onload = () => {
-      const art = document.createElement("canvas");
-      art.width = MOON_W; art.height = MOON_H;
-      const ctx = art.getContext("2d");
-      if (!ctx) { moonArt = null; reject(new Error("moon")); return; }
-      const { width, height } = art;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(poster, 0, 0, width, height);
-      const frame = ctx.getImageData(0, 0, width, height);
-      const pixels = frame.data;
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          const dx = x - 521, dy = y - 472;
-          if (dx * dx + dy * dy <= 369 * 369) continue;
-          const i = (y * width + x) * 4;
-          // Remove the navy backdrop while retaining the violet orbit tips.
-          pixels[i + 3] = (pixels[i + 2] - 80) * 2.6;
-        }
-      }
-      ctx.putImageData(frame, 0, 0);
-      // The first M extends beyond the lunar disc and shares the matte's navy.
-      // Restore its left stem and diagonal after removing the backdrop.
-      ctx.fillStyle = "#060344";
-      ctx.fill(new Path2D("M210.5 327.5V252H223L247 283.5V304L224 274V327.5Z"));
-
-      resolve(art);
-    };
-    poster.src = "/city/season-five.jpg";
-  });
-  return moonArt;
-}
-
-/**
- * The show's moon on the curtain. First load: fades in and out once (onDone). Page changes
- * (hold): one moon fades in if the next page takes longer than a moment, and stays
- * until the curtain opens.
- */
 function PixelMoon({ onDone, hold }: { onDone?: () => void; hold?: boolean }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    let live = true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    loadMoonArt().then((art) => {
-      const canvas = ref.current;
-      if (!live || !canvas) return;
-      canvas.getContext("2d")?.drawImage(art, 0, 0);
-      canvas.dataset.ready = "true";
-    }).catch(() => {});
-    return () => { live = false; };
-  }, []);
-  return <canvas ref={ref} width={MOON_W} height={MOON_H} className={styles.introMoon}
-    data-hold={hold || undefined} onAnimationEnd={onDone} />;
+  return <NextImage
+    src="/city/season-five.webp"
+    alt="MCSTech Night Show · 5th Season · Presented by TechPack"
+    width={1044}
+    height={948}
+    unoptimized
+    loading="eager"
+    className={styles.introMoon}
+    data-hold={hold || undefined}
+    onLoad={(event) => { event.currentTarget.dataset.ready = "true"; }}
+    onAnimationEnd={onDone}
+  />;
 }
 
 export type CurtainPhase = "close" | "wait" | "open";
