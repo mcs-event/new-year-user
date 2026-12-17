@@ -185,6 +185,33 @@ export const PLAY: Record<Game, Play> = {
     return resultScore(screen);
   },
 
+  /** One missed pair first, then every pair: 11 moves. */
+  async memory(page, player) {
+    const { screen, solution, at } = await startMini(page, player);
+    const layout = solution.layout as string[];
+    // The 5×4 board (its column count is set inline from the server's data)
+    const grid = screen.locator("[style*='grid-template-columns']");
+    await expect(grid.locator(":scope > button")).toHaveCount(20);
+    const card = (i: number) => grid.locator(":scope > button").nth(i);
+    const flip = async (i: number) => {
+      const state = await act(page, card(i));
+      // A flip is done once the card shows its face; the last pair makes way for the results
+      if (state.phase === "playing") await expect(card(i)).toBeDisabled();
+    };
+    const other = layout.findIndex((icon) => icon !== layout[0]);
+    await flip(0);
+    await flip(other);
+    // The missed pair turns back over before the next flip
+    await expect(card(0)).toHaveAttribute("aria-label", "1-р карт, хаалттай");
+    await pause(page, at);
+    for (const icon of [...new Set(layout)]) {
+      for (const i of layout.flatMap((c, k) => (c === icon ? [k] : []))) await flip(i);
+    }
+    // It's the last day: no "new challenge tomorrow"
+    await expect(screen.getByText(/сүүлийн challenge/)).toBeVisible();
+    return resultScore(screen);
+  },
+
   /** Rows all 7 gates on the keyboard, into the right lane each time. */
   async boat(page, player) {
     await rowBoat(page, player, () => true);
@@ -253,6 +280,7 @@ export const EXPECTED: Record<Game, (score: number) => void> = {
   connections: (s) => expect(s).toBe(900), // 600 + 3 unused mistakes × 100
   whack: (s) => expect(s).toBe(1000), // the bot hits every snowman, no gift
   unblock: (s) => expect(s).toBe(1000), // the shortest solution: full move bonus
+  memory: (s) => expect(s).toBe(987), // 600 + 400 × (40 − 11) ÷ 30
   // 7 gates: 100 each + up to 40 for aim, + 20 for the finish
   boat: (s) => { expect(s).toBeGreaterThanOrEqual(720); expect(s).toBeLessThanOrEqual(1000); },
 };

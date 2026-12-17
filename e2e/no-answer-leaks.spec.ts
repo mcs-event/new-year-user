@@ -24,7 +24,7 @@ function record(page: Page) {
 }
 
 /** Keys that must never reach a browser with "show answer" off. */
-const SECRET_KEYS = /"(devSolution|devAnswerSlot|solution|answerIndex|answer_index|path)"\s*:/;
+const SECRET_KEYS = /"(devSolution|devAnswerSlot|solution|answerIndex|answer_index|path|layout)"\s*:/;
 
 type Body = Record<string, unknown> & { phase?: string };
 const states = (seen: Seen[], path: string) =>
@@ -92,6 +92,16 @@ const CHECK: Record<Game, (seen: Seen[], answer: Record<string, unknown>) => voi
       expect(s.submission).toBeUndefined();
     }
     expect(sawPlaying).toBe(true);
+  },
+
+  memory(seen) {
+    for (const s of states(seen, "/games/mini/")) {
+      const p = s.progress as { faces: Record<string, string>; matched: number[]; open: number | null; last?: number[] } | undefined;
+      if (!p || s.phase === "done") continue;
+      const allowed = new Set([...p.matched, ...(p.open === null ? [] : [p.open]), ...(p.last ?? [])]);
+      for (const i of Object.keys(p.faces)) expect(allowed.has(Number(i)), `card ${i} shown face up`).toBe(true);
+      expect(Object.keys(p.faces).length).toBeLessThanOrEqual(p.matched.length + 3);
+    }
   },
 
   boat(seen) {

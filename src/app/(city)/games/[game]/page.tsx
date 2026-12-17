@@ -1,7 +1,7 @@
 import type { GameType } from "@/lib/games";
 import GamePlay from "./GamePlay";
 
-const gameTypes: GameType[] = ["trivia", "snowrun", "connections", "whack", "unblock", "boat"];
+const gameTypes: GameType[] = ["trivia", "snowrun", "connections", "whack", "unblock", "boat", "memory"];
 
 // `/games/trivia`, `/games/unblock` г.м.: зөвхөн эдгээр 6 тоглоом, бусад нь 404
 export const dynamicParams = false;

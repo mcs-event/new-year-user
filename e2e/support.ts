@@ -17,9 +17,10 @@ export const SCHEDULE = [
   { day: "2026-12-21", game: "trivia" },
   { day: "2026-12-22", game: "boat" },
   { day: "2026-12-23", game: "trivia" },
-  { day: "2026-12-24", game: "connections" },
+  { day: "2026-12-24", game: "memory" },
 ] as const;
-export type Game = (typeof SCHEDULE)[number]["game"];
+/** connections is off the schedule; its script stays for when it comes back */
+export type Game = (typeof SCHEDULE)[number]["game"] | "connections";
 
 export const GAME_NAMES: Record<Game, string> = {
   trivia: "Өнөөдрийн асуулт",
@@ -28,6 +29,7 @@ export const GAME_NAMES: Record<Game, string> = {
   whack: "Цасан хүн цохих",
   unblock: "Машиныг гарга",
   boat: "Завь ба бодлого",
+  memory: "Christmas Pairs",
 };
 
 /** Noon in Ulaanbaatar on a game day (well inside the day, before the 15:00 close on the 24th). */

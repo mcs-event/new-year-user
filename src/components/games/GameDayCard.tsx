@@ -54,7 +54,7 @@ function GameDaySkeleton({ variant }: { variant: "full" | "home" }) {
 }
 
 /** Mini games are added one per build step; until then their day shows "being prepared". */
-const PLAYABLE = new Set(["trivia", "snowrun", "connections", "whack", "unblock", "boat"]);
+const PLAYABLE = new Set(["trivia", "snowrun", "connections", "whack", "unblock", "boat", "memory"]);
 
 /**
  * Today's game, the 11-day road and my points. Opening it is also the daily check-in
