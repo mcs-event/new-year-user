@@ -170,40 +170,42 @@ export default function PeopleDialog({
           </div>
         )}
       </div>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
-      {!people && !error && (
-        <ul className={styles.people} role="status" aria-label="Уншиж байна">
-          {Array.from({ length: 5 }, (_, index) => (
-            <li
-              key={index}
-              className={`${styles.skeleton} ${styles.skeletonRow}`}
-            />
+      <div className={styles.peopleBody}>
+        {error && (
+          <p role="alert" className={styles.error}>
+            {error}
+          </p>
+        )}
+        {!people && !error && (
+          <ul className={styles.people} role="status" aria-label="Уншиж байна">
+            {Array.from({ length: 5 }, (_, index) => (
+              <li
+                key={index}
+                className={`${styles.skeleton} ${styles.skeletonRow}`}
+              />
+            ))}
+          </ul>
+        )}
+        <ul className={styles.people}>
+          {matches.map((person) => (
+            <li key={person.id}>
+              <button type="button" onClick={() => onPick(person.id)}>
+                <span aria-hidden="true">{Array.from(person.name)[0]}</span>
+                <div className={styles.person}>
+                  <strong>{person.name}</strong>
+                  <small>{person.email}</small>
+                </div>
+                {person.company && (
+                  <em className={styles.companyBadge}>{person.company}</em>
+                )}
+              </button>
+            </li>
           ))}
         </ul>
-      )}
-      <ul className={styles.people}>
-        {matches.map((person) => (
-          <li key={person.id}>
-            <button type="button" onClick={() => onPick(person.id)}>
-              <span aria-hidden="true">{Array.from(person.name)[0]}</span>
-              <div className={styles.person}>
-                <strong>{person.name}</strong>
-                <small>{person.email}</small>
-              </div>
-              {person.company && (
-                <em className={styles.companyBadge}>{person.company}</em>
-              )}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {people && matches.length === 0 && (
-        <p className={styles.hint}>Олдсонгүй.</p>
-      )}
+        {people && matches.length === 0 && (
+          <p className={styles.hint}>Олдсонгүй.</p>
+        )}
+      </div>
     </Modal>
   );
 }
