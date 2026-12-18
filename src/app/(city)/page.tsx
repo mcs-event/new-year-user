@@ -9,7 +9,7 @@ import { useCity } from "@/components/portal/CityShell";
 import { mn } from "@/locales/mn";
 import { BigCountdown } from "@/components/portal/Countdown";
 import { noBreak } from "@/components/portal/profile";
-import { featureById } from "@/components/portal/routes";
+import { featureById, isLocked } from "@/components/portal/routes";
 import { useSession } from "@/components/portal/SessionProvider";
 import styles from "@/components/portal/new-year.module.css";
 import { isCompany } from "@/config/companies";
@@ -83,7 +83,7 @@ export default function HomePage() {
                 className={styles.primary}
                 onClick={() => open(feature.id)}
               >
-                {feature.soon
+                {isLocked(feature, profile?.admin)
                   ? <><PixelIcon name="lock" size={14} /> {mn.reveal.soon}</>
                   : feature.action}
               </button>

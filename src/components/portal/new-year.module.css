@@ -1172,6 +1172,10 @@
   max-width: 700px;
 }
 
+.screen[data-fill][data-bare] .screenInner {
+  grid-template-rows: minmax(0, 1fr);
+}
+
 .wrappedPanel {
   min-height: 0;
   overflow: hidden;
