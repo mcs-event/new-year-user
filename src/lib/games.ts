@@ -2,7 +2,7 @@
 import type { Pop, Tally } from "@/components/games/whack/rules";
 import { ApiError, apiGet, apiPost, API_URL, reportStatus } from "@/lib/api";
 
-export type GameType = "trivia" | "snowrun" | "connections" | "whack" | "unblock" | "boat";
+export type GameType = "trivia" | "snowrun" | "connections" | "whack" | "unblock" | "boat" | "memory";
 /** The last game day (the final, a trivia day) */
 export const FINAL_DAY = "2026-12-24";
 export type CalendarStatus = "played" | "missed" | "today" | "locked";
@@ -203,9 +203,15 @@ export type BoatMove =
   | { gate: "q"; i: number }
   | { gate: "a"; i: number; lane: number; offset: number }
   | { gate: "skip"; i: number };
-/** connections: correct / wrong; word guess: solved / miss; boat: revealed / skipped / early; snow run: ok / mismatch / too-fast / abandoned */
+export type MemoryData = { rows: number; cols: number };
+/** faces: only matched cards, the open card and the pair just missed (all of them once done) */
+export type MemoryProgress = {
+  faces: Record<number, string>; matched: number[]; open: number | null;
+  last: [number, number] | null; moves: number; pairs: number;
+};
+/** connections: correct / wrong; word guess: solved / miss; memory: open / match / miss; boat: revealed / skipped / early; snow run: ok / mismatch / too-fast / abandoned */
 export type MoveOutcome = "correct" | "wrong" | "solved" | "miss" | "repeat" | "invalid" | "revealed" | "skipped" | "early"
-  | "ok" | "mismatch" | "too-fast" | "abandoned";
+  | "open" | "match" | "ok" | "mismatch" | "too-fast" | "abandoned";
 export type MiniState = {
   phase: "off" | "intro" | "playing" | "done";
   day: string;
@@ -215,11 +221,11 @@ export type MiniState = {
   /** intro: false until the day's content is loaded */
   ready?: boolean;
   /** The day's game decides which */
-  data?: SnowRunData | UnblockPuzzle | ConnectionsData | WhackData | BoatData;
-  progress?: ConnectionsProgress | WhackProgress | BoatProgress | SnowRunProgress;
+  data?: SnowRunData | UnblockPuzzle | ConnectionsData | WhackData | BoatData | MemoryData;
+  progress?: ConnectionsProgress | WhackProgress | BoatProgress | SnowRunProgress | MemoryProgress;
   startedAt?: string;
   devSolution?: {
-    path?: UnblockMove[]; groups?: ConnectionsGroup[]; word?: string; lanes?: number[];
+    path?: UnblockMove[]; groups?: ConnectionsGroup[]; word?: string; lanes?: number[]; layout?: string[];
   };
   /** One-shot games: what was sent (unblock: moves) */
   submission?: UnblockMove[];

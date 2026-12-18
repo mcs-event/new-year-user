@@ -9,6 +9,7 @@ export const gameNames: Record<GameType, string> = {
   whack: "Цасан хүн цохих",
   unblock: "Машиныг гарга",
   boat: "Завь ба бодлого",
+  memory: "Christmas Pairs",
 };
 
 const months = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
@@ -197,6 +198,29 @@ export const mn = {
     breakdown: (snowmen: number, gold: number, gifts: number) => `Цасан хүн ${snowmen} · Алтан ${gold} · Бэлэг ${gifts}`,
     collected: (e: number, max: number) => `Цуглуулсан оноо ${e} / ${max}`,
     devAuto: "DEV: бот цохиж байна (Хариулт харуулах асаалттай)",
+  },
+  memory: {
+    rules: [
+      "20 картын ард 10 хос зураг нуугдсан байна.",
+      "Хоёр карт эргүүл. Ижил бол нээлттэй үлдэнэ, өөр бол буцаж хаагдана.",
+      "Хоёр карт эргүүлэх нь 1 нүүдэл. Бүх хосыг олбол 600 оноо.",
+      "10 нүүдэлд дуусгавал 400 бонус, 40 нүүдэл хүртэл буурна.",
+    ],
+    exampleLine: "Ижил хоёр зураг = 1 хос.",
+    moves: "Нүүдэл",
+    pairs: (n: number, total: number) => `Хос ${n}/${total}`,
+    pick: "Карт эргүүлнэ үү",
+    second: "Хоёр дахь картаа сонго",
+    match: "Ижил хос!",
+    miss: "Ижил биш. Санаж аваарай.",
+    breakdown: (finish: string, bonus: string, moves: number) => `${finish} дуусгасан + ${bonus} бонус (${moves} нүүдэл)`,
+    back: (n: number) => `${n}-р карт, хаалттай`,
+    devPlay: "DEV: бүх хосыг тааруулах",
+    icons: {
+      tower: "Central Park цамхаг", tree: "Гацуур", cup: "Кофе", laptop: "Зөөврийн компьютер",
+      gift: "Бэлэг", snowflake: "Цасан ширхэг", mic: "Микрофон", cake: "5 жилийн бялуу",
+      trophy: "Цом", snowman: "Цасан хүн",
+    } as Record<string, string>,
   },
   connections: {
     rules: [

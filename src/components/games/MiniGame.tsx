@@ -6,9 +6,9 @@ import { useCity } from "@/components/portal/CityShell";
 import { useSession } from "@/components/portal/SessionProvider";
 import { Applause } from "@/components/portal/ShowSet";
 import {
-  formatNumber, getDevAnswer, miniMove, miniStart, miniState, miniSubmit, refreshGames,
+  FINAL_DAY, formatNumber, getDevAnswer, miniMove, miniStart, miniState, miniSubmit, refreshGames,
   type BoatMove, type BoatProgress,
-  type ConnectionsData, type ConnectionsProgress, type MiniState,
+  type ConnectionsData, type ConnectionsProgress, type MemoryData, type MemoryProgress, type MiniState,
   type SnowRunData, type SnowRunProgress, type UnblockMove, type UnblockPuzzle, type WhackData, type WhackProgress,
 } from "@/lib/games";
 import { gameNames, mn } from "@/locales/mn";
@@ -17,11 +17,13 @@ import BoatExample from "./boat/BoatExample";
 import BoatRace from "./boat/BoatRace";
 import { LETTER } from "./boat/engine";
 import Connections, { GroupBar, Mistakes } from "./Connections";
+import Memory, { MemoryBoard, MemoryExample } from "./Memory";
 import Unblock, { ParkingLot, UnblockExample, replay } from "./Unblock";
 import Whack, { WhackExample } from "./whack/Whack";
 import SnowRun, { SnowRunExample } from "./snowrun/SnowRun";
 import { runPoints } from "./snowrun/sim";
 import styles from "./games.module.css";
+import mem from "./memory.module.css";
 
 const t = mn.mini;
 const MAX_BONUS = 400;
@@ -48,6 +50,14 @@ function HowTo({ game }: { game: string }) {
       <span className={portal.kicker}>{t.example}</span>
       <GroupBar group={{ ...mn.connections.example, level: 1 }} />
       <p className={styles.line}>{mn.connections.exampleLine}</p>
+    </div>
+  </>;
+  if (game === "memory") return <>
+    <ol className={styles.rules}>{mn.memory.rules.map((r, i) => <li key={i}><span>{i + 1}</span>{r}</li>)}</ol>
+    <div className={styles.example}>
+      <span className={portal.kicker}>{t.example}</span>
+      <MemoryExample />
+      <p className={styles.line}>{mn.memory.exampleLine}</p>
     </div>
   </>;
   if (game === "boat") return <>
@@ -92,6 +102,9 @@ function summary(game: string, state: MiniState, results: NonNullable<MiniState[
   if (game === "connections") {
     return results.solved ? mn.connections.breakdown(finish, bonus)
       : mn.connections.partial((state.progress as ConnectionsProgress | undefined)?.found.length ?? 0);
+  }
+  if (game === "memory") {
+    return mn.memory.breakdown(finish, bonus, (state.progress as MemoryProgress | undefined)?.moves ?? 0);
   }
   if (game === "unblock") {
     const moves = (state.submission as UnblockMove[] | undefined) ?? [];
@@ -233,6 +246,7 @@ export default function MiniGame({ token, onClose, onOpenBoard }: {
 
   // Each game reads its own progress shape
   const linked = state?.progress as ConnectionsProgress | undefined;
+  const flipped = state?.progress as MemoryProgress | undefined;
 
   if (state?.phase === "playing" && game === "unblock" && state.data && state.startedAt) body = <section className={styles.card}>
     <Unblock key={retryKey} puzzle={state.data as UnblockPuzzle} storageKey={storageKey} busy={busy}
@@ -247,6 +261,13 @@ export default function MiniGame({ token, onClose, onOpenBoard }: {
     </div>
     <Connections data={state.data as ConnectionsData} progress={linked} busy={busy} onGuess={onGuess}
       devGroups={getDevAnswer() ? state.devSolution?.groups : undefined} />
+  </section>;
+
+  // The whole board fits between the header and the tab bar: no scrolling to find a card
+  const pairing = state?.phase === "playing" && game === "memory";
+  if (pairing && state.data && flipped) body = <section className={`${styles.card} ${mem.play}`}>
+    <Memory data={state.data as MemoryData} progress={flipped} onFlip={onGuess}
+      devLayout={getDevAnswer() ? state.devSolution?.layout : undefined} />
   </section>;
 
   const whacking = game === "whack" && (state?.phase === "playing" || (state?.phase === "done" && runHeld));
@@ -278,6 +299,8 @@ export default function MiniGame({ token, onClose, onOpenBoard }: {
       {linked.found.map((g) => <GroupBar key={g.title} group={g} />)}
       {linked.missed.map((g) => <GroupBar key={g.title} group={g} missed />)}
     </div>}
+    {game === "memory" && flipped && state.data && <MemoryBoard data={state.data as MemoryData} faces={flipped.faces}
+      up={() => true} matched={flipped.matched} small />}
     {game === "whack" && (state.progress as WhackProgress | undefined)?.round && (() => {
       const r = (state.progress as WhackProgress).round!;
       return <p className={styles.line} style={{ textAlign: "center" }}>{mn.whack.breakdown(r.snowmen, r.gold, r.gifts)}</p>;
@@ -289,7 +312,7 @@ export default function MiniGame({ token, onClose, onOpenBoard }: {
         <span>{mn.snowrun.run(i + 1)}</span><strong>{mn.snowrun.meters(r.m)}</strong>
       </li>)}
     </ol>}
-    <p className={styles.line}>{mn.trivia.tomorrow}</p>
+    <p className={styles.line}>{state.day === FINAL_DAY ? mn.games.playedLineLast : mn.trivia.tomorrow}</p>
     <div className={styles.stack}>
       <button className={portal.primary} onClick={() => { refreshGames(); onOpenBoard(); }}>{mn.board.title}</button>
       <button className={portal.secondary} onClick={close}>{t.close}</button>
@@ -298,7 +321,7 @@ export default function MiniGame({ token, onClose, onOpenBoard }: {
 
   return <>
     <div className={portal.screenBackdrop} aria-hidden="true" />
-    <section className={portal.screen} aria-labelledby="mini-title">
+    <section className={pairing ? `${portal.screen} ${mem.fit}` : portal.screen} aria-labelledby="mini-title">
       <div className={portal.screenInner}>
         <header className={portal.screenHead}>
           <button className={portal.iconBtn} aria-label={mn.board.back} onClick={close}><PixelIcon name="back" size={18} /></button>

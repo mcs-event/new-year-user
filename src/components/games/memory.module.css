@@ -1,0 +1,172 @@
+/* Christmas Pairs cards. Tokens (--gold, --warm, --sky-0, --walnut-l …) come from the app shell. */
+/* While playing, the screen is exactly as tall as the space between the header and the tab
+   bar, and the board takes what is left. Only very short screens (a phone on its side) scroll. */
+section.fit {
+  padding-bottom: 12px;
+}
+
+.fit > div {
+  min-height: 100%;
+  grid-template-rows: auto 1fr;
+}
+
+section.play {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+}
+
+.game {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+}
+
+.board {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  container-type: size;
+}
+
+/* Cards share the height there is, up to a playing card's shape */
+.board .grid {
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+  height: min(100cqh, 120cqw);
+}
+
+.board .card {
+  aspect-ratio: auto;
+}
+
+.board .face svg {
+  width: 72%;
+  height: 72%;
+  max-width: 72px;
+  max-height: 72px;
+}
+
+.grid {
+  display: grid;
+  gap: 8px;
+}
+
+.grid[data-small] {
+  gap: 5px;
+  width: min(100%, 240px);
+  margin-inline: auto;
+}
+
+.card {
+  aspect-ratio: 1 / 1.08;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 600px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.32s ease;
+}
+
+.card[data-up] .inner {
+  transform: rotateY(180deg);
+}
+
+.back,
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  backface-visibility: hidden;
+}
+
+/* Face down: walnut like the stage sign, with a gold snowflake */
+.back {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 3px, transparent 3px 9px),
+    linear-gradient(160deg, #b0683e, #7c4426);
+  box-shadow: inset 0 0 0 2px rgba(232, 181, 74, 0.75), 0 3px 0 rgba(5, 10, 26, 0.5);
+  color: var(--gold);
+}
+
+.card[data-pending] .back {
+  filter: brightness(1.25);
+}
+
+/* Face up: night sky, so the voxel icons read like lit windows */
+.face {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 50% 35%, #26335a, #1a2338 70%);
+  box-shadow: inset 0 0 0 2px rgba(255, 241, 214, 0.35);
+}
+
+.card[data-matched] .face {
+  box-shadow: inset 0 0 0 2px #78d282, 0 0 12px rgba(120, 210, 130, 0.35);
+}
+
+.note {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--muted);
+}
+
+.counts {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.counts strong {
+  color: var(--gold);
+  font: 700 18px var(--display);
+  white-space: nowrap;
+}
+
+.example {
+  display: grid;
+  grid-template-columns: repeat(2, 64px);
+  gap: 8px;
+  justify-content: center;
+}
+
+/* Most phones with the browser's bars showing: a one-line header leaves more for the cards */
+@media (max-height: 700px) {
+  .fit header {
+    padding-block: 4px;
+  }
+
+  .fit header p {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner {
+    transition: none;
+  }
+}
