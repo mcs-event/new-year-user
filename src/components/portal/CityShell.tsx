@@ -11,7 +11,7 @@ import { setMusic } from "@/components/city/music";
 import DevPanel from "@/components/games/DevPanel";
 import { mn } from "@/locales/mn";
 import { newYear, pad, showStart, splitTime, useCountdown } from "./Countdown";
-import { featureById, featureForPath, labels, safeNext, snowPaths, tabFeatures } from "./routes";
+import { featureById, featureForPath, isLocked, labels, safeNext, snowPaths, tabFeatures } from "./routes";
 import { useSession } from "./SessionProvider";
 import { Curtain, LitTitle, StageFrame, Sweep, type CurtainPhase } from "./ShowSet";
 import Snow from "./Snow";
@@ -279,8 +279,8 @@ export default function CityShell({ children }: { children: ReactNode }) {
       {showPage ? children : <p role="status" className={styles.status}>Уншиж байна…</p>}
 
       {showTabs && <nav className={styles.tabs} aria-label="Баярын хот">
-        {tabFeatures.map((f) => <button key={f.id} aria-current={selected === f.id || undefined} data-soon={f.soon || undefined}
-          aria-label={f.soon ? `${f.tab}, ${mn.reveal.tabSoon}` : undefined} onClick={() => tabClick(f.id)}>
+        {tabFeatures.map((f) => <button key={f.id} aria-current={selected === f.id || undefined} data-soon={isLocked(f, profile?.admin) || undefined}
+          aria-label={isLocked(f, profile?.admin) ? `${f.tab}, ${mn.reveal.tabSoon}` : undefined} onClick={() => tabClick(f.id)}>
           <MenuIcon name={f.icon} size={22} /><span>{f.tab}</span>
         </button>)}
         {profile?.admin && <button onClick={() => go("/admin")}>
@@ -294,10 +294,12 @@ export default function CityShell({ children }: { children: ReactNode }) {
 }
 
 /** Бүтэн дэлгэцийн сегмент (тоолол, гацуур, хөтөлбөр, ширээ): толгой + буцах товч */
-export function ScreenFrame({ id, fill, children }: {
+export function ScreenFrame({ id, fill, bare, children }: {
   id: BuildingId;
   /** Агуулга нь дэлгэцийг дүүргэж өөрөө гүйлгэнэ (Wrapped) */
   fill?: boolean;
+  /** Гарчиг, буцах товчтой толгойг нуух (Wrapped) */
+  bare?: boolean;
   children: ReactNode;
 }) {
   const { home } = useCity();
@@ -305,12 +307,12 @@ export function ScreenFrame({ id, fill, children }: {
   return <>
     <div className={styles.screenBackdrop} aria-hidden="true" />
     <Sweep key={id} />
-    <section className={styles.screen} data-fill={fill || undefined}>
+    <section className={styles.screen} data-fill={fill || undefined} data-bare={bare || undefined}>
       <div className={styles.screenInner}>
-        <header className={styles.screenHead}>
+        {!bare && <header className={styles.screenHead}>
           <button className={styles.iconBtn} aria-label="Хот руу буцах" onClick={() => home(id)}><PixelIcon name="back" size={18} /></button>
           <div><h1>{feature.title}</h1></div>
-        </header>
+        </header>}
         {children}
       </div>
     </section>

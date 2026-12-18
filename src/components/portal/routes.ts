@@ -13,7 +13,14 @@ export type Feature = {
   action: string;
   /** Түгжээтэй: цэсэнд цоож + "Удахгүй", дэлгэц нь "Тун удахгүй" хөшиг */
   soon?: boolean;
+  /** `soon` байсан ч админд нээлттэй (бүгдэд нээхээс өмнө админ урьдчилж үзнэ) */
+  adminEarly?: boolean;
 };
+
+/** Энэ хэрэглэгчид түгжээтэй юу: `soon`, гэхдээ `adminEarly` бол админд нээлттэй */
+export function isLocked(feature: Feature, admin?: boolean) {
+  return !!feature.soon && !(feature.adminEarly && admin);
+}
 
 export const features: Feature[] = [
   {
@@ -51,7 +58,9 @@ export const features: Feature[] = [
     title: "Wrapped",
     line: "Өнгөрсөн жилийн ололт амжилтуудыг эргэн нэг санацгаая.",
     action: "Эргэн санах",
-    soon: true, // Нээх: энэ мөрийг устгахад Тойм дээр MCS Wrapped слайдууд гарна.
+    // Бүгдэд нээх: доорх хоёр мөрийг устгана. Одоохондоо зөвхөн админд нээлттэй.
+    soon: true,
+    adminEarly: true,
   },
   {
     id: "neighbour",
