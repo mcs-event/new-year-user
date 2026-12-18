@@ -58,9 +58,6 @@ export const features: Feature[] = [
     title: "Wrapped",
     line: "Өнгөрсөн жилийн ололт амжилтуудыг эргэн нэг санацгаая.",
     action: "Эргэн санах",
-    // Бүгдэд нээх: доорх хоёр мөрийг устгана. Одоохондоо зөвхөн админд нээлттэй.
-    soon: true,
-    adminEarly: true,
   },
   {
     id: "neighbour",
