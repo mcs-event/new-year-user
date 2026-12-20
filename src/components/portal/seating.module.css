@@ -92,6 +92,20 @@ section.table {
 
 .table b { background: var(--gold); color: var(--sky-0); }
 
+/* Loading: grey bars in the card's own layout */
+.skeleton i {
+  display: block;
+  height: .9em;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #fff1d614 25%, #fff1d633 50%, #fff1d614 75%) 0 0 / 300% 100%;
+  animation: seatShimmer 1.4s linear infinite;
+}
+.skeleton header h3 i { height: .8em; }
+.skeleton header > i { height: 13px; }
+.skeleton li i[data-tag] { flex: none; width: 44px; height: 18px; margin-left: auto; }
+@keyframes seatShimmer { to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } }
+
 /* Compact phone and city sheet */
 @container seating (max-width: 285px) {
   .table header, .table li { gap: 5px; padding-inline: 8px; }

@@ -57,8 +57,10 @@ function SoonCountdown({ revealAt, onZero }: { revealAt: string; onZero?: () => 
  * When it opens (the date passes while watching, or the first visit after it) the
  * curtain parts once.
  */
-export default function Reveal<C>({ token, id, title, children }: {
+export default function Reveal<C>({ token, id, title, children, placeholder }: {
   token: string; id: RevealId; title: string; children: (content: C) => ReactNode;
+  /** Shown while the server is asked; defaults to an empty card */
+  placeholder?: ReactNode;
 }) {
   const { state, failed, load } = useReveal<C>(token, id);
   const sawLocked = useRef(false);
@@ -91,7 +93,7 @@ export default function Reveal<C>({ token, id, title, children }: {
     <p role="alert">{t.error}</p>
     <button className={styles.secondary} onClick={load}>{t.retry}</button>
   </div>;
-  if (!state) return <div className={styles.card} aria-busy="true" />;
+  if (!state) return placeholder ?? <div className={styles.card} aria-busy="true" />;
   if (!state.open && !state.revealAt) return null;
   if (!state.open) return <ComingSoon title={title} revealAt={state.revealAt ?? undefined} onZero={onZero} />;
   return <div className={styles.revealed}>
