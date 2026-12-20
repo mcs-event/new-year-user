@@ -43,7 +43,7 @@
   font: 400 .55em/1 sans-serif;
 }
 
-.table :is(header, summary) strong { font: inherit; }
+.table :is(header, summary) strong { font: inherit; font-family: var(--font-num), Georgia, serif; font-variant-numeric: lining-nums; }
 
 .table :is(header, summary) > span {
   color: #dce6ff;
@@ -121,7 +121,6 @@
 
 /* All tables page: one quiet panel, a row per table */
 .board {
-  container: board / inline-size;
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -146,55 +145,69 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .empty { margin: 0; padding: 8px 4px; color: #dce6ffb0; }
 
-/* Table numbers: rounded tiles, mine gold, the open one ringed */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
-  gap: 8px;
-  list-style: none;
+/* Table numbers: one sliding strip; ‹ › step through, the picked one sits in the middle */
+.strip { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.rail {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: safe center;
+  gap: 6px;
+  min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: 6px 14px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
 }
-/* Balanced rows: as many columns as fit (--max, by width), then spread the
-   tables evenly so the last row is never a lone tile (19 → 7+7+5, 5+5+5+4) */
-.grid { --max: 4; }
-@container board (min-width: 282px) { .grid { --max: 5; } }
-@container board (min-width: 340px) { .grid { --max: 6; } }
-@container board (min-width: 398px) { .grid { --max: 7; } }
-@container board (min-width: 456px) { .grid { --max: 8; } }
-@container board (min-width: 514px) { .grid { --max: 9; } }
-@container board (min-width: 572px) { .grid { --max: 10; } }
-@container board (min-width: 630px) { .grid { --max: 11; } }
-@container board (min-width: 688px) { .grid { --max: 12; } }
-@supports (width: round(up, 1px, 1px)) {
-  .grid {
-    --rows: round(up, calc(var(--n, 1) / var(--max)), 1);
-    grid-template-columns: repeat(round(up, calc(var(--n, 1) / var(--rows)), 1), minmax(0, 1fr));
-  }
-}
+.rail::-webkit-scrollbar { display: none; }
+.rail li { flex: none; scroll-snap-align: center; }
 .no {
   display: grid;
   place-items: center;
-  width: 100%;
-  aspect-ratio: 1;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 1px solid #ad8d5199;
-  border-radius: 12px;
-  background: #ffffff05;
-  color: #ffe3a2;
-  font: italic 600 19px/1 Georgia, serif;
+  border: 1px solid #ad8d5166;
+  border-radius: 13px;
+  background: #ffffff06;
+  color: #ffe3a2cc;
+  font: italic 600 19px/1 var(--font-num), Georgia, serif;
+  /* Georgia only has old-style figures (3, 4, 5, 7, 9 drop below the line): numbers use Lora */
+  font-variant-numeric: lining-nums;
   cursor: pointer;
-  transition: background .15s, opacity .15s, box-shadow .15s;
+  transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .15s;
 }
-.no:hover { background: #ffffff12; }
+.no:hover { background: #ffffff12; color: #ffe3a2; }
 .no:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.no[aria-pressed="true"] { background: #e8b54a26; border-color: #ffe3a2; box-shadow: 0 0 0 2px #e8b54a66; }
-.no[data-mine] { background: #e8b54a; border-color: #ffe3a2; color: #0b1a36; }
+.no[aria-pressed="true"] { border-color: #ffe3a2; background: #e8b54a2e; color: #fff6e3; box-shadow: 0 0 0 2px #e8b54a59; transform: scale(1.08); }
+.no[data-mine] { border-color: #ffe3a2; background: #e8b54a; color: #0b1a36; }
 .no[data-mine][aria-pressed="true"] { box-shadow: 0 0 0 2px #07142b, 0 0 0 4px #e8b54a; }
-.no[data-dim] { opacity: .3; }
+.step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 44px;
+  padding: 0 0 3px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #dcb465;
+  font: 400 28px/1 var(--body);
+  cursor: pointer;
+}
+.step:hover:not(:disabled) { background: #ffffff0d; }
+.step:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.step:disabled { opacity: .25; cursor: default; }
 
 /* The open table's guests, below the grid */
 .detail {
+  container-type: inline-size;
   min-width: 0;
   border: 1px solid #e8b54a3d;
   border-radius: 16px;
@@ -206,13 +219,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 52px;
+  min-height: 56px;
   padding: 10px 14px;
   border-bottom: 1px solid #e8b54a40;
   background: linear-gradient(180deg, #ffffff0f, #ffffff05);
 }
-.detail h3 { margin: 0; color: #fff6e3; font: 700 16px/1.2 var(--body); }
-.detail h3 strong { color: #ffe3a2; font: italic 600 20px/1 Georgia, serif; }
+/* same title as my table's card: ✧ Ширээ #8 ✧ in gold serif */
+.detail h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: #ffe3a2;
+  font: italic 600 clamp(20px, 6.5cqi, 25px)/1.2 Georgia, serif;
+}
+.detail h3::before,
+.detail h3::after { content: "✧" / ""; color: #dcb465; font: 400 .55em/1 sans-serif; }
+.detail h3 strong { font: inherit; font-family: var(--font-num), Georgia, serif; font-variant-numeric: lining-nums; }
 .detail header em { color: #e8b54a; font: 800 10.5px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; font-style: normal; }
 .detail .empty { padding: 16px 14px; }
 
@@ -246,6 +270,7 @@
 /* All tables page while loading: the same panel, search and rows */
 .board.skeleton .search i { height: 44px; border-radius: 999px; }
 .board.skeleton .no { border-color: #ffffff1f; cursor: default; }
+.board.skeleton .rail { overflow: hidden; }
 .board.skeleton .detail header i { width: 40%; height: 1.1em; }
 .board.skeleton .guests li i { width: 45%; }
 
