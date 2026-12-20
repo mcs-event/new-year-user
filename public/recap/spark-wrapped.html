@@ -326,17 +326,12 @@ html.embed #spark-root { max-width: none; }
 .ar-hills { position: absolute; left: -2%; right: -2%; bottom: 30px; background-repeat: repeat-x; background-position: 0 100%; }
 .ar-hills.far { height: 84px; background-image: radial-gradient(84px 56px at 50% 100%, #ff8cc3 97%, transparent 100%); background-size: 168px 100%; }
 .ar-hills.mid { height: 48px; background-image: radial-gradient(52px 34px at 50% 100%, #b7ee2b 97%, transparent 100%); background-size: 104px 100%; }
-.go .ar-hills.far { animation: hz-far 8s linear infinite; } @keyframes hz-far { to { background-position: -168px 100%; } }
-.go .ar-hills.mid { animation: hz-mid 2.6s linear infinite; } @keyframes hz-mid { to { background-position: -104px 100%; } }
 .ar-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background-color: #110c22; background-image: repeating-linear-gradient(90deg, #fff1da 0 26px, transparent 26px 96px); background-size: 192px 4px; background-repeat: repeat-x; background-position: 0 14px; }
-.go .ar-ground { animation: hz-gr .58s linear infinite; } @keyframes hz-gr { to { background-position: -192px 14px; } }
-.ar-horse { position: absolute; left: 44px; bottom: 20px; width: 190px; height: 150px; overflow: visible; transform: translateX(-130%);
+.ar-horse { position: absolute; left: calc(50% - 82px); bottom: 20px; width: 190px; height: 150px; overflow: visible; transform: translateX(-130%);
   filter: drop-shadow(2px 0 0 #110c22) drop-shadow(-2px 0 0 #110c22) drop-shadow(0 2px 0 #110c22) drop-shadow(0 -2px 0 #110c22); }
-.go .ar-horse { animation: hz-in 1.7s cubic-bezier(.12, .75, .25, 1) .15s forwards; } @keyframes hz-in { to { transform: none; } }
-.hz-body { fill: #fff1da; } .hz-far { fill: #d9c9a8; } .hz-mane { fill: #ff5ea8; }
-.ar-dust { position: absolute; left: 92px; bottom: 28px; width: 18px; height: 18px; border-radius: 50%; opacity: 0; background: #fff1da; }
-.go .ar-dust { animation: hz-dust .8s ease-out calc(1.4s + var(--d)) infinite; }
-@keyframes hz-dust { 0% { opacity: 0; transform: translate(0, 4px) scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-70px, -12px) scale(2); } }
+.go .ar-horse { animation: hz-in .85s cubic-bezier(.16, .72, .32, 1) forwards; } @keyframes hz-in { to { transform: none; } }
+
+.ar-dust { position: absolute; bottom: 27px; width: 7px; height: 7px; border-radius: 50%; opacity: 0; background: #fff1da; }
 /* --- Artiors 2: trophy + music --- */
 .ar-cup { position: absolute; left: 50%; bottom: 9%; width: 104px; height: 104px; margin-left: -52px; transform: translateY(120%) scale(.6); }
 .go .ar-cup { transform: none; transition: transform 1.3s cubic-bezier(.2, 1.3, .4, 1) .2s; animation: hz-hover 2.8s ease-in-out 1.6s infinite alternate; } @keyframes hz-hover { from { translate: 0 0; rotate: -2deg; } to { translate: 0 -9px; rotate: 2.5deg; } }
@@ -734,7 +729,7 @@ html.embed #spark-root { max-width: none; }
       return '<div class="hk-vz"><div class="ar-led">' + o + '</div><div class="ar-stand"></div></div>';
     },
     ar1: function () { // the horse greeting: a rigged horse in a real gallop (see createHorse), the world scrolls past it
-      var dust = ''; for (var q = 0; q < 4; q++) dust += '<i class="ar-dust" style="--d:' + (q * .2).toFixed(2) + 's"></i>';
+      var dust = '<i class="ar-dust"></i>'.repeat(6);
       return '<div class="hk-vz ar-scene"><i class="ar-sun"></i><i class="ar-hills far"></i><i class="ar-hills mid"></i><i class="ar-ground"></i>' + dust + '<svg class="ar-horse" viewBox="-92 -140 190 150" aria-hidden="true"></svg></div>';
     },
     ar2: function () { // a trophy rises, the music plays
@@ -988,7 +983,7 @@ html.embed #spark-root { max-width: none; }
   /* =====================================================================
      THE HORSE: an articulated rig, not a looped drawing.
      Side view, facing right, 1 unit = 1 px of the svg (viewBox -92 -140 190 150, ground at y = 0).
-     - Body: one stride = 0.8 s. It rises in the suspension phase and pitches with the gait.
+     - Body: one stride = 0.46 s. It rises in the suspension phase and pitches with the gait.
      - Legs: real proportions. Foreleg shoulder > forearm > knee > cannon > fetlock > pastern > hoof.
        Hind leg thigh > stifle > tibia > hock > cannon > fetlock > hoof (stifle forward, hock back).
      - Every hoof is placed on the ground (world space) during its stance and slides back with the ground;
@@ -999,29 +994,52 @@ html.embed #spark-root { max-width: none; }
      ===================================================================== */
   function createHorse(svg) {
     var NS = 'http://www.w3.org/2000/svg', R = Math.PI / 180;
-    var STRIDE = 260, CYCLE = 800;
-    var SH = { x: 30, y: 8 }, HP = { x: -34, y: 6 };           // shoulder and hip joints in the torso frame
+    var STRIDE = 360, CYCLE = 460, TAU = 2 * Math.PI;
+    var scene = svg.parentNode, road = scene.querySelector('.ar-ground');
+    var far = scene.querySelector('.ar-hills.far'), mid = scene.querySelector('.ar-hills.mid');
+    var dust = scene.querySelectorAll('.ar-dust');
+    var SH = { x: 30, y: 8 }, HP = { x: -34, y: 6 };
+    // Stagger the four contacts. The leading legs reach further under/in front of the body.
     var LIMBS = [
-      { hind: 1, far: 1, td: .10, s: .27, x0: -4, lift: 30, q: [-.25, .9] },
-      { hind: 0, far: 1, td: .44, s: .23, x0: 64, lift: 34 },
-      { hind: 1, far: 0, td: 0,   s: .27, x0: -4, lift: 30, q: [-.25, .9] },
-      { hind: 0, far: 0, td: .30, s: .23, x0: 64, lift: 34 }
+      { hind: 1, far: 1, td: .135, s: .19, x0: 10, lift: 29 },
+      { hind: 0, far: 1, td: .49, s: .17, x0: 74, lift: 35 },
+      { hind: 1, far: 0, td: 0, s: .19, x0: -4, lift: 26 },
+      { hind: 0, far: 0, td: .335, s: .17, x0: 60, lift: 32 }
     ];
     function el(tag, attrs, parent) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); (parent || svg).appendChild(n); return n; }
     svg.innerHTML = '';
-    el('ellipse', { cx: 0, cy: 2, rx: 74, ry: 5, fill: 'rgba(0,0,0,.35)' });
+    var ink = '#231430', coat = '#ffc079', cream = '#fff1da', shade = '#d97151';
+    function shape(parent, color, d) {
+      return el('path', { fill: color, d: d || '' }, parent);
+    }
+    var shadow = el('ellipse', { cx: 0, cy: 2, rx: 74, ry: 5, fill: '#070413' });
     var root = el('g', {});
-    var P = {}; // dynamic paths, in drawing order
-    P.fh = el('path', { 'class': 'hz-far' }, root); P.ff = el('path', { 'class': 'hz-far' }, root);
-    P.tail = el('path', { 'class': 'hz-mane' }, root);
-    P.torso = el('path', { 'class': 'hz-body', d: 'M24 -19 C14 -15 2 -14 -10 -15 C-22 -17 -32 -21 -42 -18 C-52 -14 -55 -2 -52 9 C-50 16 -42 18 -34 17 C-22 16 -12 19 0 23 C12 24 26 25 36 21 C43 16 45 5 41 -4 C38 -10 32 -15 24 -19 Z' }, root);
-    P.neck = el('path', { 'class': 'hz-body' }, root);
-    P.mane = el('path', { 'class': 'hz-mane' }, root);
-    P.head = el('g', {}, root);
-    el('path', { 'class': 'hz-body', d: 'M-4 -4 C5 -6 20 -3 31 3 C35 6 35 11 31 12.5 C26 13.5 21 12 16 12 C12 15.5 5 16 -1 12 C-5 8 -6 0 -4 -4 Z' }, P.head);
-    P.ear = el('path', { 'class': 'hz-body', d: 'M-3 -5 L-1 -15 L5 -6 Z' }, P.head);
-    el('circle', { cx: 17, cy: 1.5, r: 1.6, fill: '#110c22' }, P.head); el('ellipse', { cx: 31, cy: 8, rx: 1.2, ry: .8, fill: 'rgba(17,12,34,.55)' }, P.head);
-    P.nh = el('path', { 'class': 'hz-body' }, root); P.nf = el('path', { 'class': 'hz-body' }, root);
+    // Each leg has its own depth layer so a raised hoof can pass behind the belly.
+    function limb(far) {
+      var g = el('g', {}, root);
+      return { muscle: shape(g, far ? '#ac514a' : coat),
+        sock: shape(g, far ? '#e4a98b' : cream), hoof: shape(g, ink) };
+    }
+    var limbs = [limb(true), limb(true)];
+    var tail = shape(root, '#c82269'), plume = shape(root, '#ff5797'), streak = shape(root, '#ffb4c5');
+    shape(root, coat, 'M-52 7 C-63 -12 -47 -28 -26 -22 C-4 -15 5 -20 23 -23 C41 -26 51 -4 43 12 C37 27 12 27 -4 21 Q-18 15 -32 20 Q-46 22 -52 7Z');
+    shape(root, shade, 'M-49 -1 Q-37 16 -20 12 C-2 10 10 25 37 11 Q29 32 -6 20 Q-18 16 -36 20Z');
+    var neck = shape(root, coat), throat = shape(root, shade);
+    var mane = shape(root, '#c82269'), locks = shape(root, '#ff5797'), glint = shape(root, '#ffb4c5');
+    var head = el('g', {}, root);
+    shape(head, shade, 'M-5 -3 Q-14 -8 -13 -16 Q-5 -14 1 -4Z');
+    shape(head, coat, 'M-8 -1 Q-4 -10 9 -7 Q17 -6 20 -2 L35 2 Q41 5 37 12 Q35 16 28 14 L17 11 C10 22 -11 16 -8 -1Z');
+    shape(head, shade, 'M-6 7 Q3 16 14 7 Q11 17 2 15 Q-5 14 -6 7');
+    shape(head, cream, 'M10 -6 Q17 -5 20 -2 L35 2 L32 7 Q18 1 13 1Z');
+    shape(head, '#63334a', 'M30 1 Q41 2 37 12 Q35 16 27 14 Q24 8 30 1Z');
+    shape(head, ink, 'M8 1 Q12 -3 16 1 Q14 7 9 4Z M32 7 Q33 3 36 6 Q36 9 32 7 M29 11 L37 10 Q34 13 29 11');
+    el('circle', { cx: 13, cy: 1, r: 1, fill: 'white' }, head);
+    var ear = el('g', {}, head);
+    shape(ear, coat, 'M-2 -4 Q-6 -12 0 -19 Q5 -13 5 -4Z');
+    shape(ear, shade, 'M0 -7 Q-2 -10 0 -15 L3 -7Z');
+    shape(head, '#ff5797', 'M-5 -6 Q8 -12 16 -5 L9 -5 L11 -2 Q4 -6 -5 -4Z');
+    limbs.push(limb(false), limb(false));
+    shape(root, shade, 'M-23 -12 Q-11 -3 -24 11 Q-16 -2 -23 -12 M25 -9 Q14 2 27 17 Q9 4 25 -9');
 
     function e(a) { return { x: -Math.sin(a), y: Math.cos(a) }; }                    // unit vector, angle from vertical, positive = backwards
     function rot(p, deg) { var c = Math.cos(deg * R), s = Math.sin(deg * R); return { x: p.x * c - p.y * s, y: p.x * s + p.y * c }; }
@@ -1033,58 +1051,55 @@ html.embed #spark-root { max-width: none; }
     }
     function disc(c, r) { return 'M' + f1(c.x - r) + ' ' + f1(c.y) + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0Z'; }
     function poly(a) { return 'M' + a.map(pt).join('L') + 'Z'; }
-    function ribbon(c, w) {        // centre line + widths -> polygon
-      var L = [], Rr = [];
-      for (var i = 0; i < c.length; i++) {
-        var a = c[Math.max(0, i - 1)], b = c[Math.min(c.length - 1, i + 1)], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
-        L.push({ x: c[i].x + nx * w[i] / 2, y: c[i].y + ny * w[i] / 2 }); Rr.push({ x: c[i].x - nx * w[i] / 2, y: c[i].y - ny * w[i] / 2 });
-      }
-      return poly(L.concat(Rr.reverse()));
-    }
-
     /* ---- inverse kinematics ---- */
     function ikFore(S, F, L1, L2) {   // knee bends so the lower leg folds backwards
       var dx = F.x - S.x, dy = F.y - S.y, d = Math.min(Math.hypot(dx, dy), L1 + L2 - .6), beta = Math.atan2(-dx, dy);
       var a = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))), a1 = beta - a, ev = e(a1), ef = e(beta);
       return { K: { x: S.x + L1 * ev.x, y: S.y + L1 * ev.y }, F: { x: S.x + d * ef.x, y: S.y + d * ef.y } };
     }
-    var LF = 30, LT = 34, LC = 27, KK = .95;
-    function hindFK(H, q) {
-      var a = e(q[0]), b = e(q[0] + q[1]), c = e(q[0] + q[1] * (1 - KK));
-      var St = { x: H.x + LF * a.x, y: H.y + LF * a.y }, Hk = { x: St.x + LT * b.x, y: St.y + LT * b.y };
-      return { St: St, Hk: Hk, F: { x: Hk.x + LC * c.x, y: Hk.y + LC * c.y } };
-    }
-    function ikHind(H, T, q) {       // 2 degrees of freedom (femur angle, stifle flexion), hock follows the stifle
-      q = q.slice();
-      for (var it = 0; it < 14; it++) {
-        var F = hindFK(H, q).F, ex = T.x - F.x, ey = T.y - F.y; if (ex * ex + ey * ey < .01) break;
-        var h = .002, Fa = hindFK(H, [q[0] + h, q[1]]).F, Fb = hindFK(H, [q[0], q[1] + h]).F;
-        var j11 = (Fa.x - F.x) / h, j21 = (Fa.y - F.y) / h, j12 = (Fb.x - F.x) / h, j22 = (Fb.y - F.y) / h, det = j11 * j22 - j12 * j21;
-        if (Math.abs(det) < 1e-3) break;
-        q[0] += (j22 * ex - j12 * ey) / det * .8; q[1] += (-j21 * ex + j11 * ey) / det * .8;
-        q[0] = Math.max(-1.3, Math.min(1.7, q[0])); q[1] = Math.max(.05, Math.min(2.4, q[1]));
-      }
-      return q;
+    // The thigh and cannon rotate together. Solve their combined length against
+    // the tibia analytically, so dropped frames cannot flip the hock backwards.
+    function hindJoints(H, F) {
+      var joint = ikFore(H, F, 46, 30);
+      var St = { x: H.x + (joint.K.x - H.x) * .54, y: H.y + (joint.K.y - H.y) * .54 };
+      return { St: St, Hk: { x: St.x + F.x - joint.K.x, y: St.y + F.y - joint.K.y }, F: F };
     }
 
     /* ---- gait ---- */
     function hermite(p0, p1, m0, m1, s) { var s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * p0 + (s3 - 2 * s2 + s) * m0 + (-2 * s3 + 3 * s2) * p1 + (s3 - s2) * m1; }
     function foot(L, t) {
-      var psi = ((t - L.td) % 1 + 1) % 1, x, h, phi;
-      if (psi < L.s) { x = L.x0 - STRIDE * psi; h = 0; phi = -30 + 18 * Math.pow(psi / L.s, 2); }
-      else {
-        var sg = (psi - L.s) / (1 - L.s), xlo = L.x0 - STRIDE * L.s, m = -STRIDE * (1 - L.s) * .85;
-        x = hermite(xlo, L.x0, m, m, sg);
-        h = L.lift * Math.pow(Math.sin(Math.PI * Math.pow(sg, .85)), 1.3);
-        phi = -12 * (1 - sg) - 30 * sg + 44 * Math.sin(Math.PI * sg);
+      var psi = (t - L.td + 1) % 1, x = L.x0 - STRIDE * psi, h = 0, phi = -22;
+      if (psi >= L.s) {
+        var sg = (psi - L.s) / (1 - L.s), m = -STRIDE * (1 - L.s);
+        // Match ground velocity at both ends, folding the foreleg early in recovery.
+        x = hermite(L.x0 - STRIDE * L.s, L.x0, m, m, sg);
+        var arc = Math.sin(Math.PI * sg);
+        h = L.lift * arc * arc * (1 + (L.hind ? -.24 : .32) * Math.sin(TAU * sg));
+        phi += (L.hind ? 38 : 56) * arc * arc;
       }
       return { x: x, h: h, phi: phi };
     }
 
-    function draw(t) {
-      var yc = -80 - 9 * (.5 + .5 * Math.cos(2 * Math.PI * (t - .83))), th = 3.2 * Math.sin(2 * Math.PI * (t - .5)) + 1;
+    function draw(cycles) {
+      var t = cycles % 1, distance = cycles * STRIDE;
+      road.style.backgroundPositionX = -(distance % 96) + 'px';
+      mid.style.backgroundPositionX = -(distance * .17 % 104) + 'px';
+      far.style.backgroundPositionX = -(distance * .055 % 168) + 'px';
+      var flight = .5 + .5 * Math.cos(TAU * (t - .825));
+      var yc = -77 - 11 * flight + 2 * Math.cos(2 * TAU * (t - .17));
+      var th = 4.4 * Math.sin(TAU * (t - .32)) - 1;
+      shadow.setAttribute('rx', f1(73 - 14 * flight));
+      shadow.setAttribute('opacity', f1(1 - .45 * flight));
+      dust.forEach(function (p, i) {
+        var leg = LIMBS[i < 3 ? 2 : 0], j = i % 3;
+        var age = (t - leg.td - leg.s + 1) % 1, u = Math.min(1, age / (.25 + j * .06));
+        var x = leg.x0 - STRIDE * (leg.s + age) + u * j * 9;
+        p.style.left = 'calc(50% + ' + f1(x + 10) + 'px)';
+        p.style.opacity = cycles < 1.9 ? 0 : .7 * (1 - u);
+        p.style.transform = 'translateY(' + f1(-u * (9 + j * 8)) + 'px) scale(' + f1(.6 + u * (2 + j)) + ')';
+      });
       root.setAttribute('transform', 'translate(0 ' + f1(yc) + ') rotate(' + f1(th) + ')');
-      var legs = {};
+
       LIMBS.forEach(function (L, idx) {
         var ft = foot(L, t), a = (ft.phi + 22) * R, sole = { x: Math.cos(a), y: Math.sin(a) }, n = { x: Math.sin(a), y: -Math.cos(a) };
         var T = { x: ft.x, y: -ft.h - yc };                                  // toe contact, world-aligned, body centre origin
@@ -1092,52 +1107,46 @@ html.embed #spark-root { max-width: none; }
         var Fl = { x: C0.x + 10 * Math.sin(ft.phi * R), y: C0.y - 10 * Math.cos(ft.phi * R) };   // fetlock, 10 above the coronet along the pastern
         var piv = rot(L.hind ? HP : SH, th), pts, d;
         if (L.hind) {
-          L.q = ikHind(piv, Fl, L.q); var k = hindFK(piv, L.q);
+          var k = hindJoints(piv, Fl);
           pts = { A: piv, B: k.St, C: k.Hk, F: k.F };
           d = disc(rot(piv, -th), L.far ? 11 : 14) + seg(rot(piv, -th), rot(k.St, -th), 28, 15) + seg(rot(k.St, -th), rot(k.Hk, -th), 15, 8.4) + disc(rot(k.Hk, -th), 5.6) + seg(rot(k.Hk, -th), rot(k.F, -th), 7, 5.6);
         } else {
-          var r = ikFore(piv, Fl, 46, 22); pts = { A: piv, C: r.K, F: r.F };
+          piv.x += 6 * Math.cos(TAU * (t - L.td + .1));
+          var r = ikFore(piv, Fl, 37, 29); pts = { A: piv, C: r.K, F: r.F };
           d = disc(rot(piv, -th), L.far ? 9 : 11) + seg(rot(piv, -th), rot(r.K, -th), 19, 9.4) + disc(rot(r.K, -th), 5.2) + seg(rot(r.K, -th), rot(r.F, -th), 6.8, 5.4);
         }
         var Ft = rot(pts.F, -th), C0t = rot(C0, -th), Tt = rot(T, -th);
-        var hh = { x: T.x - sole.x * 10, y: T.y - sole.y * 10 };
-        d += disc(Ft, 4.6) + seg(Ft, C0t, 5.2, 5.8) + poly([Tt, rot({ x: C0.x + sole.x * 4, y: C0.y + sole.y * 4 }, -th), rot({ x: C0.x - sole.x * 5, y: C0.y - sole.y * 5 }, -th), rot(hh, -th)]);
-        legs[idx] = d;
+        var leg = limbs[idx];
+        leg.muscle.setAttribute('d', d);
+        leg.sock.setAttribute('d', disc(Ft, 4) + seg(Ft, C0t, 5.4, 6.4));
+        var heel = rot({ x: T.x - sole.x * 11, y: T.y - sole.y * 11 }, -th);
+        leg.hoof.setAttribute('d', poly([Tt, rot({ x: C0.x + sole.x * 3, y: C0.y + sole.y * 3 }, -th),
+          rot({ x: C0.x - sole.x * 4, y: C0.y - sole.y * 4 }, -th), heel]));
       });
-      P.fh.setAttribute('d', legs[0]); P.ff.setAttribute('d', legs[1]); P.nh.setAttribute('d', legs[2]); P.nf.setAttribute('d', legs[3]);
 
-      /* neck, head, mane */
-      var nu = (40 + 7 * Math.sin(2 * Math.PI * (t - .15))) * R, eta = 34 + 10 * Math.sin(2 * Math.PI * (t - .45));
-      var d0 = { x: Math.cos(nu), y: -Math.sin(nu) }, pr = { x: Math.sin(nu), y: Math.cos(nu) };
-      var B = { x: 28, y: -10 }, Pl = { x: B.x + 52 * d0.x, y: B.y + 52 * d0.y };
-      var W = { x: 23, y: -19 }, CH = { x: 41, y: 9 }, Pc = { x: Pl.x - pr.x * 4, y: Pl.y - pr.y * 4 }, Pth = { x: Pl.x + pr.x * 6, y: Pl.y + pr.y * 6 };
-      var Wm = { x: (W.x + Pc.x) / 2 - pr.x * 5, y: (W.y + Pc.y) / 2 - pr.y * 5 }, Cm = { x: (CH.x + Pth.x) / 2 + pr.x * 1, y: (CH.y + Pth.y) / 2 + pr.y * 1 };
-      P.neck.setAttribute('d', 'M' + pt(W) + 'Q' + pt(Wm) + ' ' + pt(Pc) + 'L' + pt(Pth) + 'Q' + pt(Cm) + ' ' + pt(CH) + 'Z');
-      P.head.setAttribute('transform', 'translate(' + f1(Pl.x) + ' ' + f1(Pl.y) + ') rotate(' + f1(eta) + ') scale(.9)');
-      P.ear.setAttribute('transform', 'rotate(' + f1(-8 + 10 * Math.sin(2 * Math.PI * (t * 2 - .1))) + ' 0 -5)');
-      var bs = [], ts = [];
-      for (var i = 0; i <= 7; i++) {
-        var u = i / 7, qx = (1 - u) * (1 - u) * W.x + 2 * u * (1 - u) * Wm.x + u * u * Pc.x, qy = (1 - u) * (1 - u) * W.y + 2 * u * (1 - u) * Wm.y + u * u * Pc.y;
-        bs.push({ x: qx, y: qy });
-        var w = 2 * Math.PI * (t * 2 - u * 1.1), len = (11 + 6 * (1 - u)) + 4 * Math.sin(w);
-        ts.push({ x: qx - len, y: qy - 3 + 4 * Math.cos(w + .8) });
-      }
-      P.mane.setAttribute('d', poly(bs.concat(ts.reverse())));
-      /* tail: streams back and up, a travelling wave runs down it */
-      var c = [], wd = [], px = -47, py = -9, ang = Math.PI + .5;
-      for (var j = 0; j < 8; j++) {
-        c.push({ x: px, y: py }); wd.push([7, 10, 12, 12.5, 11, 8.5, 5, 1.5][j]);
-        ang += -.07 + .17 * Math.sin(2 * Math.PI * (t * 1.25 - j * .1)) * (j / 7 + .2);
-        px += 8.6 * Math.cos(ang); py += 8.6 * Math.sin(ang);
-      }
-      P.tail.setAttribute('d', ribbon(c, wd));
+      // The poll reaches forward as the forelegs extend, then rises on push-off.
+      var reach = Math.cos(TAU * (t - .42)), x = 66 + 5 * reach, y = -39 + 6 * reach;
+      function point(dx, dy) { return f1(x + dx) + ' ' + f1(y + dy); }
+      neck.setAttribute('d', 'M12 -20 C31 -28 38 -52 ' + point(2,-5) + ' L' + point(3,12) + ' C52 -21 49 5 38 13 L25 4Z');
+      throat.setAttribute('d', 'M42 5 Q53 -26 ' + point(1,11) + ' L' + point(-6,7) + ' Q52 -26 42 5');
+      head.setAttribute('transform', 'translate(' + point(0,0) + ') rotate(' + f1(30 + 6 * Math.sin(TAU * (t - .41))) + ')');
+      ear.setAttribute('transform', 'rotate(' + f1(-15 + 8 * Math.sin(TAU * t)) + ' 0 -5)');
+      // Sweep three overlapping locks back from the crest with delayed tips.
+      var wave = 4 * Math.sin(TAU * t), tip = 5 * Math.sin(TAU * (t - .26));
+      mane.setAttribute('d', 'M' + point(0,-5) + ' Q43 -55 23 -37 L-7 ' + f1(-29 + tip) + ' Q6 -23 19 -28 L10 -21 Q38 -21 47 -36Z');
+      locks.setAttribute('d', 'M' + point(1,-5) + ' C37 ' + f1(-64 + wave) + ' 24 -33 -14 ' + f1(-43 + tip) + ' Q1 -30 20 -34 L2 ' + f1(-29 + tip) + ' C32 -23 38 -45 ' + point(1,-5));
+      glint.setAttribute('d', 'M' + point(-5,-6) + ' Q44 ' + f1(-54 + wave) + ' 21 -37 Q43 ' + f1(-60 + wave) + ' ' + point(-5,-6));
+      var a = f1(-23 + 8 * Math.sin(TAU * (cycles - .14)));
+      var b = f1(-9 + 11 * Math.sin(TAU * (cycles - .39)));
+      var c = f1(-10 + 12 * Math.sin(TAU * (cycles - .59)));
+      tail.setAttribute('d', 'M-47 -14 C-77 '+a+' -79 '+b+' -126 '+c+' Q-108 '+f1(c+15)+' -90 '+f1(b+8)+' L-104 '+f1(b+15)+' C-78 '+f1(b+15)+' -71 '+f1(a+10)+' -48 -3Z');
+      plume.setAttribute('d','M-48 -13 C-75 '+f1(a-13)+' -90 '+b+' -128 '+f1(c-11)+' C-98 '+f1(c+17)+' -81 '+f1(a+5)+' -48 -6Z');
+      streak.setAttribute('d','M-55 -14 C-77 '+f1(a-6)+' -91 '+f1(b+2)+' -116 '+f1(c-6)+' C-93 '+f1(b+8)+' -78 '+a+' -55 -14');
     }
-    // converge the IK from a neutral start so the first drawn frame is already continuous
-    for (var w = 0; w < 6; w++) draw(.02 * w);
     var raf = 0, run = false, t0 = 0;
-    function frame(now) { draw(((now - t0) / CYCLE) % 1); raf = requestAnimationFrame(frame); }
+    function frame(now) { draw(Math.max(0, now - t0) / CYCLE); raf = requestAnimationFrame(frame); }
     var api = {
-      start: function (still) { if (still) { draw(.2); return; } if (run) return; run = true; t0 = performance.now(); raf = requestAnimationFrame(frame); },
+      start: function (still) { if (still) { draw(.32); return; } if (run) return; run = true; t0 = performance.now(); raf = requestAnimationFrame(frame); },
       stop: function () { run = false; cancelAnimationFrame(raf); },
       draw: draw
     };

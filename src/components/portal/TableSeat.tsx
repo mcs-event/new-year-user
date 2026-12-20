@@ -1,32 +1,32 @@
 "use client";
 
-import { Sample } from "@/components/portal/profile";
-import Reveal from "@/components/portal/Reveal";
-import { featureById } from "@/components/portal/routes";
-import { useSession } from "@/components/portal/SessionProvider";
 import type { TableContent } from "@/lib/games";
-import styles from "@/components/portal/new-year.module.css";
+import Reveal from "./Reveal";
+import { useSession } from "./SessionProvider";
+import portal from "./new-year.module.css";
+import styles from "./seating.module.css";
 
-// Your Table: баг гэж байхгүй — нэг ширээнд суух хүмүүс нэг групп (Хөтөч хуудсанд харагдана)
+function guestName(name: string) {
+  return name.trim().replace(/^(.+?)\s*\((\p{L})\.?\)$/u, "$2.$1");
+}
+
 export default function TableSeat() {
   const { session, profile } = useSession();
-  if (!session || !profile) return null;
-  return <Reveal<TableContent> token={session.token} id="table" title={featureById.blocks.title}>
-    {(seat) => <>
-      <section className={styles.tableHero}>
-        <p className={styles.kicker}>ТАНЫ ШИРЭЭ · 2027 {seat.sample && <Sample>Жишээ ширээ</Sample>}</p>
-        <h2 className={styles.tableNo}>{seat.table ? `Ширээ #${seat.table}` : "Хуваарилаагүй"}</h2>
-        <div className={styles.tableStats}>
-          <div><strong>{seat.members.length}</strong><span>Хүн</span></div>
-          <div><strong>{seat.gameTime}</strong><span>Тоглоом</span></div>
-        </div>
-      </section>
-      <section className={styles.card}>
-        <h3>Ширээний хүмүүс</h3>
-        <ul className={styles.memberGrid}>{seat.members.map((name, i) => <li key={i} data-me={name === profile.name || undefined}>
-          <span aria-hidden="true">{Array.from(name)[0]}</span><strong>{name}</strong>{name === profile.name && <small>Та</small>}
+  if (!session || !profile?.seatingVisible) return null;
+
+  return <Reveal<TableContent> key={session.token} token={session.token} id="table" title="Миний ширээ">
+    {({ number, guests }) => <section className={`${portal.tableHero} ${styles.table}`} aria-label="Миний ширээ">
+      {number == null ? <p>Танд ширээ хараахан хуваарилаагүй байна.</p> : <>
+        <header>
+          <h3>Ширээ <strong>#{number}</strong></h3>
+          <span>{guests.length} зочин</span>
+        </header>
+        <ul>{guests.map(g => <li key={g.name + g.company} data-me={g.me || undefined}>
+          <span>{guestName(g.name)}</span>
+          {g.me && <b>Та</b>}
+          <small>{g.company}</small>
         </li>)}</ul>
-      </section>
-    </>}
+      </>}
+    </section>}
   </Reveal>;
 }

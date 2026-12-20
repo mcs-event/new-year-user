@@ -303,8 +303,11 @@ export type AgendaContent = {
   games: { icon: string; title: string; text: string }[];
 };
 /** Баг гэж байхгүй: нэг ширээнд суусан хүмүүс нэг групп */
-export type TableContent = { sample: boolean; table: number | null; members: string[]; gameTime: string };
-export type Reveal<C> = { id: RevealId; revealAt: string } & ({ open: false } | { open: true; content: C });
+export type TableContent = {
+  number: number | null;
+  guests: { name: string; company: string; me: boolean }[];
+};
+export type Reveal<C> = { id: RevealId; revealAt: string | null } & ({ open: false } | { open: true; content: C });
 export const fetchReveal = <C>(token: string, id: RevealId) => gamesFetch<Reveal<C>>(`/winter/reveal/${id}`, token);
 
 export const devUsers = (token: string) => apiGet<{ id: string; name: string; email: string }[]>("/games/dev/users", token);

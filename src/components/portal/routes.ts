@@ -70,11 +70,10 @@ export const features: Feature[] = [
   },
   {
     id: "blocks",
-    // Ширээ Хөтөч хуудсанд нэгдсэн: барилга дээр дарахад тийшээ очно
-    path: "/agenda",
+    path: "/table",
     tab: "Ширээ",
     icon: "team",
-    title: "Your Table",
+    title: "Ширээний хуваарилалт",
     line: "Та аль ширээнд, хэнтэй хамт суухаа шалгаарай.",
     action: "Ширээгээ харах",
   },

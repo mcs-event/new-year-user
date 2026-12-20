@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { API_URL, ApiError, apiGet, SESSION_REJECTED } from "@/lib/api";
-import { fetchReveal, type TableContent } from "@/lib/games";
 import { clearStoredSession, readStoredSession, storeSession, type PortalSession } from "@/lib/session";
 import { mn } from "@/locales/mn";
 
@@ -15,6 +14,8 @@ export type Profile = {
   name: string; company: string;
   /** Админ: DEV товч болон "Админ" таб (/admin — бусдын нэр, нууц үг тохируулах) харагдана */
   admin?: boolean;
+  seatingVisible?: boolean;
+  table?: number | null;
   /** /winter/me эдгээрийг одоо буцаахгүй (түгжигдсэн тоймын өгөгдөл); хуучин тойм жишээгээр нөхнө */
   hiredOn?: string | null;
   highlights?: string[];
@@ -56,7 +57,7 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ready, setReady] = useState(false);
   const [preview, setPreview] = useState(false);
-  const [table, setTable] = useState<number | null>(null);
+  const table = profile?.seatingVisible ? profile.table ?? null : null;
   const [restoreError, setRestoreError] = useState("");
 
   const startSession = useCallback(async (result: PortalSession) => {
@@ -75,7 +76,7 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
         .catch(() => { /* сүлжээгүй бол cookie-г устгахад л хангалттай */ });
     }
     clearStoredSession();
-    setSession(null); setProfile(null); setPreview(false); setTable(null); setRestoreError("");
+    setSession(null); setProfile(null); setPreview(false); setRestoreError("");
   }, []);
 
   useEffect(() => {
@@ -126,16 +127,6 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
       window.clearInterval(id);
     };
   }, [session, preview, logout]);
-
-  // Ширээний дугаар (тоймын карт, барилгын карт): ширээний дэлгэц нээгдсэний дараа, жишээ биш бол
-  useEffect(() => {
-    if (!session || preview) return;
-    let active = true;
-    fetchReveal<TableContent>(session.token, "table")
-      .then((r) => { if (active) setTable(r.open && !r.content.sample ? r.content.table : null); })
-      .catch(() => { /* ширээний дэлгэц өөрөө алдаагаа харуулна */ });
-    return () => { active = false; };
-  }, [session, preview]);
 
   return <SessionContext.Provider value={{ session, profile, ready, preview, table, restoreError, startSession, logout }}>
     {children}

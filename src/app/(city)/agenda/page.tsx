@@ -2,11 +2,11 @@
 
 import PixelIcon, { type IconName } from "@/components/city/PixelIcon";
 import { ScreenFrame } from "@/components/portal/CityShell";
+import TableSeat from "@/components/portal/TableSeat";
 import { Sample } from "@/components/portal/profile";
 import Reveal from "@/components/portal/Reveal";
 import { featureById } from "@/components/portal/routes";
 import { useSession } from "@/components/portal/SessionProvider";
-import TableSeat from "@/components/portal/TableSeat";
 import type { AgendaContent } from "@/lib/games";
 import styles from "@/components/portal/new-year.module.css";
 
@@ -14,6 +14,7 @@ import styles from "@/components/portal/new-year.module.css";
 export default function AgendaPage() {
   const { session } = useSession();
   return <ScreenFrame id="neighbour">
+    <TableSeat />
     {session && <Reveal<AgendaContent> token={session.token} id="agenda" title={featureById.neighbour.title}>
       {(agenda) => <>
         <section className={styles.card}>
@@ -26,6 +27,5 @@ export default function AgendaPage() {
         </section>
       </>}
     </Reveal>}
-    <TableSeat />
   </ScreenFrame>;
 }

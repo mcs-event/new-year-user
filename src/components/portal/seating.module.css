@@ -1,0 +1,113 @@
+section.table {
+  --seat-gold: #ffe3a2;
+  --seat-font: Georgia, serif;
+  container: seating / inline-size;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 2px;
+  overflow: visible;
+  font-family: var(--body);
+}
+
+.table p { padding: 16px; }
+.table header, .table li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 12px;
+}
+
+.table header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: 12px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(115deg, #102642, #07142b);
+  border-bottom: 1px solid #ad8d51;
+}
+
+.table header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: italic 600 25px/1.2 var(--seat-font);
+  color: var(--seat-gold);
+}
+
+.table header h3::before,
+.table header h3::after {
+  content: "✧" / "";
+  color: #dcb465;
+  font: 400 .55em/1 sans-serif;
+}
+
+.table header strong { font: inherit; }
+
+.table header span {
+  color: #dce6ff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table ul { list-style: none; margin: 0; padding: 4px 0; }
+.table li {
+  min-height: 40px;
+  padding-block: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.table li span {
+  color: var(--seat-gold);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: italic 600 1.08em/1.35 var(--seat-font);
+}
+.table li + li { border-top: 1px solid #fff1d619; }
+.table small, .table b {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.table small {
+  margin-left: auto;
+  text-align: center;
+  min-width: 44px;
+  color: #dce7ff;
+  background: #95baff20;
+}
+
+.table li[data-me] {
+  font-weight: 800;
+  background: linear-gradient(90deg, #e8b54a30, #e8b54a0a);
+  box-shadow: inset 3px 0 var(--gold);
+}
+
+.table b { background: var(--gold); color: var(--sky-0); }
+
+/* Compact phone and city sheet */
+@container seating (max-width: 285px) {
+  .table header, .table li { gap: 5px; padding-inline: 8px; }
+  .table header h3 { font-size: 20px; gap: 5px; }
+  .table header span { font-size: 12px; }
+  .table li { font-size: 14px; min-height: 36px; }
+  .table small, .table b { padding: 2px 5px; }
+}
+
+/* Full-width desktop and tablet card */
+@container seating (min-width: 440px) {
+  .table header, .table li { padding-inline: 22px; gap: 10px; }
+  .table header { padding-block: 16px; }
+  .table header h3 { font-size: 32px; gap: 10px; }
+  .table header span { font-size: 15px; }
+  .table li { font-size: 17px; min-height: 46px; }
+  .table small, .table b { font-size: 12px; padding: 4px 9px; }
+  .table small { min-width: 58px; }
+}
