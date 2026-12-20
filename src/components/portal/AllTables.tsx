@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { fetchSeating, type SeatingTable } from "@/lib/games";
-import { TableSkeleton, guestName } from "./TableSeat";
+import { guestName } from "./TableSeat";
 import { useSession } from "./SessionProvider";
 import portal from "./new-year.module.css";
 import styles from "./seating.module.css";
@@ -49,7 +49,7 @@ export default function AllTables() {
     });
   }, [tables, mine, q]);
 
-  if (state === "loading") return <TableSkeleton label="Ширээнүүд ачаалж байна" />;
+  if (state === "loading") return <BoardSkeleton />;
   if (state === "closed" || state === "error") return <section className={portal.card}>
     <p role="alert">{state === "closed" ? "Ширээний хуваарилалт хараахан нээгдээгүй байна." : "Ширээнүүдийг ачаалж чадсангүй."}</p>
     {state === "error" && <button className={portal.secondary} onClick={() => { setState("loading"); setAttempt((n) => n + 1); }}>Дахин оролдох</button>}
@@ -82,5 +82,19 @@ export default function AllTables() {
         </li>)}</ol>}
       </li>;
     })}</ul> : <p className={styles.empty}>Олдсонгүй</p>}
+  </section>;
+}
+
+/** The list's own shape while loading: search, my table open with 10 guests, then closed rows */
+function BoardSkeleton() {
+  return <section className={`${styles.board} ${styles.skeleton}`} aria-busy="true" aria-label="Ширээнүүд ачаалж байна">
+    <div className={styles.search}><i /></div>
+    <ul className={styles.rows}>{Array.from({ length: 6 }, (_, k) => <li key={k} data-mine={k === 0 || undefined}>
+      <div className={styles.row}>
+        <b className={styles.no} />
+        <span className={styles.who}><i /></span>
+      </div>
+      {k === 0 && <ol className={styles.guests}>{Array.from({ length: 10 }, (_, g) => <li key={g}><i /></li>)}</ol>}
+    </li>)}</ul>
   </section>;
 }

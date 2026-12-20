@@ -20,13 +20,14 @@ export function GuestList({ guests }: { guests: TableContent["guests"] }) {
   </li>)}</ul>;
 }
 
-export default function TableSeat() {
+/** `framed={false}` inside a card that already has the lit frame (city sheet) */
+export default function TableSeat({ framed = true }: { framed?: boolean }) {
   const { session, profile } = useSession();
   const { open } = useCity();
   if (!session || !profile?.seatingVisible) return null;
 
-  return <Reveal<TableContent> key={session.token} token={session.token} id="table" title="Миний ширээ" placeholder={<TableSkeleton />}>
-    {({ number, guests }) => <section className={`${portal.tableHero} ${styles.table}`} aria-label="Миний ширээ">
+  return <Reveal<TableContent> key={session.token} token={session.token} id="table" title="Миний ширээ" placeholder={<TableSkeleton framed={framed} />}>
+    {({ number, guests }) => <section className={`${framed ? portal.tableHero : styles.plain} ${styles.table}`} aria-label="Миний ширээ">
       {number == null ? <p>Танд ширээ хараахан хуваарилаагүй байна.</p> : <>
         <header>
           <h3>Ширээ <strong>#{number}</strong></h3>
@@ -42,13 +43,12 @@ export default function TableSeat() {
 }
 
 /** Same frame as the table card while the seat is being fetched */
-export function TableSkeleton({ label = "Миний ширээ ачаалж байна" }: { label?: string }) {
-  return <section className={`${portal.tableHero} ${styles.table} ${styles.skeleton}`} aria-busy="true" aria-label={label}>
+export function TableSkeleton({ label = "Миний ширээ ачаалж байна", framed = true }: { label?: string; framed?: boolean }) {
+  return <section className={`${framed ? portal.tableHero : styles.plain} ${styles.table} ${styles.skeleton}`} aria-busy="true" aria-label={label}>
     <header>
       <h3>Ширээ <i style={{ width: "2.2em" }} /></h3>
-      <i style={{ width: 52 }} />
     </header>
-    <ul>{[62, 48, 70, 55, 44, 66].map((w, k) => <li key={k}>
+    <ul>{[62, 48, 70, 55, 44, 66, 52, 60, 46, 58].map((w, k) => <li key={k}>
       <i style={{ width: `${w}%` }} />
       <i data-tag />
     </li>)}</ul>
