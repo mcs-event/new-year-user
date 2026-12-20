@@ -73,7 +73,7 @@ export default function HomePage() {
                 </div>
                 {closeButton}
               </div>
-              {feature.id === "blocks" ? <TableSeat /> : <>
+              {feature.id === "blocks" ? <TableSeat framed={false} /> : <>
                 <p>{feature.line}</p>
                 {feature.id === "tower" && <BigCountdown seconds={seconds} />}
                 <button

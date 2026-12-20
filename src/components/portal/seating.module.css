@@ -19,6 +19,7 @@
 }
 
 .table :is(header, summary) {
+  min-height: 60px; /* same with or without the "Бүх ширээ" button */
   justify-content: space-between;
   flex-wrap: wrap;
   padding-block: 12px;
@@ -51,7 +52,8 @@
   white-space: nowrap;
 }
 
-.table ul { list-style: none; margin: 0; padding: 4px 0; }
+/* Room for 10 guests (tables seat 9–10), so neither the skeleton nor a 9-guest table changes the height */
+.table ul { list-style: none; margin: 0; padding: 4px 0; min-height: calc(10 * 40px + 8px); }
 .table li {
   min-height: 40px;
   padding-block: 7px;
@@ -191,11 +193,36 @@
 .guests small, .guests b { flex: none; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; }
 .guests small { color: #dce7ff; background: #95baff1c; }
 .guests b { background: var(--gold); color: var(--sky-0); }
+/* my table opens first: keep room for 10 guests so a 9-guest table doesn't jump */
+[data-mine] > .guests { min-height: calc(10 * 34px + 10px); }
 .guests li[data-hit] span { color: #fff; text-decoration: underline 2px #e8b54a; text-underline-offset: 4px; }
 
 @media (max-width: 360px) {
   .guests { padding-left: 10px; }
 }
+
+/* Inside a card that already has the lit frame (city sheet): no second frame,
+   just a translucent layer of the sheet's own navy with a faint gold edge */
+.plain {
+  display: grid;
+  border: 1px solid #e8b54a3d;
+  border-radius: 16px;
+  background: #ffffff08;
+}
+.plain.table { padding: 0; overflow: hidden; }
+.plain :is(header, summary) {
+  border-radius: 0;
+  background: linear-gradient(180deg, #ffffff0f, #ffffff05);
+  border-bottom-color: #e8b54a40;
+}
+.plain li + li { border-top-color: #ffffff0f; }
+.plain small { background: #ffffff12; }
+
+/* All tables page while loading: the same panel, search and rows */
+.board.skeleton .search i { height: 44px; border-radius: 999px; }
+.board.skeleton .no { background: none; border-color: #ffffff1f; }
+.board.skeleton .who i { width: 70%; }
+.board.skeleton .guests li i { width: 45%; }
 
 /* Loading: grey bars in the card's own layout */
 .skeleton i {
@@ -206,7 +233,6 @@
   animation: seatShimmer 1.4s linear infinite;
 }
 .skeleton header h3 i { height: .8em; }
-.skeleton header > i { height: 13px; }
 .skeleton li i[data-tag] { flex: none; width: 44px; height: 18px; margin-left: auto; }
 @keyframes seatShimmer { to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } }
@@ -217,7 +243,13 @@
   .table :is(header, summary) h3 { font-size: 20px; gap: 5px; }
   .table :is(header, summary) > span { font-size: 12px; }
   .table li { font-size: 14px; min-height: 36px; }
+  .table ul { min-height: calc(10 * 36px + 8px); }
+  .table :is(header, summary) { min-height: 56px; }
   .table small, .table b { padding: 2px 5px; }
+}
+
+/* Narrow card: the short "Бүгд →" keeps the title and button on one line */
+@container seating (max-width: 330px) {
   .allBtn { min-height: 30px; padding: 0 10px; font-size: 12px; gap: 4px; }
   .allBtn [data-full] { display: none; }
   .allBtn [data-short] { display: inline; }
@@ -226,10 +258,11 @@
 /* Full-width desktop and tablet card */
 @container seating (min-width: 440px) {
   .table :is(header, summary), .table li { padding-inline: 22px; gap: 10px; }
-  .table :is(header, summary) { padding-block: 16px; }
+  .table :is(header, summary) { padding-block: 16px; min-height: 68px; }
   .table :is(header, summary) h3 { font-size: 32px; gap: 10px; }
   .table :is(header, summary) > span { font-size: 15px; }
   .table li { font-size: 17px; min-height: 46px; }
+  .table ul { min-height: calc(10 * 46px + 8px); }
   .table small, .table b { font-size: 12px; padding: 4px 9px; }
   .table small { min-width: 58px; }
 }
