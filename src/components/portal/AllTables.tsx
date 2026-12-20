@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ApiError } from "@/lib/api";
 import { fetchSeating, type SeatingTable } from "@/lib/games";
 import { guestName } from "./TableSeat";
@@ -12,14 +12,14 @@ type State = { tables: SeatingTable[] } | "loading" | "closed" | "error";
 
 const fold = (s: string) => s.toLocaleLowerCase("mn").replace(/\s+/g, " ").trim();
 
-/** One quiet list: a row per table (number + who sits there), tap to see everyone; mine first */
+/** A grid of table numbers (mine first, gold); tap one and its guests show in the panel below */
 export default function AllTables() {
   const { session } = useSession();
   const token = session?.token;
   const [state, setState] = useState<State>("loading");
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
-  const [opened, setOpened] = useState<Set<number> | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -32,22 +32,25 @@ export default function AllTables() {
 
   const tables = useMemo(() => (typeof state === "object" ? state.tables : []), [state]);
   const mine = tables.find((t) => t.guests.some((g) => g.me));
-  const open = opened ?? new Set(mine ? [mine.number] : []);
-  const toggle = (n: number) => {
-    const next = new Set(open);
-    if (!next.delete(n)) next.add(n);
-    setOpened(next);
-  };
+  const ordered = useMemo(() => (mine ? [mine, ...tables.filter((t) => t !== mine)] : tables), [tables, mine]);
 
   const q = fold(query);
-  const rows = useMemo(() => {
-    const ordered = mine ? [mine, ...tables.filter((t) => t !== mine)] : tables;
-    return ordered.flatMap((t) => {
-      if (!q) return [{ table: t, match: null as Set<number> | null }];
-      const match = new Set(t.guests.flatMap((g, i) => fold(`${guestName(g.name)} ${g.name} ${g.company}`).includes(q) ? [i] : []));
-      return match.size ? [{ table: t, match }] : [];
-    });
-  }, [tables, mine, q]);
+  // table number → which guests match the search (only while searching)
+  const hits = useMemo(() => {
+    if (!q) return null;
+    const m = new Map<number, Set<number>>();
+    for (const t of ordered) {
+      const i = t.guests.flatMap((g, k) => fold(`${guestName(g.name)} ${g.name} ${g.company}`).includes(q) ? [k] : []);
+      if (i.length) m.set(t.number, new Set(i));
+    }
+    return m;
+  }, [ordered, q]);
+
+  const wanted = picked ?? mine?.number ?? ordered[0]?.number;
+  // while searching, jump to the first match unless the picked table matches too
+  const shownNo = hits && !hits.has(wanted ?? -1) ? hits.keys().next().value : wanted;
+  const shown = ordered.find((t) => t.number === shownNo);
+  const match = shown && hits?.get(shown.number);
 
   if (state === "loading") return <BoardSkeleton />;
   if (state === "closed" || state === "error") return <section className={portal.card}>
@@ -61,40 +64,36 @@ export default function AllTables() {
       <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
         placeholder="Нэр эсвэл компани" autoComplete="off" enterKeyHint="search" />
     </label>
-    {rows.length ? <ul className={styles.rows}>{rows.map(({ table, match }) => {
-      const isMine = table === mine;
-      const isOpen = !!match || open.has(table.number);
-      const preview = table.guests.slice(0, 3).map((g) => guestName(g.name)).join(", ");
-      return <li key={table.number} data-mine={isMine || undefined} data-open={isOpen || undefined}>
-        <button type="button" className={styles.row} aria-expanded={isOpen} onClick={() => toggle(table.number)} disabled={!!match}>
-          <b className={styles.no}>{table.number}</b>
-          <span className={styles.who}>
-            {isMine && <em>Таны ширээ</em>}
-            <span>{preview}{table.guests.length > 3 && <small> +{table.guests.length - 3}</small>}</span>
-          </span>
-          {!match && <i aria-hidden="true">›</i>}
-        </button>
-        {isOpen && <ol className={styles.guests}>{table.guests.map((g, i) => <li key={g.name + g.company}
+    <ul className={styles.grid} style={{ "--n": ordered.length } as CSSProperties} aria-label="Ширээнүүд">{ordered.map((t) => <li key={t.number}>
+      <button type="button" className={styles.no} onClick={() => setPicked(t.number)}
+        aria-pressed={t === shown} aria-label={`Ширээ ${t.number}${t === mine ? ", таны ширээ" : ""}`}
+        data-mine={t === mine || undefined} data-dim={(hits && !hits.has(t.number)) || undefined}>{t.number}</button>
+    </li>)}</ul>
+    <div className={styles.detail} aria-live="polite">
+      {shown ? <>
+        <header>
+          <h3>Ширээ <strong>#{shown.number}</strong></h3>
+          {shown === mine && <em>Таны ширээ</em>}
+        </header>
+        <ol className={styles.guests}>{shown.guests.map((g, i) => <li key={g.name + g.company}
           data-me={g.me || undefined} data-hit={match?.has(i) || undefined}>
           <span>{guestName(g.name)}</span>
           {g.me && <b>Та</b>}
           <small>{g.company}</small>
-        </li>)}</ol>}
-      </li>;
-    })}</ul> : <p className={styles.empty}>Олдсонгүй</p>}
+        </li>)}</ol>
+      </> : <p className={styles.empty}>Олдсонгүй</p>}
+    </div>
   </section>;
 }
 
-/** The list's own shape while loading: search, my table open with 10 guests, then closed rows */
+/** The same shape while loading: search, a grid of tiles, a panel of 10 guest lines */
 function BoardSkeleton() {
   return <section className={`${styles.board} ${styles.skeleton}`} aria-busy="true" aria-label="Ширээнүүд ачаалж байна">
     <div className={styles.search}><i /></div>
-    <ul className={styles.rows}>{Array.from({ length: 6 }, (_, k) => <li key={k} data-mine={k === 0 || undefined}>
-      <div className={styles.row}>
-        <b className={styles.no} />
-        <span className={styles.who}><i /></span>
-      </div>
-      {k === 0 && <ol className={styles.guests}>{Array.from({ length: 10 }, (_, g) => <li key={g}><i /></li>)}</ol>}
-    </li>)}</ul>
+    <ul className={styles.grid} style={{ "--n": 19 } as CSSProperties}>{Array.from({ length: 19 }, (_, k) => <li key={k}><span className={styles.no} /></li>)}</ul>
+    <div className={styles.detail}>
+      <header><i /></header>
+      <ol className={styles.guests}>{Array.from({ length: 10 }, (_, g) => <li key={g}><i /></li>)}</ol>
+    </div>
   </section>;
 }

@@ -121,6 +121,7 @@
 
 /* All tables page: one quiet panel, a row per table */
 .board {
+  container: board / inline-size;
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -145,61 +146,85 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .empty { margin: 0; padding: 8px 4px; color: #dce6ffb0; }
 
-.rows { list-style: none; margin: 0; padding: 0; }
-.rows > li { border-radius: 14px; }
-.rows > li + li { margin-top: 2px; }
-.rows > li[data-open] { background: #ffffff08; }
-.rows > li[data-mine] { background: linear-gradient(100deg, #e8b54a24, #e8b54a08); }
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
+/* Table numbers: rounded tiles, mine gold, the open one ringed */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.row:not(:disabled):hover { background: #ffffff0a; }
-.row:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-.row:disabled { cursor: default; }
+/* Balanced rows: as many columns as fit (--max, by width), then spread the
+   tables evenly so the last row is never a lone tile (19 → 7+7+5, 5+5+5+4) */
+.grid { --max: 4; }
+@container board (min-width: 282px) { .grid { --max: 5; } }
+@container board (min-width: 340px) { .grid { --max: 6; } }
+@container board (min-width: 398px) { .grid { --max: 7; } }
+@container board (min-width: 456px) { .grid { --max: 8; } }
+@container board (min-width: 514px) { .grid { --max: 9; } }
+@container board (min-width: 572px) { .grid { --max: 10; } }
+@container board (min-width: 630px) { .grid { --max: 11; } }
+@container board (min-width: 688px) { .grid { --max: 12; } }
+@supports (width: round(up, 1px, 1px)) {
+  .grid {
+    --rows: round(up, calc(var(--n, 1) / var(--max)), 1);
+    grid-template-columns: repeat(round(up, calc(var(--n, 1) / var(--rows)), 1), minmax(0, 1fr));
+  }
+}
 .no {
-  flex: none;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
   border: 1px solid #ad8d5199;
-  border-radius: 11px;
+  border-radius: 12px;
+  background: #ffffff05;
   color: #ffe3a2;
-  font: italic 600 18px/1 Georgia, serif;
+  font: italic 600 19px/1 Georgia, serif;
+  cursor: pointer;
+  transition: background .15s, opacity .15s, box-shadow .15s;
 }
-[data-mine] .no { background: #e8b54a; border-color: #ffe3a2; color: #0b1a36; }
-.who { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.who em { color: #e8b54a; font: 800 10.5px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; font-style: normal; }
-.who > span { overflow: hidden; color: #dce6ffd9; font-size: 14px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.who small { color: #dce6ff80; font-weight: 700; }
-.row > i { flex: none; color: #dcb465; font: 400 22px/1 var(--body); font-style: normal; transition: rotate .2s; }
-.row[aria-expanded="true"] > i { rotate: 90deg; }
+.no:hover { background: #ffffff12; }
+.no:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.no[aria-pressed="true"] { background: #e8b54a26; border-color: #ffe3a2; box-shadow: 0 0 0 2px #e8b54a66; }
+.no[data-mine] { background: #e8b54a; border-color: #ffe3a2; color: #0b1a36; }
+.no[data-mine][aria-pressed="true"] { box-shadow: 0 0 0 2px #07142b, 0 0 0 4px #e8b54a; }
+.no[data-dim] { opacity: .3; }
 
-.guests { list-style: none; margin: 0; padding: 0 10px 10px 60px; }
-.guests li { display: flex; align-items: center; gap: 7px; min-height: 34px; border-top: 1px solid #fff1d612; }
+/* The open table's guests, below the grid */
+.detail {
+  min-width: 0;
+  border: 1px solid #e8b54a3d;
+  border-radius: 16px;
+  background: #ffffff08;
+  overflow: hidden;
+}
+.detail header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e8b54a40;
+  background: linear-gradient(180deg, #ffffff0f, #ffffff05);
+}
+.detail h3 { margin: 0; color: #fff6e3; font: 700 16px/1.2 var(--body); }
+.detail h3 strong { color: #ffe3a2; font: italic 600 20px/1 Georgia, serif; }
+.detail header em { color: #e8b54a; font: 800 10.5px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; font-style: normal; }
+.detail .empty { padding: 16px 14px; }
+
+.guests { list-style: none; margin: 0; padding: 4px 14px 8px; min-height: calc(10 * 36px + 12px); }
+.guests li { display: flex; align-items: center; gap: 7px; min-height: 36px; }
+.guests li + li { border-top: 1px solid #ffffff0f; }
 .guests span { flex: 1; min-width: 0; color: #ffe3a2; font: italic 600 15px/1.3 Georgia, serif; overflow-wrap: anywhere; }
 .guests small, .guests b { flex: none; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; }
-.guests small { color: #dce7ff; background: #95baff1c; }
+.guests small { color: #dce7ff; background: #ffffff12; }
 .guests b { background: var(--gold); color: var(--sky-0); }
-/* my table opens first: keep room for 10 guests so a 9-guest table doesn't jump */
-[data-mine] > .guests { min-height: calc(10 * 34px + 10px); }
+.guests li[data-me] span { color: #fff; }
 .guests li[data-hit] span { color: #fff; text-decoration: underline 2px #e8b54a; text-underline-offset: 4px; }
-
-@media (max-width: 360px) {
-  .guests { padding-left: 10px; }
-}
 
 /* Inside a card that already has the lit frame (city sheet): no second frame,
    just a translucent layer of the sheet's own navy with a faint gold edge */
@@ -220,8 +245,8 @@
 
 /* All tables page while loading: the same panel, search and rows */
 .board.skeleton .search i { height: 44px; border-radius: 999px; }
-.board.skeleton .no { background: none; border-color: #ffffff1f; }
-.board.skeleton .who i { width: 70%; }
+.board.skeleton .no { border-color: #ffffff1f; cursor: default; }
+.board.skeleton .detail header i { width: 40%; height: 1.1em; }
 .board.skeleton .guests li i { width: 45%; }
 
 /* Loading: grey bars in the card's own layout */
