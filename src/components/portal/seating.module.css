@@ -43,7 +43,7 @@
   font: 400 .55em/1 sans-serif;
 }
 
-.table :is(header, summary) strong { font: inherit; }
+.table :is(header, summary) strong { font: inherit; font-family: var(--font-num), Georgia, serif; font-variant-numeric: lining-nums; }
 
 .table :is(header, summary) > span {
   color: #dce6ff;
@@ -176,7 +176,9 @@
   border-radius: 13px;
   background: #ffffff06;
   color: #ffe3a2cc;
-  font: italic 600 18px/1 Georgia, serif;
+  font: italic 600 19px/1 var(--font-num), Georgia, serif;
+  /* Georgia only has old-style figures (3, 4, 5, 7, 9 drop below the line): numbers use Lora */
+  font-variant-numeric: lining-nums;
   cursor: pointer;
   transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .15s;
 }
@@ -205,6 +207,7 @@
 
 /* The open table's guests, below the grid */
 .detail {
+  container-type: inline-size;
   min-width: 0;
   border: 1px solid #e8b54a3d;
   border-radius: 16px;
@@ -216,13 +219,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 52px;
+  min-height: 56px;
   padding: 10px 14px;
   border-bottom: 1px solid #e8b54a40;
   background: linear-gradient(180deg, #ffffff0f, #ffffff05);
 }
-.detail h3 { margin: 0; color: #fff6e3; font: 700 16px/1.2 var(--body); }
-.detail h3 strong { color: #ffe3a2; font: italic 600 20px/1 Georgia, serif; }
+/* same title as my table's card: ✧ Ширээ #8 ✧ in gold serif */
+.detail h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: #ffe3a2;
+  font: italic 600 clamp(20px, 6.5cqi, 25px)/1.2 Georgia, serif;
+}
+.detail h3::before,
+.detail h3::after { content: "✧" / ""; color: #dcb465; font: 400 .55em/1 sans-serif; }
+.detail h3 strong { font: inherit; font-family: var(--font-num), Georgia, serif; font-variant-numeric: lining-nums; }
 .detail header em { color: #e8b54a; font: 800 10.5px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; font-style: normal; }
 .detail .empty { padding: 16px 14px; }
 

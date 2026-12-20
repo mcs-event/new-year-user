@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Lobster, Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import { Caveat, Lobster, Lora, Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import SessionProvider from "@/components/portal/SessionProvider";
 import "./globals.css";
 
@@ -33,6 +33,16 @@ const caveat = Caveat({
   display: "swap",
   preload: false,
 });
+// Ширээний дугаар: Georgia-д зөвхөн "хуучин" цифр (3, 4, 5, 7, 9 мөрнөөс доош унждаг) байдаг тул
+// цифрийг Georgia-тай төстэй Lora-аар; зөвхөн латин (цифр, #), бусад хуудсанд preload хийхгүй
+const lora = Lora({
+  subsets: ["latin"],
+  weight: ["600"],
+  style: ["italic"],
+  variable: "--font-num",
+  display: "swap",
+  preload: false,
+});
 
 // Amplify урьдчилан бэлдсэн (static) хуудсанд RSC хүсэлт ирэхэд ч HTML буцаадаг тул Next хуудас
 // солих бүрт бүтэн хуудсаа дахин ачаалж (intro дахин тоглогдож) байсан. Dynamic бол Next сервер
@@ -59,7 +69,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="mn" className={`${manrope.variable} ${jakarta.variable} ${lobster.variable} ${caveat.variable} h-full antialiased`}>
+    <html lang="mn" className={`${manrope.variable} ${jakarta.variable} ${lobster.variable} ${caveat.variable} ${lora.variable} h-full antialiased`}>
       {/* Browser extension-ууд (жишээ нь ColorZilla-гийн cz-shortcut-listen) body-д attribute нэмдэг тул
           hydration mismatch гарна. suppressHydrationWarning нь зөвхөн энэ элементийн attribute-д үйлчилнэ, хүүхдүүдэд биш. */}
       <body className="min-h-full" suppressHydrationWarning><SessionProvider>{children}</SessionProvider></body>
