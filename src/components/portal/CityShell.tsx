@@ -115,7 +115,8 @@ export default function CityShell({ children }: { children: ReactNode }) {
   const isLogin = pathname === "/login";
   const isHome = pathname === "/";
   // Сегментийн route дээр тэр барилга тодорно; нүүрэн дээр хэрэглэгчийн сонголт
-  const selected = featureForPath(pathname) ?? (isHome ? picked : null);
+  const selection = featureForPath(pathname) ?? (isHome ? picked : null);
+  const selected = selection === "blocks" && !profile?.seatingVisible ? null : selection;
   const sheetId = selected ?? "home";
   const sheetCollapsed = collapsedSheets[sheetId] === true ||
     (isHome && sheetId === "tower" && midnightKey > 0);

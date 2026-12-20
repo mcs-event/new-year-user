@@ -10,6 +10,7 @@ import { mn } from "@/locales/mn";
 import { BigCountdown } from "@/components/portal/Countdown";
 import { noBreak } from "@/components/portal/profile";
 import { featureById, isLocked } from "@/components/portal/routes";
+import TableSeat from "@/components/portal/TableSeat";
 import { useSession } from "@/components/portal/SessionProvider";
 import styles from "@/components/portal/new-year.module.css";
 import { isCompany } from "@/config/companies";
@@ -17,7 +18,7 @@ import { isCompany } from "@/config/companies";
 // Нүүр: хот + сонгосон барилгын карт (эсвэл мэндчилгээ, өнөөдрийн тоглоом)
 export default function HomePage() {
   const router = useRouter();
-  const { session, profile, preview, table } = useSession();
+  const { session, profile, preview } = useSession();
   const {
     selected,
     sheetCollapsed,
@@ -72,21 +73,18 @@ export default function HomePage() {
                 </div>
                 {closeButton}
               </div>
-              <p>{feature.line}</p>
-              {feature.id === "tower" && <BigCountdown seconds={seconds} />}
-              {feature.id === "blocks" && table && (
-                <p className={styles.sheetStat}>
-                  Таны ширээ: <b>#{table}</b>
-                </p>
-              )}
-              <button
-                className={styles.primary}
-                onClick={() => open(feature.id)}
-              >
-                {isLocked(feature, profile?.admin)
-                  ? <><PixelIcon name="lock" size={14} /> {mn.reveal.soon}</>
-                  : feature.action}
-              </button>
+              {feature.id === "blocks" ? <TableSeat /> : <>
+                <p>{feature.line}</p>
+                {feature.id === "tower" && <BigCountdown seconds={seconds} />}
+                <button
+                  className={styles.primary}
+                  onClick={() => open(feature.id)}
+                >
+                  {isLocked(feature, profile?.admin)
+                    ? <><PixelIcon name="lock" size={14} /> {mn.reveal.soon}</>
+                    : feature.action}
+                </button>
+              </>}
             </>
           ) : (
             <>

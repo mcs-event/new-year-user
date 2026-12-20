@@ -92,7 +92,8 @@ export default function Reveal<C>({ token, id, title, children }: {
     <button className={styles.secondary} onClick={load}>{t.retry}</button>
   </div>;
   if (!state) return <div className={styles.card} aria-busy="true" />;
-  if (!state.open) return <ComingSoon title={title} revealAt={state.revealAt} onZero={onZero} />;
+  if (!state.open && !state.revealAt) return null;
+  if (!state.open) return <ComingSoon title={title} revealAt={state.revealAt ?? undefined} onZero={onZero} />;
   return <div className={styles.revealed}>
     {children(state.content)}
     {parting && <div className={styles.parting} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setParting(false); }}>
