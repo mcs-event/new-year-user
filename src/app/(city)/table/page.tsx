@@ -1,6 +1,11 @@
-import { redirect } from "next/navigation";
+"use client";
 
-// Ширээ одоо Хөтөч хуудсанд нэгдсэн; хуучин /table холбоосууд тийшээ шилжинэ
+import AllTables from "@/components/portal/AllTables";
+import { ScreenFrame } from "@/components/portal/CityShell";
+
+// Бүх ширээ: өөрийн ширээ Хөтөч хуудсанд, энд бүх ширээ хайлттайгаар
 export default function TablePage() {
-  redirect("/agenda");
+  return <ScreenFrame id="blocks">
+    <AllTables />
+  </ScreenFrame>;
 }

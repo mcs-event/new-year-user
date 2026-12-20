@@ -1,4 +1,4 @@
-section.table {
+:is(section, details).table {
   --seat-gold: #ffe3a2;
   --seat-font: Georgia, serif;
   container: seating / inline-size;
@@ -11,14 +11,14 @@ section.table {
 }
 
 .table p { padding: 16px; }
-.table header, .table li {
+.table :is(header, summary), .table li {
   display: flex;
   align-items: center;
   gap: 7px;
   padding-inline: 12px;
 }
 
-.table header {
+.table :is(header, summary) {
   justify-content: space-between;
   flex-wrap: wrap;
   padding-block: 12px;
@@ -27,7 +27,7 @@ section.table {
   border-bottom: 1px solid #ad8d51;
 }
 
-.table header h3 {
+.table :is(header, summary) h3 {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -35,16 +35,16 @@ section.table {
   color: var(--seat-gold);
 }
 
-.table header h3::before,
-.table header h3::after {
+.table :is(header, summary) h3::before,
+.table :is(header, summary) h3::after {
   content: "✧" / "";
   color: #dcb465;
   font: 400 .55em/1 sans-serif;
 }
 
-.table header strong { font: inherit; }
+.table :is(header, summary) strong { font: inherit; }
 
-.table header span {
+.table :is(header, summary) > span {
   color: #dce6ff;
   font-size: 13px;
   font-weight: 600;
@@ -92,6 +92,111 @@ section.table {
 
 .table b { background: var(--gold); color: var(--sky-0); }
 
+/* "Бүх ширээ" on the right of my table's header */
+.allBtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #dcb46599;
+  border-radius: 999px;
+  background: #e8b54a14;
+  color: var(--seat-gold);
+  font: 700 13px/1 var(--body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.allBtn:hover, .allBtn:focus-visible { background: #e8b54a2e; border-color: var(--seat-gold); }
+.allBtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.allBtn i { font-style: normal; transition: translate .2s; }
+.allBtn:hover i { translate: 3px 0; }
+.allBtn [data-short] { display: none; }
+.table :is(header, summary) { flex-wrap: nowrap; }
+.table :is(header, summary) h3 { min-width: 0; }
+
+/* All tables page: one quiet panel, a row per table */
+.board {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #ad8d5160;
+  border-radius: 20px;
+  background: linear-gradient(170deg, #0f2443f2, #07142bf5);
+  box-shadow: 0 10px 30px #0006;
+}
+.search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #ad8d5180;
+  border-radius: 999px;
+  background: #050e20;
+  color: #fff6e3;
+  font: 600 15px/1.2 var(--body);
+}
+.search input::placeholder { color: #dce6ff80; }
+.search input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.empty { margin: 0; padding: 8px 4px; color: #dce6ffb0; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows > li { border-radius: 14px; }
+.rows > li + li { margin-top: 2px; }
+.rows > li[data-open] { background: #ffffff08; }
+.rows > li[data-mine] { background: linear-gradient(100deg, #e8b54a24, #e8b54a08); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row:not(:disabled):hover { background: #ffffff0a; }
+.row:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.row:disabled { cursor: default; }
+.no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #ad8d5199;
+  border-radius: 11px;
+  color: #ffe3a2;
+  font: italic 600 18px/1 Georgia, serif;
+}
+[data-mine] .no { background: #e8b54a; border-color: #ffe3a2; color: #0b1a36; }
+.who { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.who em { color: #e8b54a; font: 800 10.5px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; font-style: normal; }
+.who > span { overflow: hidden; color: #dce6ffd9; font-size: 14px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.who small { color: #dce6ff80; font-weight: 700; }
+.row > i { flex: none; color: #dcb465; font: 400 22px/1 var(--body); font-style: normal; transition: rotate .2s; }
+.row[aria-expanded="true"] > i { rotate: 90deg; }
+
+.guests { list-style: none; margin: 0; padding: 0 10px 10px 60px; }
+.guests li { display: flex; align-items: center; gap: 7px; min-height: 34px; border-top: 1px solid #fff1d612; }
+.guests span { flex: 1; min-width: 0; color: #ffe3a2; font: italic 600 15px/1.3 Georgia, serif; overflow-wrap: anywhere; }
+.guests small, .guests b { flex: none; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; }
+.guests small { color: #dce7ff; background: #95baff1c; }
+.guests b { background: var(--gold); color: var(--sky-0); }
+.guests li[data-hit] span { color: #fff; text-decoration: underline 2px #e8b54a; text-underline-offset: 4px; }
+
+@media (max-width: 360px) {
+  .guests { padding-left: 10px; }
+}
+
 /* Loading: grey bars in the card's own layout */
 .skeleton i {
   display: block;
@@ -108,19 +213,22 @@ section.table {
 
 /* Compact phone and city sheet */
 @container seating (max-width: 285px) {
-  .table header, .table li { gap: 5px; padding-inline: 8px; }
-  .table header h3 { font-size: 20px; gap: 5px; }
-  .table header span { font-size: 12px; }
+  .table :is(header, summary), .table li { gap: 5px; padding-inline: 8px; }
+  .table :is(header, summary) h3 { font-size: 20px; gap: 5px; }
+  .table :is(header, summary) > span { font-size: 12px; }
   .table li { font-size: 14px; min-height: 36px; }
   .table small, .table b { padding: 2px 5px; }
+  .allBtn { min-height: 30px; padding: 0 10px; font-size: 12px; gap: 4px; }
+  .allBtn [data-full] { display: none; }
+  .allBtn [data-short] { display: inline; }
 }
 
 /* Full-width desktop and tablet card */
 @container seating (min-width: 440px) {
-  .table header, .table li { padding-inline: 22px; gap: 10px; }
-  .table header { padding-block: 16px; }
-  .table header h3 { font-size: 32px; gap: 10px; }
-  .table header span { font-size: 15px; }
+  .table :is(header, summary), .table li { padding-inline: 22px; gap: 10px; }
+  .table :is(header, summary) { padding-block: 16px; }
+  .table :is(header, summary) h3 { font-size: 32px; gap: 10px; }
+  .table :is(header, summary) > span { font-size: 15px; }
   .table li { font-size: 17px; min-height: 46px; }
   .table small, .table b { font-size: 12px; padding: 4px 9px; }
   .table small { min-width: 58px; }
