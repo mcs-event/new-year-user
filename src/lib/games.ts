@@ -307,6 +307,9 @@ export type TableContent = {
   number: number | null;
   guests: { name: string; company: string; me: boolean }[];
 };
+/** Бүх ширээ ("Бүх ширээг үзэх"): өөрийн ширээтэй ижил үед нээгдэнэ */
+export type SeatingTable = { number: number; guests: TableContent["guests"] };
+export const fetchSeating = (token: string) => gamesFetch<{ tables: SeatingTable[] }>("/winter/seating", token);
 export type Reveal<C> = { id: RevealId; revealAt: string | null } & ({ open: false } | { open: true; content: C });
 export const fetchReveal = <C>(token: string, id: RevealId) => gamesFetch<Reveal<C>>(`/winter/reveal/${id}`, token);
 
