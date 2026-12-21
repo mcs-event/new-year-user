@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { devChangeEvent, fetchReveal, type Reveal as RevealState, type RevealId } from "@/lib/games";
 import { mn } from "@/locales/mn";
 import { BigCountdown, useCountdown } from "./Countdown";
@@ -9,6 +9,7 @@ import styles from "./new-year.module.css";
 const t = mn.reveal;
 const seenKey = (id: RevealId) => `mcstnRevealSeen:${id}`;
 const ubDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ulaanbaatar", year: "numeric", month: "2-digit", day: "2-digit" });
+const ubTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ulaanbaatar", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 /** Asks the server whether a locked screen is open; the content only exists in its answer. */
 function useReveal<C>(token: string, id: RevealId) {
@@ -29,14 +30,16 @@ function useReveal<C>(token: string, id: RevealId) {
 export function ComingSoon({ title, line, revealAt, onZero }: {
   title: string; line?: string; revealAt?: string; onZero?: () => void;
 }) {
-  return <section className={styles.soonStage} aria-labelledby="soon-title">
+  // two curtains can share a page (my table, then the agenda)
+  const titleId = useId();
+  return <section className={styles.soonStage} aria-labelledby={titleId}>
     <i className={styles.soonDrape} aria-hidden="true" />
     <i className={styles.soonDrape} data-right aria-hidden="true" />
     <i className={styles.soonSpot} aria-hidden="true" />
     <i className={styles.soonValance} aria-hidden="true" />
     <div className={styles.soonBody}>
       <p className={styles.kicker}>{t.soon}</p>
-      <h2 id="soon-title" className={styles.soonSign}>{title}</h2>
+      <h2 id={titleId} className={styles.soonSign}>{title}</h2>
       {revealAt
         ? <SoonCountdown revealAt={revealAt} onZero={onZero} />
         : line && <p className={styles.soonLine}>{line}</p>}
@@ -47,7 +50,7 @@ export function ComingSoon({ title, line, revealAt, onZero }: {
 function SoonCountdown({ revealAt, onZero }: { revealAt: string; onZero?: () => void }) {
   const seconds = useCountdown(Date.parse(revealAt), onZero);
   return <>
-    <p className={styles.soonLine}>{t.opensOn(ubDay.format(new Date(revealAt)))}</p>
+    <p className={styles.soonLine}>{t.opensOn(ubDay.format(new Date(revealAt)), ubTime.format(new Date(revealAt)))}</p>
     <BigCountdown seconds={seconds} doneText={t.opening} label={t.left} />
   </>;
 }
