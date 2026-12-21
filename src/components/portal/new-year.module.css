@@ -1152,6 +1152,19 @@
   overscroll-behavior: contain;
 }
 
+/* Phone: the wooden stage edge (ShowSet .stageEdge) rises 24px above the tabs; end the
+   scroll area at its top so content never slides over the wood into the tabs */
+@media (max-width: 899px) {
+  .screen {
+    bottom: calc(var(--tabs-h) + 24px);
+  }
+  /* rows fade out into the stage instead of a hard cut (Wrapped scrolls inside its own panel) */
+  .screen:not([data-fill]) {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+  }
+}
+
 .screenInner {
   display: grid;
   gap: 14px;
