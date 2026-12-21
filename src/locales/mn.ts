@@ -454,7 +454,7 @@ export const mn = {
   reveal: {
     soon: "Тун удахгүй...",
     tabSoon: "Удахгүй",
-    opensOn: (day: string) => `Хөшиг ${dateLabel(day)}-нд нээгдэнэ`,
+    opensOn: (day: string, time: string) => `Хөшиг ${dateLabel(day)}-ний ${time} цагт нээгдэнэ`,
     left: "Нээлт хүртэл",
     opening: "Хөшиг нээгдэж байна…",
     error: "Мэдээллийг татаж чадсангүй.",

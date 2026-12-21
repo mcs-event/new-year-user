@@ -24,10 +24,11 @@ export function GuestList({ guests }: { guests: TableContent["guests"] }) {
 export default function TableSeat({ framed = true }: { framed?: boolean }) {
   const { session, profile } = useSession();
   const { open } = useCity();
-  if (!session || !profile?.seatingVisible) return null;
+  // Before the reveal the server answers with its time and the card counts down to it
+  if (!session || !profile) return null;
 
-  return <Reveal<TableContent> key={session.token} token={session.token} id="table" title="Миний ширээ" placeholder={<TableSkeleton framed={framed} />}>
-    {({ number, guests }) => <section className={`${framed ? portal.tableHero : styles.plain} ${styles.table}`} aria-label="Миний ширээ">
+  return <Reveal<TableContent> key={session.token} token={session.token} id="table" title="Your Table" placeholder={<TableSkeleton framed={framed} />}>
+    {({ number, guests }) => <section className={`${framed ? portal.tableHero : styles.plain} ${styles.table}`} aria-label="Your Table">
       {number == null ? <p>Танд ширээ хараахан хуваарилаагүй байна.</p> : <>
         <header>
           <h3>Ширээ <strong>#{number}</strong></h3>
