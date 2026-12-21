@@ -8,8 +8,6 @@ import styles from "./new-year.module.css";
 
 const t = mn.reveal;
 const seenKey = (id: RevealId) => `mcstnRevealSeen:${id}`;
-const ubDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ulaanbaatar", year: "numeric", month: "2-digit", day: "2-digit" });
-const ubTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ulaanbaatar", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 /** Asks the server whether a locked screen is open; the content only exists in its answer. */
 function useReveal<C>(token: string, id: RevealId) {
@@ -50,7 +48,6 @@ export function ComingSoon({ title, line, revealAt, onZero }: {
 function SoonCountdown({ revealAt, onZero }: { revealAt: string; onZero?: () => void }) {
   const seconds = useCountdown(Date.parse(revealAt), onZero);
   return <>
-    <p className={styles.soonLine}>{t.opensOn(ubDay.format(new Date(revealAt)), ubTime.format(new Date(revealAt)))}</p>
     <BigCountdown seconds={seconds} doneText={t.opening} label={t.left} />
   </>;
 }
