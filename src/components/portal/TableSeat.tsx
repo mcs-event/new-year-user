@@ -32,10 +32,10 @@ export default function TableSeat({ framed = true }: { framed?: boolean }) {
       {number == null ? <p>Танд ширээ хараахан хуваарилаагүй байна.</p> : <>
         <header>
           <h3>Ширээ <strong>#{number}</strong></h3>
-          {/* Бүх ширээ: одоохондоо зөвхөн админд (backend /winter/seating ч мөн адил) */}
-          {profile.admin && <button type="button" className={styles.allBtn} onClick={() => open("blocks")}>
+          {/* Бүх ширээ: өөрийн ширээтэй хамт нээгдэнэ (backend /winter/seating ч мөн адил) */}
+          <button type="button" className={styles.allBtn} onClick={() => open("blocks")}>
             <span data-full>Бүх ширээ</span><span data-short>Бүгд</span> <i aria-hidden="true">→</i>
-          </button>}
+          </button>
         </header>
         <GuestList guests={guests} />
       </>}
