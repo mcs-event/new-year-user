@@ -77,7 +77,7 @@ export default function GameDayCard({ token, onPlay, onOpenAdmin, variant = "ful
 
   useEffect(() => {
     const first = window.setTimeout(load, 0);
-    // The day can change while the app is open (midnight, 24 Dec 15:00)
+    // The day can change while the app is open (midnight, 24 Dec 17:00)
     const timer = window.setInterval(load, 60_000);
     window.addEventListener(devChangeEvent, load);
     window.addEventListener("focus", load);

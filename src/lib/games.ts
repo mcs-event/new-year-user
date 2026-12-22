@@ -23,7 +23,7 @@ export type GameDay = {
   game: GameType | null;
   startsAt: string;
   closesAt: string;
-  /** Today's playing hours: 12:00 until midnight (24 Dec until 15:00); null without a game */
+  /** Today's playing hours: 12:00 until midnight (24 Dec until 17:00); null without a game */
   hours: { opensAt: string; closesAt: string; open: boolean } | null;
   /** points: what a played day scored (from the server) */
   calendar: { day: string; game: GameType; status: CalendarStatus; points?: number }[];

@@ -60,8 +60,8 @@ test.describe("outside the game days", () => {
     expect((await player.post("/games/trivia/start")).status()).toBeGreaterThanOrEqual(400);
   });
 
-  test("24 Dec 15:00: closed, final board, no more points", async ({ page, player }) => {
-    player.setNow("2026-12-24T15:00:01+08:00");
+  test("24 Dec 17:00: closed, final board, no more points", async ({ page, player }) => {
+    player.setNow("2026-12-24T17:00:01+08:00");
     await openCity(page, player, { showAnswer: true });
     await openGames(page);
     const card = dayCard(page);

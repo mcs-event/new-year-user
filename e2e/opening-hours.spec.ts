@@ -1,6 +1,6 @@
 import { dayCard, expect, openCity, openGames, test } from "./support";
 
-// Games open 12:00–24:00 Ulaanbaatar time (24 Dec: 12:00–15:00), enforced by the server.
+// Games open 12:00–24:00 Ulaanbaatar time (24 Dec: 12:00–17:00), enforced by the server.
 // A game started before closing can still be finished for up to 10 minutes.
 
 type TriviaState = { phase: string; day: string; question?: { position: number } | null; answered?: unknown[] };
@@ -89,12 +89,12 @@ test.describe("opening hours", () => {
     expect(day?.status).toBe("played");
   });
 
-  test("24 Dec: open 12:00–15:00, then the games are over", async ({ player }) => {
+  test("24 Dec: open 12:00–17:00, then the games are over", async ({ player }) => {
     await player.reset("2026-12-24");
-    player.setNow("2026-12-24T14:59:00+08:00");
+    player.setNow("2026-12-24T16:59:00+08:00");
     expect((await player.post("/games/mini/start")).ok()).toBe(true);
     await player.reset("2026-12-24");
-    player.setNow("2026-12-24T15:00:00+08:00");
+    player.setNow("2026-12-24T17:00:00+08:00");
     const res = await player.post("/games/mini/start");
     expect(res.status()).toBe(409);
     expect((await res.json()).message).toMatch(/Тоглоом дууссан/);
