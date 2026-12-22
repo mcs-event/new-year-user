@@ -57,15 +57,17 @@ function FlipNumber({ value }: { value: number }) {
 }
 
 /** Four lit boxes (days, hours, minutes, seconds); `doneText` once it reaches zero. */
-export function BigCountdown({ seconds, doneText = "ШИНЭ ОНЫ МЭНД!", label }: {
-  seconds: number | null; doneText?: string; label?: string;
+export function BigCountdown({ seconds, doneText = "ШИНЭ ОНЫ МЭНД!", label, steady = false }: {
+  seconds: number | null; doneText?: string; label?: string; steady?: boolean;
 }) {
   const units = splitTime(seconds ?? 0);
   const names = ["Өдөр", "Цаг", "Мин", "Сек"];
   if (seconds === 0) return <p className={styles.happy} role="status">{doneText}</p>;
   return <div className={styles.countBig} role="timer" aria-label={label}>
     {units.map((value, i) => <div key={names[i]}>
-      <strong aria-label={seconds === null ? "–" : String(value)}>{seconds === null ? "––" : <FlipNumber value={value} />}</strong>
+      <strong aria-label={seconds === null ? "–" : String(value)}>{steady ? <span className={styles.steadyDigits} aria-hidden="true">
+        {(seconds === null ? "––" : pad(value)).split("").map((digit, index) => <span key={index}>{digit}</span>)}
+      </span> : seconds === null ? "––" : <FlipNumber value={value} />}</strong>
       <span>{names[i]}</span>
     </div>)}
   </div>;

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import AgendaProgram from "@/components/portal/AgendaProgram";
+import AllTables from "@/components/portal/AllTables";
 import { ApiError, apiGet, apiPost } from "@/lib/api";
 import { mn } from "@/locales/mn";
 import portal from "@/components/portal/new-year.module.css";
 import styles from "./password-admin.module.css";
 
-// Админы ганц дэлгэц: хэрэглэгчийг имэйлээр хайж олоод нэр, нууц үгийг нь тохируулж өгнө.
+// Админы дэлгэц: хэрэглэгчийг имэйлээр хайж олоод нэр, нууц үгийг нь тохируулж өгнө.
 // Дээд талд "Нууц үгээ мартсан" дарсан хэрэглэгчдийн хүсэлтүүд (30 секунд тутам шинэчилнэ).
 // Эрхийг сервер хүсэлт бүрт шалгана (AdminGuard).
 
@@ -43,6 +45,7 @@ export default function PasswordAdmin({ token, onBack, onLogout }: { token: stri
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Found[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [view, setView] = useState<"users" | "tables" | "agenda">("users");
   const [picked, setPicked] = useState<Found | null>(null);
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -120,7 +123,7 @@ export default function PasswordAdmin({ token, onBack, onLogout }: { token: stri
       <header className={styles.head}>
         <div>
           <p className={portal.kicker}>{t.kicker}</p>
-          <h1 id="pw-admin-title" className={styles.title}>{t.title}</h1>
+          <h1 id="pw-admin-title" className={styles.title}>{view === "users" ? t.title : view === "tables" ? "Ширээний хуваарилалт" : "Хөтөлбөр"}</h1>
         </div>
         <div className={styles.headActions}>
           <button type="button" className={portal.secondary} onClick={onBack}>{t.toCity}</button>
@@ -128,7 +131,13 @@ export default function PasswordAdmin({ token, onBack, onLogout }: { token: stri
         </div>
       </header>
 
-      {!picked ? <>
+      <nav className={styles.views} aria-label="Админ хэсэг">
+        {([["users", "Хэрэглэгчид"], ["tables", "Ширээ"], ["agenda", "Хөтөлбөр"]] as const).map(([id, label]) =>
+          <button key={id} type="button" aria-pressed={view === id} disabled={busy || nameBusy}
+            onClick={() => { setView(id); setPassword(""); setShow(false); }}>{label}</button>
+        )}
+      </nav>
+      {view === "tables" ? <AllTables /> : view === "agenda" ? <AgendaProgram /> : !picked ? <>
         {requests.length > 0 && <section className={styles.requests} aria-labelledby="pw-admin-requests">
           <div className={styles.requestsHead}>
             <h2 id="pw-admin-requests" className={styles.subtitle}>{t.requestsHeading}</h2>

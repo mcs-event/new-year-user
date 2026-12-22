@@ -2043,3 +2043,22 @@
     background: var(--sky-0);
   }
 }
+
+.soonBody .countBig { container-type: inline-size; }
+.soonBody .countBig strong {
+  display: flex;
+  font-size: min(11.5cqi, 42px);
+}
+.steadyDigits {
+  display: flex;
+  gap: .06em;
+  text-shadow: 0 0 6px #fff1d66b;
+}
+.steadyDigits > span {
+  display: grid;
+  place-items: center;
+  width: .78em;
+  height: 1.18em;
+  border-radius: .12em;
+  background: linear-gradient(#243a72, #152248);
+}

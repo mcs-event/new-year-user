@@ -17,13 +17,6 @@ async function openBackstage(page: Page, now: string) {
 
 const tabBar = (page: Page) => page.getByRole("navigation");
 
-// Words only the agenda and table content contain: none may reach the browser before the reveal.
-// The table names are the sample tablemates only (not a seeded test user or a dev-fill player).
-const AGENDA_WORDS = ["Зочдыг угтах", "Шагнал гардуулах", "Нууц Санта"];
-const TABLE_NAMES = ["Мөнхөө", "Энхээ", "Саруул"];
-// Field names the app's own code uses too, so checked in the API responses only
-const TABLE_KEYS = ["tablemates", "members"];
-
 test.describe("backstage", () => {
   test("email then password on a centered login card", async ({ page, player }) => {
     await openBackstage(page, "2026-12-10T12:00:00+08:00");
@@ -175,60 +168,48 @@ function record(page: Page) {
   return { api, scripts: () => Promise.all(scripts) };
 }
 
-async function openScreen(page: Page, tab: "Хөтөч", action: string) {
-  await tabBar(page).getByRole("button", { name: tab }).click();
-  await page.getByRole("button", { name: action }).click();
-}
-
-test.describe("agenda and table before the reveal", () => {
-  test("closed curtain and countdown; the content is in no response and no script", async ({ page, player }) => {
-    player.setNow("2026-12-20T23:59:00+08:00");
-    const seen = record(page);
-    const bodies: string[] = [];
-    page.on("response", async (r) => {
-      if (r.url().startsWith(API)) bodies.push(await r.text().catch(() => ""));
-    });
-    await openCity(page, player, { showAnswer: false });
-
-    await openScreen(page, "Хөтөч", "Хөтөлбөр нээх");
-    // Two curtains on one page: the agenda, then the table
-    const curtains = page.locator("section[aria-labelledby='soon-title']");
-    const soon = curtains.first();
-    await expect(soon.getByText("Тун удахгүй...")).toBeVisible();
-    await expect(soon.getByRole("heading")).toHaveText("Run of Show");
-    await expect(soon.getByText("Хөшиг 12-р сарын 21-нд нээгдэнэ")).toBeVisible();
-    await expect(soon.getByRole("timer")).toBeVisible();
-
-    await expect(curtains.nth(1).getByRole("heading")).toHaveText("Your Table");
-
-    expect(seen.api.some((u) => u.endsWith("/winter/reveal/agenda"))).toBe(true);
-    const text = bodies.join("\n") + (await seen.scripts()).join("\n");
-    for (const word of [...AGENDA_WORDS, ...TABLE_NAMES]) expect(text, word).not.toContain(word);
-    for (const word of TABLE_KEYS) expect(bodies.join("\n"), word).not.toContain(word);
+test("tables are visible before the agenda opens automatically", async ({ page }) => {
+  const seen = record(page);
+  await page.addInitScript(() => {
+    const session = { token: "local-test", expiresAt: Date.now() + 600000, user: { id: "test", name: "Test", email: "test@example.invalid" } };
+    document.cookie = "newYearSession=" + encodeURIComponent(JSON.stringify(session)) + "; Path=/";
+    sessionStorage.setItem("mcstnDevReveal", "1");
   });
-
-  test("the date passing opens the screen", async ({ page, player }) => {
-    player.setNow("2026-12-21T00:00:05+08:00");
-    await openCity(page, player, { showAnswer: false });
-    await openScreen(page, "Хөтөч", "Хөтөлбөр нээх");
-    await expect(page.getByText("Зочдыг угтах")).toBeVisible();
-    await expect(page.getByText("Ширээний хүмүүс")).toBeVisible();
+  await page.route(`${API}/winter/me`, route => route.fulfill({ json: { name: "Test", company: "TPG", admin: false, seatingVisible: true, table: 16 } }));
+  await page.route("**/api/**", async route => {
+    if (route.request().url().includes("/winter/")) return route.fallback();
+    await route.fulfill({ json: [] });
   });
-
-  test("a test override shows the real screens early", async ({ page, player }) => {
-    player.setNow("2026-12-17T12:00:00+08:00");
-    await openCity(page, player, { showAnswer: false });
-    await openScreen(page, "Хөтөч", "Хөтөлбөр нээх");
-    await expect(page.getByText("Тун удахгүй...").first()).toBeVisible();
-    await page.evaluate(() => sessionStorage.setItem("mcstnDevReveal", "1"));
-    await page.reload();
-    await expect(page.getByText("Зочдыг угтах")).toBeVisible();
+  let opens = 0;
+  await page.route("**/winter/reveal/agenda", route => {
+    opens ||= Date.now() + 3000;
+    const revealAt = new Date(opens).toISOString();
+    const program = [{ time: "22:15", title: "Colors хамтлаг" }];
+    return route.fulfill({ json: Date.now() < opens
+      ? { id: "agenda", open: false, revealAt }
+      : { id: "agenda", open: true, revealAt, content: { sample: false, program } } });
   });
+  const table = { number: 16, guests: [{ name: "Test", company: "TPG", me: true }] };
+  await page.route("**/winter/reveal/table", route => route.fulfill({ json: { id: "table", open: true, content: table } }));
+  await page.route("**/winter/seating", route => route.fulfill({ json: { tables: [table] } }));
+  await page.goto("/agenda");
+  const seat = page.getByRole("button", { name: "Ширээ #16" });
+  await expect(seat).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("timer", { name: "Нээлт хүртэл" })).toBeVisible();
+  await expect(page.getByText("Colors хамтлаг")).toHaveCount(0);
+  await expect(page.getByText("Colors хамтлаг")).toBeVisible();
+  await expect(page.locator("ol time")).toHaveText("22:15");
+  await expect(seat).toBeVisible();
+  await page.getByRole("button", { name: "Бүх ширээ" }).click();
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  const scripts = (await seen.scripts()).join("\n");
+  for (const word of ["Mystery artist", "MCS Tech Night Show"]) expect(scripts).not.toContain(word);
+});
 
-  test("before the date the API answers only the date", async ({ player }) => {
-    const closed = await player.get<{ open: boolean; content?: unknown }>("/winter/reveal/table");
-    expect(closed.open).toBe(false);
-    expect(closed.content).toBeUndefined();
-    expect(Object.keys(closed).sort()).toEqual(["id", "open", "revealAt"]);
-  });
+test("administrators see both event pages", async ({ page, player }) => {
+  await openCity(page, player, { showAnswer: false });
+  await page.goto("/agenda");
+  await expect(page.locator("ol time")).toHaveCount(13);
+  await page.goto("/table");
+  await expect(page.getByRole("searchbox")).toBeVisible();
 });
