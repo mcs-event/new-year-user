@@ -34,7 +34,7 @@ export const mn = {
     /** After playing the last game day (24 Dec): there is no tomorrow's challenge */
     playedLineLast: "Энэ бол сүүлийн challenge байлаа. Орой 18:00-д MCS TechNight шоу дээр уулзацгаая!",
     closedTitle: "Эцсийн дүн",
-    closedLine: "Challenge 12-р сарын 24-нд 15:00-д дууслаа. Орой 18:00-д MCS TechNight шоу дээр уулзацгаая!",
+    closedLine: "Challenge 12-р сарын 24-нд 17:00-д дууслаа. Орой 18:00-д MCS TechNight шоу дээр уулзацгаая!",
     map: {
       label: "Тоглоомын зам: 12-р сарын 15-аас 24 хүртэл",
       today: "Өнөөдөр",
@@ -316,8 +316,8 @@ export const mn = {
     history: "Түүх",
     historyLine: (action: "disqualify" | "reinstate", by: string, at: string) =>
       `${action === "disqualify" ? "Хассан" : "Буцааж оруулсан"} · ${by} · ${at}`,
-    winnersFinal: "Эцсийн дүн: 24-ний 15:00-аас хойш өөрчлөгдөхгүй.",
-    winnersPreview: "Урьдчилсан дүн: 24-ний 15:00 хүртэл өөрчлөгдөнө.",
+    winnersFinal: "Эцсийн дүн: 24-ний 17:00-аас хойш өөрчлөгдөхгүй.",
+    winnersPreview: "Урьдчилсан дүн: 24-ний 17:00 хүртэл өөрчлөгдөнө.",
     winnersTotal: (n: number, total: string) => `${n} ялагч · ${total}₮`,
     csv: "CSV татах",
     csvLine: "Байр, нэр, имэйл, шагналтай. Имэйлийг зөвхөн шагнал олгоход ашиглана.",

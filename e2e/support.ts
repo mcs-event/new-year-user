@@ -32,7 +32,7 @@ export const GAME_NAMES: Record<Game, string> = {
   memory: "Christmas Pairs",
 };
 
-/** Noon in Ulaanbaatar on a game day (well inside the day, before the 15:00 close on the 24th). */
+/** Noon in Ulaanbaatar on a game day (well inside the day, before the 17:00 close on the 24th). */
 export const noon = (day: string) => `${day}T12:00:00+08:00`;
 
 export type Session = { token: string; expiresAt: number; user: { id: string; name: string; email: string } };
