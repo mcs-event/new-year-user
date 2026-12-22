@@ -115,7 +115,9 @@ export default function CityShell({ children }: { children: ReactNode }) {
   const isLogin = pathname === "/login";
   const isHome = pathname === "/";
   // Сегментийн route дээр тэр барилга тодорно; нүүрэн дээр хэрэглэгчийн сонголт
-  const selection = featureForPath(pathname) ?? (isHome ? picked : null);
+  const route = featureForPath(pathname);
+  const restricted = !profile?.seatingVisible && route === "blocks";
+  const selection = route ?? (isHome ? picked : null);
   const selected = selection === "blocks" && !profile?.seatingVisible ? null : selection;
   const sheetId = selected ?? "home";
   const sheetCollapsed = collapsedSheets[sheetId] === true ||
@@ -126,13 +128,14 @@ export default function CityShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     if (isLogin) leaving.current = false;
-    if (profile && isLogin) {
+    if (profile && restricted) router.replace("/");
+    else if (profile && isLogin) {
       router.replace(safeNext(new URLSearchParams(window.location.search).get("next")) ?? featureById.tower.path);
     } else if (!profile && !isLogin && !leaving.current) {
       const here = `${window.location.pathname}${window.location.search}`;
       router.replace(here === "/" ? "/login" : `/login?next=${encodeURIComponent(here)}`);
     }
-  }, [ready, profile, isLogin, router]);
+  }, [ready, profile, isLogin, router, restricted]);
 
   const curtainAfter = useCallback((ms: number, next: () => void) => {
     window.clearTimeout(curtainTimer.current);
@@ -232,7 +235,7 @@ export default function CityShell({ children }: { children: ReactNode }) {
   const showTabs = signedIn && !isLogin;
   const snow = !signedIn || snowPaths.some((p) => underPath(pathname, p));
   // Нэвтрэлт шийдэгдэх хүртэл (эсвэл redirect хийж байх үед) хуудсыг харуулахгүй
-  const showPage = ready && (isLogin ? !profile : signedIn);
+  const showPage = ready && !restricted && (isLogin ? !profile : signedIn);
 
   // Wait for both the first page and the intro. A slow login must not replay the moon.
   const [introDone, setIntroDone] = useState(false);

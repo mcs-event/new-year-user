@@ -13,20 +13,39 @@ const seenKey = (id: RevealId) => `mcstnRevealSeen:${id}`;
 function useReveal<C>(token: string, id: RevealId) {
   const [state, setState] = useState<RevealState<C> | null>(null);
   const [failed, setFailed] = useState(false);
+  const [parting, setParting] = useState(false);
+  const locked = useRef(false);
+  const request = useRef<symbol | null>(null);
   const load = useCallback(() => {
-    fetchReveal<C>(token, id).then((r) => { setState(r); setFailed(false); }).catch(() => setFailed(true));
+    const current = Symbol();
+    request.current = current;
+    return fetchReveal<C>(token, id).then((r) => {
+      if (current !== request.current) return;
+      let animate = locked.current && r.open;
+      if (r.open) {
+        try {
+          animate ||= localStorage.getItem(seenKey(id)) !== "1";
+          localStorage.setItem(seenKey(id), "1");
+        } catch { /* storage unavailable */ }
+      }
+      locked.current = !r.open;
+      // Mount the curtain and its content together so the content never flashes first.
+      setParting(animate);
+      setState(r);
+      setFailed(false);
+    }).catch(() => { if (current === request.current) setFailed(true); });
   }, [token, id]);
   useEffect(() => {
     const first = window.setTimeout(load, 0);
     window.addEventListener(devChangeEvent, load);
-    return () => { window.clearTimeout(first); window.removeEventListener(devChangeEvent, load); };
+    return () => { request.current = null; window.clearTimeout(first); window.removeEventListener(devChangeEvent, load); };
   }, [load]);
-  return { state, failed, load };
+  return { state, failed, load, parting, setParting };
 }
 
 /** Closed blue curtain, a spotlight and a lit sign: a line of text, or a countdown to the reveal. */
 export function ComingSoon({ title, line, revealAt, onZero }: {
-  title: string; line?: string; revealAt?: string; onZero?: () => void;
+  title: string; line?: string; revealAt?: string; onZero?: () => Promise<void>;
 }) {
   // two curtains can share a page (my table, then the agenda)
   const titleId = useId();
@@ -45,10 +64,21 @@ export function ComingSoon({ title, line, revealAt, onZero }: {
   </section>;
 }
 
-function SoonCountdown({ revealAt, onZero }: { revealAt: string; onZero?: () => void }) {
-  const seconds = useCountdown(Date.parse(revealAt), onZero);
+function SoonCountdown({ revealAt, onZero }: { revealAt: string; onZero?: () => Promise<void> }) {
+  const seconds = useCountdown(Date.parse(revealAt));
+  useEffect(() => {
+    if (seconds !== 0 || !onZero) return;
+    // Retry after each response until the server releases the program.
+    let active = true;
+    const check = async () => {
+      await onZero();
+      if (active) timer = window.setTimeout(check, 3000);
+    };
+    let timer = window.setTimeout(check, 0);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [seconds, onZero]);
   return <>
-    <BigCountdown seconds={seconds} doneText={t.opening} label={t.left} />
+    <BigCountdown steady seconds={seconds} doneText={t.opening} label={t.left} />
   </>;
 }
 
@@ -62,40 +92,14 @@ export default function Reveal<C>({ token, id, title, children, placeholder }: {
   /** Shown while the server is asked; defaults to an empty card */
   placeholder?: ReactNode;
 }) {
-  const { state, failed, load } = useReveal<C>(token, id);
-  const sawLocked = useRef(false);
-  const [parting, setParting] = useState(false);
-  const retry = useRef(0);
-
-  useEffect(() => {
-    if (!state) return;
-    if (!state.open) { sawLocked.current = true; return; }
-    let seen = false;
-    try { seen = localStorage.getItem(seenKey(id)) === "1"; localStorage.setItem(seenKey(id), "1"); } catch { /* closed */ }
-    if (sawLocked.current || !seen) {
-      const start = window.setTimeout(() => setParting(true), 0);
-      return () => window.clearTimeout(start);
-    }
-  }, [state, id]);
-
-  // Countdown reached zero: ask again; the server's clock decides, so retry briefly if it hasn't opened yet
-  const onZero = useCallback(() => {
-    retry.current = 0;
-    const ask = () => {
-      load();
-      if (++retry.current < 5) window.setTimeout(ask, 2000);
-    };
-    ask();
-  }, [load]);
-  useEffect(() => { if (state?.open) retry.current = 99; }, [state]);
-
+  const { state, failed, load, parting, setParting } = useReveal<C>(token, id);
   if (failed && !state) return <div className={styles.card}>
     <p role="alert">{t.error}</p>
     <button className={styles.secondary} onClick={load}>{t.retry}</button>
   </div>;
   if (!state) return placeholder ?? <div className={styles.card} aria-busy="true" />;
   if (!state.open && !state.revealAt) return null;
-  if (!state.open) return <ComingSoon title={title} revealAt={state.revealAt ?? undefined} onZero={onZero} />;
+  if (!state.open) return <ComingSoon title={title} revealAt={state.revealAt ?? undefined} onZero={load} />;
   return <div className={styles.revealed}>
     {children(state.content)}
     {parting && <div className={styles.parting} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setParting(false); }}>
