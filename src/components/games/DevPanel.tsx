@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { devCleanFuture, devClear, devFill, devLogin, devReset, devSchedule, devUsers, getDevAnswer, getDevNow, getDevReveal, setDevAnswer, setDevNow, setDevReveal, type GameType } from "@/lib/games";
 import { storeSession, type PortalSession } from "@/lib/session";
 import { dateLabel, gameNames, mn } from "@/locales/mn";
+import { previewFinal } from "./FinalMessage";
 import styles from "./games.module.css";
 
 const t = mn.dev;
@@ -140,6 +141,16 @@ export default function DevPanel({ token, email }: { token: string; email: strin
           onClick={() => { setDevReveal(!reveal); setReveal(!reveal); }}>
           {reveal ? "☑" : "☐"} {t.previewReveal}
         </button>
+
+        <h2>{t.finalPreview}</h2>
+        <div className={styles.devRow}>
+          {([
+            [t.finalWon, { points: 6240, rank: 12, prize: 20_000, settled: true }],
+            [t.finalThanks, { points: 2180, rank: 87, prize: null, settled: true }],
+            [t.finalSoon, { points: 6240, rank: 12, prize: 20_000, settled: false }],
+          ] as const).map(([label, result]) => <button key={label} className={styles.devBtn}
+            onClick={() => { dialog.current?.close(); previewFinal(result); }}>{label}</button>)}
+        </div>
 
         <h2>{t.users}</h2>
         <ul className={styles.devUsers}>

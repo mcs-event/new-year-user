@@ -60,8 +60,10 @@ const PLAYABLE = new Set(["trivia", "snowrun", "connections", "whack", "unblock"
  * Today's game, the 11-day road and my points. Opening it is also the daily check-in
  * (login points), so the home sheet shows a compact copy: "home" drops the road.
  */
-export default function GameDayCard({ token, onPlay, onOpenAdmin, variant = "full" }: {
+export default function GameDayCard({ token, onPlay, onBoard, onOpenAdmin, variant = "full" }: {
   token: string; onPlay: (game: string) => void; variant?: "full" | "home";
+  /** Home only: on the games page the leaderboard is the next tab */
+  onBoard?: () => void;
   /** Organisers only: the server refuses everyone else anyway */
   onOpenAdmin?: () => void;
 }) {
@@ -137,12 +139,14 @@ export default function GameDayCard({ token, onPlay, onOpenAdmin, variant = "ful
       <p className={portal.kicker}>{t.kicker}</p>
       <h2 className={styles.title}><span className={styles.lit}>{t.closedTitle}</span></h2>
       <p className={styles.line}>{t.closedLine}</p>
+      <p className={styles.line}>{t.closedShow}</p>
     </>}
 
     {gameDay.state !== "before" && <p className={styles.mePoints}>
       <strong>{t.myPoints(formatNumber(gameDay.me.points))}</strong>
       {gameDay.me.rank && !gameDay.me.organizer && <span>{t.myRank(gameDay.me.rank)}</span>}
     </p>}
+    {gameDay.state === "closed" && onBoard && <button className={portal.primary} onClick={onBoard}>{t.closedBoard}</button>}
 
     {variant === "full" && gameDay.state !== "before" && <RoadMap gameDay={gameDay} waiting={waiting}
       onPlay={onPlay} playable={(g) => PLAYABLE.has(g)} />}

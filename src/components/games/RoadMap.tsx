@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import type { GameDay } from "@/lib/games";
+import { opensAtFor, type GameDay } from "@/lib/games";
 import { dateLabel, gameNames, mn } from "@/locales/mn";
 import styles from "./roadmap.module.css";
 
@@ -190,8 +190,8 @@ export default function RoadMap({ gameDay, waiting, onPlay, playable }: {
     {d && sel !== null && <div className={styles.info} aria-live="polite">
       <p className={styles.infoTitle}><strong>{dateLabel(d.day)}</strong> · {isFinal(sel) ? `${m.final} · ` : ""}{gameNames[d.game]}</p>
       <p className={styles.infoLine}>{
-        d.status === "today" ? (waiting ? t.opensAt("12:00") : gameDay.todayAttempt === "finished" || gameDay.todayAttempt === "expired" ? m.todayPlayed : m.todayOpen)
-          : d.status === "played" ? `${m.played} · ${pts(d.points)} оноо` : d.status === "missed" ? m.missed : m.locked(dateLabel(d.day))
+        d.status === "today" ? (waiting ? t.opensAt(opensAtFor(d.day)) : gameDay.todayAttempt === "finished" || gameDay.todayAttempt === "expired" ? m.todayPlayed : m.todayOpen)
+          : d.status === "played" ? `${m.played} · ${pts(d.points)} оноо` : d.status === "missed" ? m.missed : m.locked(dateLabel(d.day), opensAtFor(d.day))
       }</p>
     </div>}
   </div>;

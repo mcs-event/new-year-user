@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { boardStreamUrl, devChangeEvent, fetchBoard, formatNumber, type Board, type BoardRow } from "@/lib/games";
 import { mn } from "@/locales/mn";
 import portal from "@/components/portal/new-year.module.css";
+import BoardFireworks from "./BoardFireworks";
 import styles from "./games.module.css";
 
 const t = mn.board;
@@ -129,6 +130,9 @@ export default function Leaderboard({ token }: { token: string }) {
           <button className={portal.secondary} onClick={load}>{mn.games.retry}</button>
         </div>}
         {!board && !failed && <BoardSkeleton />}
+
+        {/* From 17:10, when the places are final */}
+        {board?.settled && me && <BoardFireworks won={!me.hidden && !me.organizer && me.rank !== null && me.rank <= PRIZE_PLACES} />}
 
         {board && <>
           <section className={portal.signFrame} aria-label="1–3">

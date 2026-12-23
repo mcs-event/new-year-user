@@ -5,6 +5,7 @@ import { ScreenFrame, useCity } from "@/components/portal/CityShell";
 import { BigCountdown } from "@/components/portal/Countdown";
 import { firstNameOf, noBreak } from "@/components/portal/profile";
 import { useSession } from "@/components/portal/SessionProvider";
+import { mn } from "@/locales/mn";
 import styles from "@/components/portal/new-year.module.css";
 
 // Showtime (Central Park Tower): Шинэ он хүртэлх тоолол
@@ -20,7 +21,7 @@ export default function CountdownPage() {
       >
         <div className={styles.countHero}>
           <div className={styles.signHead}>
-            <p className={styles.kicker}>Эвент хүртэл</p>
+            <p className={styles.kicker}>{seconds === 0 ? mn.show.welcome : "Эвент хүртэл"}</p>
           </div>
           <BigCountdown seconds={seconds} />
           <h2>

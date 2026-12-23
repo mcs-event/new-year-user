@@ -1065,6 +1065,35 @@
   font-size: 22px;
 }
 
+/* BoardFireworks.tsx: over the whole screen, never in the way of a tap */
+.boardFireworks {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* The board dims a little during the show, so the lights stand out */
+.boardFireworks::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(4, 8, 24, 0.8) 45%, rgba(4, 8, 24, 0.45));
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.boardFireworks[data-on]::before {
+  opacity: 1;
+}
+
+.boardFireworks canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* One line for "Өнөөдрийн тоглоом" down to 360px */
 .hubTabs button {
   font-size: clamp(13px, 3.8vw, 15px);

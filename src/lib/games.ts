@@ -5,6 +5,10 @@ import { ApiError, apiGet, apiPost, API_URL, reportStatus } from "@/lib/api";
 export type GameType = "trivia" | "snowrun" | "connections" | "whack" | "unblock" | "boat" | "memory";
 /** The last game day (the final, a trivia day) */
 export const FINAL_DAY = "2026-12-24";
+/** The challenge ends (server: config/schedule.ts FINAL_CLOSE); the server still decides if it is final */
+export const FINAL_CLOSE = Date.parse("2026-12-24T17:00:00+08:00");
+/** When a day's game opens (server: opensAtFor) */
+export const opensAtFor = (day: string) => (day === FINAL_DAY ? "10:00" : "12:00");
 export type CalendarStatus = "played" | "missed" | "today" | "locked";
 export type MyStanding = {
   rank: number | null;
@@ -23,7 +27,7 @@ export type GameDay = {
   game: GameType | null;
   startsAt: string;
   closesAt: string;
-  /** Today's playing hours: 12:00 until midnight (24 Dec until 17:00); null without a game */
+  /** Today's playing hours: 12:00 until midnight (24 Dec 10:00 until 17:00); null without a game */
   hours: { opensAt: string; closesAt: string; open: boolean } | null;
   /** points: what a played day scored (from the server) */
   calendar: { day: string; game: GameType; status: CalendarStatus; points?: number }[];
@@ -49,6 +53,8 @@ export type BoardRow = {
 };
 export type Board = {
   final: boolean;
+  /** From 17:10: the last games have ended and no place can change */
+  settled?: boolean;
   prizes: { from: number; to: number; amount: number }[];
   rows: BoardRow[];
   me: MyStanding;
@@ -208,6 +214,8 @@ export type MemoryData = { rows: number; cols: number };
 export type MemoryProgress = {
   faces: Record<number, string>; matched: number[]; open: number | null;
   last: [number, number] | null; moves: number; pairs: number;
+  /** The whole game's time, from the start */
+  limitMs: number;
 };
 /** connections: correct / wrong; word guess: solved / miss; memory: open / match / miss; boat: revealed / skipped / early; snow run: ok / mismatch / too-fast / abandoned */
 export type MoveOutcome = "correct" | "wrong" | "solved" | "miss" | "repeat" | "invalid" | "revealed" | "skipped" | "early"

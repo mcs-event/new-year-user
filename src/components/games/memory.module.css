@@ -102,13 +102,25 @@ section.play {
   backface-visibility: hidden;
 }
 
-/* Face down: walnut like the stage sign, with a gold snowflake */
+/* Face down: wrapping paper, red and green in turn, with a gold edge and a snowflake seal.
+   The colour follows the place on the board, so it says nothing about the picture. */
 .back {
+  --paper: #d63a45;
+  --paper-dark: #8f1f2b;
   background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 3px, transparent 3px 9px),
-    linear-gradient(160deg, #b0683e, #7c4426);
-  box-shadow: inset 0 0 0 2px rgba(232, 181, 74, 0.75), 0 3px 0 rgba(5, 10, 26, 0.5);
-  color: var(--gold);
+    radial-gradient(circle at 50% 50%, rgba(255, 241, 214, 0.28), transparent 46%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.09) 0 7px, transparent 7px 14px),
+    linear-gradient(160deg, var(--paper), var(--paper-dark));
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    inset 0 0 0 5px rgba(5, 10, 26, 0.18),
+    0 3px 0 rgba(5, 10, 26, 0.5);
+  color: #fff1d6;
+}
+
+.card:nth-child(even) .back {
+  --paper: #2f9468;
+  --paper-dark: #14503a;
 }
 
 .card[data-pending] .back {
@@ -133,9 +145,9 @@ section.play {
 }
 
 .counts {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: baseline;
-  justify-content: space-between;
   gap: 8px;
   margin: 0;
   color: var(--muted);
@@ -145,6 +157,20 @@ section.play {
   color: var(--gold);
   font: 700 18px var(--display);
   white-space: nowrap;
+}
+
+.counts > :last-child {
+  text-align: right;
+}
+
+.time {
+  color: var(--warm);
+  font: 800 26px var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.time[data-low] {
+  color: #ff8a8a;
 }
 
 .example {

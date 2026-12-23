@@ -1,0 +1,32 @@
+/* Over the city, under the top bar and the tabs. The city dims during the show (CITY_SHOW_MS), so the lights stand out */
+.show {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.show::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(4, 8, 24, 0.68) 40%, rgba(4, 8, 24, 0.4));
+  animation: dim 8s ease both;
+}
+
+.show canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes dim {
+  0%, 100% { opacity: 0; }
+  8%, 90% { opacity: 1; }
+}
+
+/* No fireworks then, only the lit windows */
+@media (prefers-reduced-motion: reduce) {
+  .show { display: none; }
+}
