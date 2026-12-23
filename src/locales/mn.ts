@@ -489,6 +489,10 @@ export const mn = {
     error: "Мэдээллийг татаж чадсангүй.",
     retry: "Дахин оролдох",
   },
+  office: {
+    /** Central Park Tower-ийн карт: virtual office (3D) руу шилжинэ */
+    enter: "Манай оффис руу орох",
+  },
 };
 
 export function dateLabel(day: string) {
