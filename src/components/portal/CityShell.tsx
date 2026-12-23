@@ -11,9 +11,10 @@ import { playFireworks } from "@/components/city/sound";
 import { setMusic } from "@/components/city/music";
 import DevPanel from "@/components/games/DevPanel";
 import FinalMessage from "@/components/games/FinalMessage";
+import { isCompany, towerSigns } from "@/config/companies";
 import { mn } from "@/locales/mn";
 import { newYear, pad, showStart, splitTime, useCountdown } from "./Countdown";
-import { featureById, featureForPath, isLocked, labels, safeNext, snowPaths, tabFeatures } from "./routes";
+import { featureById, featureForPath, isLocked, labels, officeUrl, safeNext, snowPaths, tabFeatures } from "./routes";
 import { useSession } from "./SessionProvider";
 import { Curtain, LitTitle, StageFrame, Sweep, type CurtainPhase } from "./ShowSet";
 import Snow from "./Snow";
@@ -174,6 +175,12 @@ export default function CityShell({ children }: { children: ReactNode }) {
 
   useEffect(() => () => window.clearTimeout(curtainTimer.current), []);
   const open = useCallback((id: BuildingId) => { setPicked(id); go(featureById[id].path); }, [go]);
+  // Хот дээр Central Park Tower (ханан дээрх логог оролцуулан) дарвал шууд virtual office руу
+  const pickInCity = useCallback((id: CityPick | null) => {
+    const onTower = id === "tower" || (isCompany(id) && towerSigns.includes(id));
+    if (onTower && profile) { window.location.href = officeUrl(profile.name); return; }
+    setPicked(id);
+  }, [profile]);
   const home = useCallback((id: BuildingId | null = null) => { setPicked(id); go("/"); }, [go]);
 
   useEffect(() => {
@@ -260,7 +267,7 @@ export default function CityShell({ children }: { children: ReactNode }) {
     <main className={styles.app} data-night={night || undefined}>
       <div className={styles.sky} aria-hidden="true" />
       <CityScene className={styles.city} selected={signedIn ? selected : null} night={night} midnightKey={isHome ? midnightKey : 0}
-        interactive={signedIn && isHome} showStart={newYear} newYear={newYear} labels={labels} onSelect={setPicked} />
+        interactive={signedIn && isHome} showStart={newYear} newYear={newYear} labels={labels} onSelect={pickInCity} />
       {snow && <Snow />}
       <StageFrame hasTabs={showTabs} />
       {signedIn && isHome && !midnightKey && <div className={styles.titleRow}><LitTitle size="sm" /></div>}

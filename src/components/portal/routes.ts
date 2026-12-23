@@ -79,6 +79,18 @@ export const features: Feature[] = [
   },
 ];
 
+/** Central Park Office: олон хүн зэрэг ордог 3D ертөнц (virtual апп, тусдаа Lightsail дээр) */
+const OFFICE_URL = "https://47-131-51-210.sslip.io/";
+
+/** "Овог Нэр" → "О.Нэр": office дээрх дүрийн толгой дээр харагдах нэр. Нэг үгтэй бол хэвээр. */
+export function initialName(fullName: string) {
+  const [lastName, ...rest] = fullName.trim().split(/\s+/);
+  return rest.length ? `${lastName.charAt(0)}.${rest.join(" ")}` : lastName;
+}
+
+export const officeUrl = (fullName: string) =>
+  `${OFFICE_URL}?name=${encodeURIComponent(initialName(fullName))}`;
+
 /** Доод цэсний товчнууд: Ширээ нь Хөтөч дотор байгаа тул тусдаа товчгүй */
 export const tabFeatures = features.filter((f) => f.id !== "blocks");
 
