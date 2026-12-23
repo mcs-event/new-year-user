@@ -1198,6 +1198,52 @@
   box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.25), 0 14px 40px rgba(0, 0, 0, 0.5);
 }
 
+.wrappedPanel[hidden] {
+  display: none;
+}
+
+/* Тойм: "Таны тойм" / "Компаниуд" табууд (Тоглоомын hubTabs-тай ижил), доор нь шоуны самбар */
+.recapView {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.recapTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: rgba(5, 10, 26, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(232, 181, 74, 0.35);
+}
+
+.recapTabs button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: 800 clamp(13px, 3.8vw, 15px) var(--body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.recapTabs button[aria-selected="true"] {
+  background: var(--desk);
+  color: var(--warm);
+  box-shadow: var(--rim), 0 0 14px rgba(232, 181, 74, 0.35);
+}
+
+.recapTabs button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .screenHead {
   display: flex;
   align-items: center;
@@ -1800,6 +1846,17 @@
   border-radius: 24px;
   background: #050a1a;
   box-shadow: 0 0 0 2px rgba(232, 181, 74, 0.55), var(--shadow);
+}
+
+.wrappedPanel > .soonStage {
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.wrappedPanel .soonBody {
+  padding-block: 36px;
 }
 
 .soonDrape {

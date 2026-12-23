@@ -216,6 +216,31 @@ html.embed #spark-root { max-width: none; }
 .hk-td { position: absolute; right: calc(var(--u) * 2.4); bottom: calc(var(--u) * 2.6); display: flex; gap: 3px; } .hk-td i { width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); min-width: 6px; min-height: 6px; border-radius: 50%; background: var(--ink); }
 .hk-plate.tl { height: calc(var(--u) * 8.4); min-height: 26px; width: calc(var(--u) * 17); min-width: 52px; border-radius: 9px; background: #fff; }
 
+/* ---------- personal recap (?view=me): the signed-in employee is the secret guest (data.guest, sent by the portal) ---------- */
+.hk-reveal .hk-in, .hk-card .hk-in { align-items: center; text-align: center; }
+.hk-reveal .hk-in { gap: calc(var(--u) * 3); }
+.hk-cue { font-size: clamp(15px, calc(var(--u) * 5), 22px); font-weight: 800; line-height: 1.2; }
+.hk-reveal .hk-orb { margin: calc(var(--u) * 4) 0 calc(var(--u) * 2); }
+.hk-reveal .hk-orb .r1 { width: calc(var(--u) * 46); } .hk-reveal .hk-orb .r2 { width: calc(var(--u) * 56); }
+.hk-me { position: relative; display: grid; place-items: center; width: calc(var(--u) * 32); min-width: 92px; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: var(--lime); color: var(--ink); box-shadow: calc(var(--u) * 1.4) calc(var(--u) * 1.4) 0 var(--pop); font-family: var(--f-num); font-size: max(40px, calc(var(--u) * 15)); line-height: 1; }
+.hk-sc.on .hk-me { animation: hk-meet .9s cubic-bezier(.2, 1.6, .4, 1) .35s both; } @keyframes hk-meet { from { scale: .2; rotate: -25deg; } }
+.hk .hk-gname { font-size: clamp(30px, min(calc(var(--u) * 17), calc(var(--u) * 130 / var(--wl, 10))), 80px); line-height: .95; }
+.hk-mine .hk-sbig { font-size: clamp(16px, calc(var(--u) * 7), 30px); min-width: 2ch; }
+.hk-mine .hk-sbody p { font-size: clamp(12px, calc(var(--u) * 3.8), 16px); line-height: 1.3; }
+.hk-mine .hk-n { font-weight: 900; color: var(--lime); }
+.hk-wrap .hk-big { white-space: normal; overflow-wrap: anywhere; cursor: default; }
+.hk-wrap .hk-chips { max-width: 40ch; }
+.hk-pass { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.6); width: min(100%, 360px); padding: calc(var(--u) * 5) calc(var(--u) * 5.5); border: 3px solid var(--ink); border-radius: calc(var(--u) * 5); background: var(--cream); color: var(--ink); box-shadow: calc(var(--u) * 1.8) calc(var(--u) * 1.8) 0 var(--ink); rotate: -1.5deg; }
+.hk-pk { font-size: 10px; font-weight: 800; letter-spacing: .16em; opacity: .6; }
+.hk-pt { font-family: var(--f-num); font-size: clamp(18px, calc(var(--u) * 7), 30px); line-height: 1; color: var(--pink); }
+.hk-pn { font-size: clamp(22px, calc(var(--u) * 9), 38px); font-weight: 900; line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.hk-pass small { font-size: 13px; font-weight: 600; opacity: .7; }
+.hk-pass dl { display: flex; justify-content: center; gap: calc(var(--u) * 2); width: 100%; margin: calc(var(--u) * 2) 0 0; padding-top: calc(var(--u) * 3); border-top: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+.hk-pass dl div { flex: 1; min-width: 0; }
+.hk-pass dt { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .55; }
+.hk-pass dd { margin: 0; font-size: clamp(13px, calc(var(--u) * 4.2), 18px); font-weight: 900; }
+.hk .hk-btn.solid { background: var(--fg); color: var(--bg); }
+
 /* ---------- opener: a chapter card (always ink): who, then the headline ---------- */
 .hk-open .hk-in { justify-content: safe center; gap: calc(var(--u) * 4.5); padding-bottom: clamp(50px, calc(var(--u) * 20), 90px); }
 .hk-bgnum { position: absolute; z-index: 0; right: -2cqw; top: 9cqh; font-size: calc(var(--u) * 62); line-height: .8; color: var(--mq, rgba(255,241,218,.08)); translate: 0 calc(var(--o, 0) * -14cqh); pointer-events: none; }
@@ -605,7 +630,19 @@ html.embed #spark-root { max-width: none; }
     subtitle: '{n} компани. Нэг жил. Нэг түүх.',
     lineupTitle: '{y} онд бид юу бүтээв?',
     secret: 'Тун удахгүй',
-    next: 'Уулзъя · 2027'
+    next: 'Уулзъя · 2027',
+    /* secret guest: the signed-in employee (data.guest) */
+    guestCue: 'Өнөөдрийн нууц зочин бол…',
+    guestLine: 'Бүх түүхийн ард Та байсан. Энэ жилийн шоу таных ч бас ✦',
+    tenureKicker: 'Нууц зочин · Замнал',
+    tenureTitle: 'Хамтдаа туулсан зам',
+    tenureLabel: '{since}-нээс хойш {company}-ийн тайзан дээр',
+    mineTitle: 'Таны {y} он',
+    alone: 'Тантай ижил хүн энэ бүлэгт алга.',
+    cardKicker: 'Special guest',
+    tableL: 'Ширээ', withL: 'Хамт', companyL: 'Компани', yearL: 'Он',
+    share: 'Хуваалцах', copied: 'Хуулсан ✦',
+    shareText: '{name}: MCSTechNight {y} шоуны нууц зочин ✦'
   };
   /* ONE palette for the whole show: the set's navy, ice blue (navy lightened), a little gold and cream.
      A company's own brand colour (`accent` in the data file) is only a small identity accent (--co): its dot, its tint. */
@@ -931,6 +968,67 @@ html.embed #spark-root { max-width: none; }
       '<h2 class="hk-h2" style="--wl:' + wl(S.together) + '">' + kin(S.together, 1) + '</h2><p class="hk-sub hk-r" style="--i:2">' + esc(S.togetherSub) + '</p>' +
       '<div class="hk-sums">' + rows + '</div></div><span class="hk-down">⌄</span></section>';
   }
+  /* ---------- the secret guest: the personal recap (?view=me), its own tab in the portal ----------
+     data.guest = { name, firstName, company, department?, position?, table?, hiredOn?, tenure?, highlights?, wrapUps? }
+     Only what the portal sends is shown: a scene whose data is missing is left out, nothing is invented. */
+  function hasGuest(d) { return !!(d.guest && d.guest.name); }
+  function nb(s) { return String(s).replace(/-/g, '\u2011'); }   // "Бат-Оргил" never breaks at the hyphen
+  function guestScenes(d, onExit) {
+    if (!hasGuest(d)) return '';
+    var g = d.guest, ui = d.ui, yr = String(ui.year || ''), k = 0, out = '';
+    var first = g.firstName || g.name, place = [g.company, g.department, g.position].filter(Boolean).join(' · ');
+    function sec(th, cls, body, attrs, last) {
+      return '<section class="hk-sc hk-guest ' + cls + '" data-kind="guest" data-gk="' + (k++) + '" data-th="' + th + '"' + (attrs || '') + '><div class="hk-in">' + body + '</div>' + (last ? '' : '<span class="hk-down">⌄</span>') + '</section>';
+    }
+    out += sec('ink', 'hk-reveal',
+      '<p class="hk-ep hk-r" style="--i:0">' + esc(ui.secretGuest) + '</p>' +
+      '<p class="hk-cue hk-r" style="--i:1">' + esc(S.guestCue) + '</p>' +
+      '<div class="hk-orb hk-r" style="--i:3"><i class="ring r1"></i><i class="ring r2"></i><span class="hk-me" aria-hidden="true">' + esc(String(first).trim().charAt(0).toUpperCase()) + '</span><b class="st s1">✦</b><b class="st s2">✦</b></div>' +
+      '<h2 class="hk-head hk-gname" style="--wl:' + wl(first) + '">' + kin(nb(first), 5) + '</h2>' +
+      (place ? '<p class="hk-label hk-r" style="--i:8">' + esc(place) + '</p>' : '') +
+      '<p class="hk-sub hk-r" style="--i:9">' + esc(S.guestLine) + '</p>', ' data-burst="1500"');
+    if (g.tenure) out += sec('cobalt', 'hk-tenure',
+      '<p class="hk-ep hk-r" style="--i:0">' + esc(S.tenureKicker) + '</p>' +
+      '<h3 class="hk-title" style="--wl:' + wl(S.tenureTitle) + '">' + kin(S.tenureTitle, 1) + '</h3>' +
+      '<div class="hk-stat hk-r" style="--i:3"><div class="hk-big" style="--nc:' + Math.max(2, plain(g.tenure).length) + '">' + renderBig(g.tenure) + '</div></div>' +
+      (g.hiredOn ? '<p class="hk-text hk-r" style="--i:5">' + esc(fill(S.tenureLabel, { since: g.hiredOn, company: g.company || '' })) + '</p>' : ''));
+    var hl = (g.highlights || []).filter(Boolean), mt = fill(S.mineTitle, { y: yr });
+    if (hl.length) out += sec('lime', 'hk-mine',
+      '<h2 class="hk-h2" style="--wl:' + wl(mt) + '">' + kin(mt, 1) + '</h2>' +
+      '<div class="hk-sums">' + hl.map(function (h, i) {
+        return '<div class="hk-sum hk-r" style="--i:' + (i + 2) + '"><div class="hk-sbig">' + pad(i + 1) + '</div><div class="hk-sbody"><p>' + renderBig(h) + '</p></div></div>';
+      }).join('') + '</div>');
+    (g.wrapUps || []).forEach(function (w, i) {
+      if (!w || !w.title) return;
+      var people = (w.people || []).filter(Boolean);
+      out += sec(i % 2 ? 'tang' : 'pink', 'hk-wrap',
+        '<p class="hk-ep hk-r" style="--i:0">' + esc(w.title) + '</p>' +
+        '<div class="hk-stat hk-r" style="--i:2"><div class="hk-big" style="--nc:' + Math.max(2, plain(w.value || '').length) + '">' + renderBig(w.value || '') + '</div></div>' +
+        (people.length
+          ? '<div class="hk-chips hk-r" style="--i:4">' + people.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</div>'
+          : '<p class="hk-sub hk-r" style="--i:4">' + esc(S.alone) + '</p>'));
+    });
+    var facts = [];
+    if (g.table) facts.push([S.tableL, '#' + g.table]);
+    if (g.tenure) facts.push([S.withL, g.tenure]);
+    facts.push([S.yearL, yr]);
+    out += sec('tang', 'hk-card',
+      '<div class="hk-pass hk-r" style="--i:1"><p class="hk-pk">' + esc(S.kicker) + '</p><p class="hk-pt">' + esc(S.cardKicker) + '</p>' +
+      '<strong class="hk-pn">' + esc(nb(g.name)) + '</strong>' + (g.company ? '<small>' + esc(g.company) + '</small>' : '') +
+      '<dl>' + facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl></div>' +
+      '<div class="hk-acts hk-r" style="--i:4"><button type="button" class="hk-btn solid" data-share>' + esc(S.share) + '</button>' +
+      '<button type="button" class="hk-clap" data-clap="guest"><span>👏</span>' + esc(ui.clap) + '<em>0</em></button></div>' +
+      '<div class="hk-acts hk-r" style="--i:6"><button type="button" class="hk-btn" data-goto="g0">↑ ' + esc(ui.replay) + '</button>' +
+      (onExit ? '<button type="button" class="hk-btn ghost" data-exit>' + esc(ui.exit) + '</button>' : '') + '</div>', '', true);
+    return out;
+  }
+  /* ?view=me without a guest (the portal sent none): one quiet "being prepared" card instead of an empty page */
+  function meEmptyScene(d) {
+    var ui = d.ui;
+    return '<section class="hk-sc hk-guest hk-reveal" data-kind="guest" data-gk="0" data-th="ink"><div class="hk-in">' +
+      '<p class="hk-ep hk-r" style="--i:0">' + esc(ui.soonKicker) + '</p>' +
+      '<h2 class="hk-head" style="--wl:' + wl(ui.soonTitle) + '">' + kin(ui.soonTitle, 1) + '</h2></div></section>';
+  }
   function creditsScene(d, onExit) {
     var ui = d.ui;
     return '<section class="hk-sc hk-credits" data-kind="credits" data-th="ink" data-fireworks="1"><div class="hk-in">' +
@@ -1157,23 +1255,26 @@ html.embed #spark-root { max-width: none; }
      MOUNT
      ===================================================================== */
   function mount(host, opts) {
-    var d = opts.data, onExit = opts.onExit;
+    var d = opts.data, onExit = opts.onExit, me = d.view === 'me';
+    var gHtml = me ? (guestScenes(d, onExit) || meEmptyScene(d)) : '', gCount = (gHtml.match(/data-gk="/g) || []).length;
     reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     host.innerHTML = '';
     var root = document.createElement('div'); root.className = 'hk';
     var fitRO = null;
-    var segs = d.companies.map(function (c, i) { return '<button type="button" class="hk-seg" data-goto="' + i + '" aria-label="' + esc(c.name) + '"><span><b></b></span></button>'; }).join('');
+    var segs = me
+      ? Array.apply(null, Array(gCount)).map(function (x, i) { return '<button type="button" class="hk-seg" data-goto="g' + i + '" aria-label="' + (i + 1) + '"><span><b></b></span></button>'; }).join('')
+      : d.companies.map(function (c, i) { return '<button type="button" class="hk-seg" data-goto="' + i + '" aria-label="' + esc(c.name) + '"><span><b></b></span></button>'; }).join('');
     var html = '<div class="hk-bg"></div><div class="hk-wipe"></div><div class="hk-shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i></div>' +
       '<div class="hk-marq" aria-hidden="true"><div class="mq a"><span></span></div><div class="mq b"><span></span></div></div>' +
       '<div class="hk-top"><div class="hk-prog">' + segs + '</div><div class="hk-chipwrap"><span class="hk-air"><b class="hk-cn">00</b>/<span>' + pad(d.companies.length) + '</span></span><span class="hk-where"><span class="hk-wl"></span><b class="hk-wn">' + esc(S.kicker) + '</b></span></div></div>' +
       '<div class="hk-nav" aria-hidden="true"><i>‹</i><i>›</i></div>' +
-      '<div class="hk-scroll" tabindex="0">' + coverScene(d) + lineupScene(d);
+      '<div class="hk-scroll" tabindex="0">' + (me ? gHtml : coverScene(d) + lineupScene(d));
     var perCo = [], fi = 0;
-    d.companies.forEach(function (c, i) {
+    if (!me) d.companies.forEach(function (c, i) {
       html += openerScene(d, c, i); perCo[i] = 1;
       if (!isSoon(c)) c.highlights.forEach(function (h, k) { html += factScene(d, c, i, k, ROT[fi++ % ROT.length]); perCo[i]++; });
     });
-    html += togetherScene(d) + creditsScene(d, onExit) + '</div>';
+    html += (me ? '' : togetherScene(d) + creditsScene(d, onExit)) + '</div>';
     root.innerHTML = html; host.appendChild(root);
 
     var fx = makeFx(root);
@@ -1208,24 +1309,38 @@ html.embed #spark-root { max-width: none; }
       scenes.forEach(function (sn) { var o = (sn.offsetTop - el.scrollTop) / h; if (Math.abs(o) < 1.4) { sn.style.setProperty('--o', Math.max(-1.2, Math.min(1.2, o)).toFixed(3)); sn.style.setProperty('--ao', Math.min(1, Math.abs(o)).toFixed(3)); } });
     }
     var first = {}, claps = {}, timers = [], current = null, fwTimer = 0;
-    scenes.forEach(function (s) { if (s.dataset.kind === 'open') first[s.dataset.ci] = s; if (s.dataset.kind === 'cover') first.cover = s; });
+    scenes.forEach(function (s) { if (s.dataset.kind === 'open') first[s.dataset.ci] = s; if (s.dataset.kind === 'cover') first.cover = s; if (s.dataset.kind === 'guest' && !first.guest) first.guest = s; if (s.dataset.gk != null) first['g' + s.dataset.gk] = s; });
     function goto(key) { var s = first[key]; if (s) scroll.scrollTo({ top: s.offsetTop, behavior: reduced ? 'auto' : 'smooth' }); }
     /* Instagram story шиг: хоосон хэсгийн зүүн/баруун талд дарах, хажуу тийш swipe, ←/→ товч → өмнөх/дараагийн компанийн opener */
     function sceneOfKind(kind) { return scenes.filter(function (s) { return s.dataset.kind === kind; })[0]; }
     function stepCompany(dir) {
       if (!current) return;
+      if (me) { var nx = scenes[scenes.indexOf(current) + dir]; if (nx) scroll.scrollTo({ top: nx.offsetTop, behavior: reduced ? 'auto' : 'smooth' }); return; }   // хувийн тойм: слайд бүрээр
       var count = d.companies.length, ci = current.dataset.ci, kind = current.dataset.kind, target = null;
       if (ci != null) {
         var next = +ci + dir;
-        target = next < 0 ? sceneOfKind('lineup') : next >= count ? sceneOfKind('together') : first[next];
+        target = next < 0 ? sceneOfKind('lineup') : next >= count ? (sceneOfKind('together') || first.guest || sceneOfKind('credits')) : first[next];
       } else if (kind === 'cover' || kind === 'lineup') {
         if (dir > 0) target = first[0];
-      } else if (dir < 0) {
-        target = first[count - 1];   // finale / credits → сүүлийн компани
+      } else if (dir > 0) {
+        if (kind === 'together') target = first.guest || sceneOfKind('credits');   // finale → нууц зочин → credits
+        else if (kind === 'guest') target = sceneOfKind('credits');
+      } else {
+        if (kind === 'credits' && first.guest) target = first.guest;
+        else if (kind === 'guest') target = sceneOfKind('together') || first[count - 1];
+        else target = first[count - 1];   // finale / credits → сүүлийн компани
       }
       if (target) scroll.scrollTo({ top: target.offsetTop, behavior: reduced ? 'auto' : 'smooth' });
     }
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function share(btn) {   // the iframe is same-origin, so Web Share / clipboard are allowed here
+      var yr = String(d.ui.year || ''), text = fill(S.shareText, { name: d.guest.name, y: yr });
+      var copied = function () { btn.textContent = S.copied; };
+      try {
+        if (navigator.share) navigator.share({ title: 'MCSTechNight · ' + yr, text: text }).catch(function () { /* цуцалсан */ });
+        else if (navigator.clipboard) navigator.clipboard.writeText(text).then(copied, function () {});
+      } catch (err) { /* share боломжгүй */ }
+    }
     function centre(el) { var a = el.getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: a.left + a.width / 2 - b.left, y: a.top + a.height / 2 - b.top }; }
 
     var bgEl = root.querySelector('.hk-bg'), wipe = root.querySelector('.hk-wipe'), mqs = [].slice.call(root.querySelectorAll('.hk-marq .mq span')), curBg = null, wipeAnim = null, lastIdx = 0, mqText = '';
@@ -1249,10 +1364,11 @@ html.embed #spark-root { max-width: none; }
       st.setProperty('--bg', T.bg); st.setProperty('--fg', T.fg); st.setProperty('--pop', T.pop); st.setProperty('--a', T.a); st.setProperty('--b', T.b); st.setProperty('--t1', T.t1); st.setProperty('--mq', T.mq); st.setProperty('--t2', T.t2);
       var co = /--co:([^;]+)/.exec(s.getAttribute('style') || ''); st.setProperty('--co', co ? co[1] : T.a);
       var P = POSES[idx % POSES.length]; for (var k in P) st.setProperty('--' + k, P[k]);
-      st.setProperty('--sa', /^(cover|open|together|credits)$/.test(s.dataset.kind) ? 1 : 0);
+      st.setProperty('--sa', /^(cover|open|together|guest|credits)$/.test(s.dataset.kind) ? 1 : 0);
       paint(T.bg, idx - lastIdx); lastIdx = idx;
     }
     function progress(s) {
+      if (me) { var gi = +(s.dataset.gk || 0); segEls.forEach(function (b, j) { b.style.transform = 'scaleX(' + (j <= gi ? 1 : 0) + ')'; }); return; }
       var ci = s.dataset.ci, idx;
       if (ci != null) { idx = +ci; } else idx = s.dataset.kind === 'cover' || s.dataset.kind === 'lineup' ? -1 : d.companies.length;
       segEls.forEach(function (b, j) {
@@ -1273,7 +1389,7 @@ html.embed #spark-root { max-width: none; }
       current = s; s.classList.add('on'); var nst = s.querySelector('.hk-stage'); if (nst) nst.classList.add('go'); if (horse && !reduced && s.querySelector('.ar-horse')) horse.start(); runCounters(s); setWorld(s, idx); progress(s);
       var ci = s.dataset.ci;
       if (ci != null) { var c = d.companies[+ci]; wl.innerHTML = plate(c, 'chip'); wn.textContent = c.name; marquee(c.name); cn.textContent = pad(+ci + 1); air.classList.remove('off'); }
-      else { if (s.dataset.kind === 'together' || s.dataset.kind === 'credits') { if (ALL_NAMES) marquee(d.companies.map(function (c) { return c.name; }).join('  ✦  '), 1); else marquee('MCST · 2026'); } else marquee('MCSTechNight'); wl.innerHTML = ''; wn.textContent = S.kicker; air.classList.add('off'); }
+      else { if (s.dataset.kind === 'guest' && hasGuest(d)) marquee(d.guest.firstName || d.guest.name); else if (s.dataset.kind === 'together' || s.dataset.kind === 'credits') { if (ALL_NAMES) marquee(d.companies.map(function (c) { return c.name; }).join('  ✦  '), 1); else marquee('MCST · 2026'); } else marquee('MCSTechNight'); wl.innerHTML = ''; wn.textContent = S.kicker; air.classList.add('off'); }
       if (s.dataset.burst) later(function () { var p = s.querySelector('.tg-cake'); var q = p ? centre(p) : { x: fx.size().w / 2, y: fx.size().h / 3 }; fx.burst(q.x, q.y - 20, THEME, 70, 8); }, +s.dataset.burst);
       if (s.dataset.fireworks) fireworks(true);
       if (opts.onScene) opts.onScene({ kind: s.dataset.kind, index: ci == null ? null : +ci });
@@ -1294,9 +1410,10 @@ html.embed #spark-root { max-width: none; }
       var bn = e.target.closest('.hk-big'); if (bn) { var sc0 = bn.closest('.hk-sc'); if (sc0) runCounters(sc0); }
       var g = e.target.closest('[data-goto]'); if (g) { var v = g.getAttribute('data-goto'); goto(/^\d+$/.test(v) ? +v : v); }
       if (e.target.closest('[data-exit]') && onExit) onExit();
+      var shb = e.target.closest('[data-share]'); if (shb && hasGuest(d)) share(shb);
       var cl = e.target.closest('[data-clap]');
       if (cl) {
-        var key = cl.dataset.clap, q = centre(cl), cols = key === 'all' ? THEME.concat(d.companies.map(function (c) { return c.accent; })) : [LIME, PINK, SKY, d.companies[+key].accent];
+        var key = cl.dataset.clap, q = centre(cl), cols = key === 'all' ? THEME.concat(d.companies.map(function (c) { return c.accent; })) : key === 'guest' ? THEME : [LIME, PINK, SKY, d.companies[+key].accent];
         claps[key] = (claps[key] || 0) + 1;
         var em = cl.querySelector('em'); if (em) em.textContent = claps[key];
         fx.burst(q.x, q.y, cols, key === 'all' ? 90 : 34, key === 'all' ? 9 : 6.5);
@@ -1335,27 +1452,44 @@ html.embed #spark-root { max-width: none; }
     if (framed) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
     host.dispatchEvent(new CustomEvent('spark:' + m.type, { detail: m, bubbles: true }));
   }
-  try {
-    var data = window.wrappedData || JSON.parse(document.getElementById('spark-data').textContent);
-    var show = MCSSpark.mount(host, {
-      data: data,
-      onExit: function () { emit({ type: 'exit' }); if (!framed) show.goto('cover'); },
-      onScene: function (s) { emit({ type: 'scene', kind: s.kind, index: s.index }); }
-    });
-    MCSSpark.show = show;
-    emit({ type: 'ready', sceneCount: show.sceneCount });
-    addEventListener('message', function (e) {
-      var m = e.data || {};
-      if (m.type === 'goto') show.goto(m.key != null ? m.key : m.i);
-    });
-    var sc = host.querySelector('.hk-scroll');
-    if (sc && !framed) sc.focus({ preventScroll: true });   // arrow keys / PageUp / PageDown work straight away on a desktop
-    var s = +q.get('s');
-    if (s > 0) setTimeout(function () { var el = host.querySelectorAll('.hk-sc')[s]; if (el) el.scrollIntoView({ block: 'start' }); }, 300);
-  } catch (err) {
-    console.error('[mcs-spark]', err); emit({ type: 'error', message: String(err && err.message || err) });
-    host.innerHTML = '<p style="color:#fff;font:15px sans-serif;padding:24px">Could not start the show: ' + String(err && err.message || err).replace(/[<&]/g, '') + '</p>';
+  /* Хоёр харагдац: үндсэн (компаниудын шоу) ба `?view=me` (хувийн тойм, нууц зочин).
+     view=me үед портал (эх цонх) нэвтэрсэн хэрэглэгчийн өгөгдлийг `{ type: 'guest', guest }` гэж илгээнэ:
+     iframe эхлээд `boot` гэж мэдэгдээд хариуг хүлээнэ (ирэхгүй бол 1.5 секундийн дараа "бэлтгэгдэж байна").
+     Шууд нээвэл `?view=me&guest` нь жишээ зочинтой харуулна. */
+  var view = q.get('view') === 'me' ? 'me' : 'show';
+  var show = null, started = false, wait = 0;
+  var demoGuest = { name: 'Болд Бат-Эрдэнэ', firstName: 'Бат-Эрдэнэ', company: 'TechPack', position: 'Хөгжүүлэгч', table: 7, hiredOn: '2022-03-14', tenure: '4 жил 9 сар',
+    highlights: ['Энэ жил 12 төсөл амжилттай хүлээлгэн өглөө', 'Хамт олондоо 48 удаа тусалж, дэмжлэг үзүүлсэн'],
+    wrapUps: [{ title: 'Нэг өдөр төрсөн', value: '3 хүн', people: ['Сараа', 'Тэмүүлэн', 'Номин'] }] };
+  function start(guest) {
+    if (started) return; started = true; clearTimeout(wait);
+    try {
+      var data = window.wrappedData || JSON.parse(document.getElementById('spark-data').textContent);
+      data.view = view; data.guest = view === 'me' && guest && guest.name ? guest : null;
+      show = MCSSpark.mount(host, {
+        data: data,
+        onExit: function () { emit({ type: 'exit' }); if (!framed) show.goto('cover'); },
+        onScene: function (s) { emit({ type: 'scene', kind: s.kind, index: s.index }); }
+      });
+      MCSSpark.show = show;
+      emit({ type: 'ready', sceneCount: show.sceneCount });
+      var sc = host.querySelector('.hk-scroll');
+      if (sc && !framed) sc.focus({ preventScroll: true });   // arrow keys / PageUp / PageDown work straight away on a desktop
+      var s = +q.get('s');
+      if (s > 0) setTimeout(function () { var el = host.querySelectorAll('.hk-sc')[s]; if (el) el.scrollIntoView({ block: 'start' }); }, 300);
+    } catch (err) {
+      console.error('[mcs-spark]', err); emit({ type: 'error', message: String(err && err.message || err) });
+      host.innerHTML = '<p style="color:#fff;font:15px sans-serif;padding:24px">Could not start the show: ' + String(err && err.message || err).replace(/[<&]/g, '') + '</p>';
+    }
   }
+  addEventListener('message', function (e) {
+    if (!framed || e.source !== window.parent || e.origin !== location.origin) return;   // only our own portal
+    var m = e.data || {};
+    if (m.type === 'guest') start(m.guest);
+    else if (m.type === 'goto' && show) show.goto(m.key != null ? m.key : m.i);
+  });
+  if (view === 'me' && framed) { emit({ type: 'boot' }); wait = setTimeout(function () { start(null); }, 1500); }
+  else start(view === 'me' && q.has('guest') ? demoGuest : null);
 })();
 </script>
 </body>
