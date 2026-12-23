@@ -1013,7 +1013,7 @@
     gap: 8px;
   }
 
-  .sheetBody > p,
+  .sheetBody > p:not(.happy),
   .sheetBody > section > p:not(.kicker) {
     font-size: 14px;
   }

@@ -104,9 +104,11 @@ export async function devLogin(request: APIRequestContext, email: string): Promi
  * Opens the city as a signed-in test player, with the DEV clock set and the splash skipped.
  * The clock is set once per tab, so a reload keeps it ticking like the real DEV panel does.
  */
-export async function openCity(page: Page, player: Player, opts: { showAnswer: boolean }) {
+export async function openCity(page: Page, player: Player, opts: { showAnswer: boolean; finalMessage?: boolean }) {
   await page.addInitScript(
-    ({ session, now, showAnswer }) => {
+    ({ session, now, showAnswer, finalMessage }) => {
+      // The 24 Dec 17:00 pop-up would cover the page: seen already, unless the test is about it
+      if (!finalMessage) sessionStorage.setItem(`mcstnFinalSeen:${session.user.id}`, "null");
       document.cookie = `newYearSession=${encodeURIComponent(JSON.stringify(session))}; Path=/; SameSite=Strict`;
       if (!sessionStorage.getItem("mcstnDevNow")) {
         sessionStorage.setItem("mcstnDevNow", JSON.stringify({ iso: now, setAt: Date.now() }));
@@ -114,7 +116,7 @@ export async function openCity(page: Page, player: Player, opts: { showAnswer: b
       if (showAnswer) sessionStorage.setItem("mcstnDevAnswer", "1");
       else sessionStorage.removeItem("mcstnDevAnswer");
     },
-    { session: player.session, now: player.clock(), showAnswer: opts.showAnswer },
+    { session: player.session, now: player.clock(), showAnswer: opts.showAnswer, finalMessage: !!opts.finalMessage },
   );
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Баярын хот" })).toBeVisible();

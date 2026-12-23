@@ -6,9 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import type { BuildingId, CityPick } from "@/components/city/cityEngine";
 import MenuIcon from "@/components/city/MenuIcon";
 import PixelIcon from "@/components/city/PixelIcon";
+import { CITY_SHOW, CITY_SHOW_MS } from "@/components/city/fireworks";
 import { playFireworks } from "@/components/city/sound";
 import { setMusic } from "@/components/city/music";
 import DevPanel from "@/components/games/DevPanel";
+import FinalMessage from "@/components/games/FinalMessage";
 import { mn } from "@/locales/mn";
 import { newYear, pad, showStart, splitTime, useCountdown } from "./Countdown";
 import { featureById, featureForPath, isLocked, labels, safeNext, snowPaths, tabFeatures } from "./routes";
@@ -114,6 +116,7 @@ export default function CityShell({ children }: { children: ReactNode }) {
 
   const isLogin = pathname === "/login";
   const isHome = pathname === "/";
+  const inGame = pathname.startsWith("/games/") && pathname !== "/games/leaderboard";
   // Сегментийн route дээр тэр барилга тодорно; нүүрэн дээр хэрэглэгчийн сонголт
   const route = featureForPath(pathname);
   const restricted = !profile?.seatingVisible && route === "blocks";
@@ -202,13 +205,13 @@ export default function CityShell({ children }: { children: ReactNode }) {
     setNight(true); setPicked("tower");
     setMidnightKey((k) => k + 1);
     if (pathRef.current !== "/" && pathRef.current !== "/login") router.push("/");
-    if (soundRef.current) playFireworks();
+    if (soundRef.current) playFireworks(CITY_SHOW.length);
   }, [router]);
   // Start only once the city is visible, even on a slow route change.
   useEffect(() => {
     if (!midnightKey || (!isHome && !playing.current)) return;
     playing.current = isHome;
-    const timer = window.setTimeout(() => setMidnightKey(0), isHome ? 5000 : 0);
+    const timer = window.setTimeout(() => setMidnightKey(0), isHome ? CITY_SHOW_MS : 0);
     return () => window.clearTimeout(timer);
   }, [isHome, midnightKey]);
   const seconds = useCountdown(newYear, startMidnight);
@@ -292,6 +295,8 @@ export default function CityShell({ children }: { children: ReactNode }) {
         </button>}
       </nav>}
       {signedIn && session && profile?.admin && !preview && <DevPanel token={session.token} email={session.user.email} />}
+      {signedIn && session && !preview && <FinalMessage key={session.user.id} token={session.token} userId={session.user.id}
+        hold={!showPage || isLogin || inGame || !!curtain || midnightKey > 0} onBoard={() => go("/games/leaderboard")} />}
       {curtain && <Curtain key={curtain.key} phase={curtain.phase} onIntroEnd={curtain.key === 0 ? () => setIntroDone(true) : undefined} />}
     </main>
   </CityContext.Provider>;

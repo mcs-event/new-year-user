@@ -74,7 +74,7 @@ export default function HomePage() {
                 {closeButton}
               </div>
               {feature.id === "blocks" ? <TableSeat framed={false} /> : <>
-                <p>{feature.line}</p>
+                <p>{feature.id === "tower" && seconds === 0 ? mn.show.welcome : feature.line}</p>
                 {feature.id === "tower" && <BigCountdown seconds={seconds} />}
                 <button
                   className={styles.primary}
@@ -102,6 +102,7 @@ export default function HomePage() {
                   token={session.token}
                   variant="home"
                   onPlay={(g) => go(`/games/${g}`)}
+                  onBoard={() => go("/games/leaderboard")}
                 />
               )}
               {/* <p className={styles.hint}>

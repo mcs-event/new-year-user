@@ -19,9 +19,8 @@ type Options = {
 };
 
 type FacadeStyle = "panel" | "tan" | "brick" | "civic" | "podium" | "glass" | "green" | "spine";
-type Facade = { map: THREE.Texture; lit: THREE.Texture; allLit: THREE.Texture };
-type WindowMat = { mat: THREE.MeshLambertMaterial | THREE.MeshPhongMaterial; lit: THREE.Texture; allLit: THREE.Texture };
-type Burst = { start: number; origin: THREE.Vector3 };
+type Facade = { map: THREE.Texture; lit: THREE.Texture; mostLit: THREE.Texture };
+type WindowMat = { mat: THREE.MeshLambertMaterial | THREE.MeshPhongMaterial; lit: THREE.Texture; mostLit: THREE.Texture };
 
 const PAL = {
   snow: 0xf4f7fb, ink: 0x1c2533, road: 0x5a6372, base: 0xc3cbd6,
@@ -33,6 +32,8 @@ const LIT = ["#ffc46b", "#ffe2a8"];
 const EVENING = ["#ffc46b", "#ffe2a8", "#c9924f", "#a8773f"];
 /** A lit window makes its neighbour this much likelier to be lit: one flat, 2–3 windows */
 const SAME_FLAT = 0.4;
+/** Windows lit during and after the fireworks: people are home, but not in every room */
+const MOST = 0.55;
 const FILL: Record<FacadeStyle, string> = {
   panel: PAL.panel, tan: PAL.tan, brick: PAL.brick, civic: PAL.civic, podium: "#f3f2ee", spine: "#f3f2ee", glass: "#1c5866", green: "#1f5e47",
 };
@@ -48,9 +49,6 @@ const ZOOM: Record<CityPick, number> = {
 const MAX_USER_ZOOM = 2.5;
 const CAM_UP = 50;
 const CAM_OUT = 60;
-const BURSTS = 10;
-const PER_BURST = 80;
-const FIRE_LIFE = 1.8;
 
 // Явган зам (cityLife.ts), сургуулийн хашаанд саад болохгүйгээр байрласан
 const TREES: [number, number, number][] = [
@@ -191,11 +189,6 @@ export class CityEngine {
   private bulbStep = -1;
   private snow!: THREE.Points;
   private snowSpeed!: Float32Array;
-  private fire!: THREE.Points;
-  private fireVel = new Float32Array(BURSTS * PER_BURST * 3);
-  private fireBase = new Float32Array(BURSTS * PER_BURST * 3);
-  private bursts: Burst[] = [];
-  private fireStart = -1;
   private led!: { ctx: CanvasRenderingContext2D; tex: THREE.Texture };
   private ledSecond = -1;
   /** Зул сарын үзэгдлүүд: тоглоомын талбай, цасан хүн, чарга, тэшүүр, Санта, зах */
@@ -214,7 +207,7 @@ export class CityEngine {
 
   private nightGoal = 0;
   private nightT = 0;
-  private allLit = false;
+  private mostLit = false;
   private az = Math.PI / 4;
   private azGoal = Math.PI / 4;
   private target = new THREE.Vector3(2, 5, 1);
@@ -267,7 +260,6 @@ export class CityEngine {
     this.fun = buildCityFun(this.scene);
     this.buildRoofBoxes();
     this.buildSnow();
-    this.buildFireworks();
     // Хөдөлгөөнгүй горимд хүмүүс, машин эхний байрлалдаа зогсоно
     this.updateLife(0);
 
@@ -290,7 +282,7 @@ export class CityEngine {
 
   setNight(on: boolean) {
     this.nightGoal = on ? 1 : 0;
-    if (!on) this.setAllLit(false);
+    if (!on) this.setMostLit(false);
     if (this.reduced) this.nightT = this.nightGoal;
     this.dirty = true;
   }
@@ -311,26 +303,11 @@ export class CityEngine {
     this.dirty = true;
   }
 
-  // 00:00 — шөнө, оффис руу ойртож, бүх цонх асаж, салют буудна
-  midnight(showBursts = true) {
+  // Салют буух үе: шөнө, оффис руу ойртож, ихэнх цонх асна (салютыг CityScene зурна: fireworks.ts)
+  midnight() {
     this.setNight(true);
-    this.setAllLit(true);
+    this.setMostLit(true);
     this.focus("tower");
-    if (!showBursts || this.reduced) return; // Хөдөлгөөнгүй горимд зөвхөн гэрэлтсэн төлөв
-    const r = this.rand;
-    this.bursts = Array.from({ length: BURSTS }, (_, i) => ({
-      start: i * 0.32 + r() * 0.2,
-      origin: new THREE.Vector3(3 + (r() - 0.5) * 12, 27 + r() * 7, -2 + (r() - 0.5) * 8),
-    }));
-    const col = new THREE.Color();
-    for (let i = 0; i < BURSTS * PER_BURST; i++) {
-      const v = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize().multiplyScalar(4 + r() * 2.5);
-      this.fireVel.set([v.x, v.y, v.z], i * 3);
-      if (i % PER_BURST === 0) col.copy(BULBS[Math.floor(r() * BULBS.length)]);
-      this.fireBase.set([col.r, col.g, col.b], i * 3);
-    }
-    this.fireStart = this.clock.getElapsedTime();
-    this.fire.visible = true;
   }
 
   setInteractive(on: boolean) {
@@ -359,7 +336,7 @@ export class CityEngine {
         m.dispose();
       }
     });
-    for (const w of this.windows) { textures.add(w.lit); textures.add(w.allLit); }
+    for (const w of this.windows) { textures.add(w.lit); textures.add(w.mostLit); }
     textures.forEach((t) => t.dispose());
     this.renderer.dispose();
     el.remove();
@@ -444,10 +421,10 @@ export class CityEngine {
     const H = rows * S;
     const base = makeCanvas(W, H);
     const lit = makeCanvas(W, H);
-    const all = makeCanvas(W, H);
+    const most = makeCanvas(W, H);
     const b = base.ctx;
     lit.ctx.fillStyle = "#000"; lit.ctx.fillRect(0, 0, W, H);
-    all.ctx.fillStyle = "#000"; all.ctx.fillRect(0, 0, W, H);
+    most.ctx.fillStyle = "#000"; most.ctx.fillRect(0, 0, W, H);
     const glassy = style === "glass" || style === "green";
     if (glassy) {
       const g = b.createLinearGradient(0, 0, 0, H);
@@ -458,14 +435,14 @@ export class CityEngine {
       b.fillStyle = FILL[style];
     }
     b.fillRect(0, 0, W, H);
-    // Evening: only some windows lit, in small groups (midnight lights them all: allLit)
+    // Evening: only some windows lit, in small groups (with the fireworks most of them: mostLit)
     let prevLit = false;
     const win = (x: number, y: number, w: number, h: number, dark: string, litChance: number) => {
       b.fillStyle = dark;
       b.fillRect(x, y, w, h);
-      all.ctx.fillStyle = LIT[Math.floor(this.rand() * LIT.length)];
-      all.ctx.fillRect(x, y, w, h);
+      const pick = this.rand() * LIT.length;
       prevLit = this.rand() < litChance + (prevLit ? SAME_FLAT : 0);
+      if (prevLit || pick % 1 < MOST) { most.ctx.fillStyle = LIT[Math.floor(pick)]; most.ctx.fillRect(x, y, w, h); }
       if (prevLit) { lit.ctx.fillStyle = EVENING[Math.floor(this.rand() * EVENING.length)]; lit.ctx.fillRect(x, y, w, h); }
     };
     for (let r = 0; r < rows; r++) {
@@ -506,7 +483,7 @@ export class CityEngine {
         }
       }
     }
-    return { map: pixelTexture(base.c), lit: pixelTexture(lit.c), allLit: pixelTexture(all.c) };
+    return { map: pixelTexture(base.c), lit: pixelTexture(lit.c), mostLit: pixelTexture(most.c) };
   }
 
   private block(o: {
@@ -521,7 +498,7 @@ export class CityEngine {
       const mat = o.shiny
         ? new THREE.MeshPhongMaterial({ map: f.map, emissive: 0xffffff, emissiveMap: f.lit, emissiveIntensity: 0, shininess: 90, specular: 0x9cc7cf })
         : new THREE.MeshLambertMaterial({ map: f.map, emissive: 0xffffff, emissiveMap: f.lit, emissiveIntensity: 0 });
-      this.windows.push({ mat, lit: f.lit, allLit: f.allLit });
+      this.windows.push({ mat, lit: f.lit, mostLit: f.mostLit });
       return mat;
     };
     const sideMat = mk(side);
@@ -1191,20 +1168,6 @@ export class CityEngine {
     this.scene.add(this.snow);
   }
 
-  private buildFireworks() {
-    const n = BURSTS * PER_BURST;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    this.fire = new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 4.5 * this.renderer.getPixelRatio(), sizeAttenuation: false, vertexColors: true,
-      blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
-    }));
-    this.fire.visible = false;
-    this.fire.frustumCulled = false;
-    this.scene.add(this.fire);
-  }
-
   private drawLed() {
     const ctx = this.led.ctx;
     const g = ctx.createLinearGradient(0, 0, 96, 0);
@@ -1233,10 +1196,10 @@ export class CityEngine {
     this.led.tex.needsUpdate = true;
   }
 
-  private setAllLit(on: boolean) {
-    if (this.allLit === on) return;
-    this.allLit = on;
-    for (const w of this.windows) { w.mat.emissiveMap = on ? w.allLit : w.lit; w.mat.needsUpdate = true; }
+  private setMostLit(on: boolean) {
+    if (this.mostLit === on) return;
+    this.mostLit = on;
+    for (const w of this.windows) { w.mat.emissiveMap = on ? w.mostLit : w.lit; w.mat.needsUpdate = true; }
   }
 
   // ---------- камер, оролт ----------
@@ -1443,7 +1406,6 @@ export class CityEngine {
         for (let i = 0; i < this.bulbs.count; i++) this.bulbs.setColorAt(i, BULBS[(i + step) % BULBS.length]);
         if (this.bulbs.instanceColor) this.bulbs.instanceColor.needsUpdate = true;
       }
-      this.updateFireworks(t);
       this.updateLife(t);
       this.fun.update(t);
       this.dirty = true;
@@ -1462,41 +1424,12 @@ export class CityEngine {
     this.hemi.intensity = 2.1 - 1.55 * n;
     this.sun.intensity = 2.4 - 2.05 * n;
     this.sun.color.setRGB(1, 0.945 - 0.2 * n, 0.86 + 0.14 * n);
-    const glow = this.allLit ? 1.15 : 0.85;
+    const glow = this.mostLit ? 0.95 : 0.85;
     for (const w of this.windows) w.mat.emissiveIntensity = glow * n;
     this.tipLight.color.setRGB(0.35 + 0.65 * n, 0.12 + 0.08 * n, 0.14 + 0.1 * n);
     this.spot.opacity = 0.16 * n;
     this.pool.opacity = 0.22 * n;
     this.lampBulbs.color.setRGB(0.6 + 0.4 * n, 0.64 + 0.25 * n, 0.68 - 0.1 * n);
     this.growLight.color.setRGB(0.6 + 0.4 * n, 0.64 + 0.25 * n, 0.68 - 0.1 * n);
-  }
-
-  private updateFireworks(t: number) {
-    if (this.fireStart < 0) return;
-    const elapsed = t - this.fireStart;
-    const posAttr = this.fire.geometry.attributes.position as THREE.BufferAttribute;
-    const colAttr = this.fire.geometry.attributes.color as THREE.BufferAttribute;
-    const pos = posAttr.array as Float32Array;
-    const col = colAttr.array as Float32Array;
-    let alive = false;
-    for (let b = 0; b < BURSTS; b++) {
-      const { start, origin } = this.bursts[b];
-      const age = elapsed - start;
-      const fade = age < 0 || age > FIRE_LIFE ? 0 : 1 - age / FIRE_LIFE;
-      if (age < FIRE_LIFE) alive = true;
-      for (let p = 0; p < PER_BURST; p++) {
-        const i = (b * PER_BURST + p) * 3;
-        const a = Math.max(0, age);
-        pos[i] = origin.x + this.fireVel[i] * a;
-        pos[i + 1] = origin.y + this.fireVel[i + 1] * a - 2.6 * a * a;
-        pos[i + 2] = origin.z + this.fireVel[i + 2] * a;
-        col[i] = this.fireBase[i] * fade;
-        col[i + 1] = this.fireBase[i + 1] * fade;
-        col[i + 2] = this.fireBase[i + 2] * fade;
-      }
-    }
-    posAttr.needsUpdate = true;
-    colAttr.needsUpdate = true;
-    if (!alive) { this.fireStart = -1; this.fire.visible = false; }
   }
 }

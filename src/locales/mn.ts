@@ -32,9 +32,12 @@ export const mn = {
     playedTitle: "Өнөөдрийн challenge дууслаа",
     playedLine: "Маргааш шинэ challenge нээгдэнэ. Маргааш уулзъя!",
     /** After playing the last game day (24 Dec): there is no tomorrow's challenge */
-    playedLineLast: "Энэ бол сүүлийн challenge байлаа. Орой 18:00-д MCS TechNight шоу дээр уулзацгаая!",
+    playedLineLast: "Энэ бол сүүлийн challenge байлаа. Орой 18:00-д MCSTECH NIGHT шоу дээр уулзацгаая!",
     closedTitle: "Эцсийн дүн",
-    closedLine: "Challenge 12-р сарын 24-нд 17:00-д дууслаа. Орой 18:00-д MCS TechNight шоу дээр уулзацгаая!",
+    closedLine: "Challenge 12-р сарын 24-ний 17:00 цагт өндөрлөлөө.",
+    closedShow: "🎉 MCSTECH NIGHT шоуны хаалга 17:00 цагт нээгдэж, албан ёсны нээлт 18:00 цагт эхэлнэ. Let the show begin! ✨",
+    /** Home card, after the challenge: opens the leaderboard */
+    closedBoard: "Үр дүнгээ харах",
     map: {
       label: "Тоглоомын зам: 12-р сарын 15-аас 24 хүртэл",
       today: "Өнөөдөр",
@@ -44,7 +47,7 @@ export const mn = {
       todayPlayed: "Өнөөдрийн тоглоомоо тоглочихсон.",
       played: "Тоглосон ✓",
       missed: "Өнгөрсөн, тоглоогүй өдөр.",
-      locked: (date: string) => `${date}-нд 12:00-д нээгдэнэ.`,
+      locked: (date: string, time: string) => `${date}-нд ${time}-д нээгдэнэ.`,
     },
     status: {
       played: "тоглосон",
@@ -201,10 +204,10 @@ export const mn = {
   },
   memory: {
     rules: [
-      "20 картын ард 10 хос зураг нуугдсан байна.",
+      "20 картын ард 10 хос зураг нуугдсан байна. Танд 1 минут бий.",
       "Хоёр карт эргүүл. Ижил бол нээлттэй үлдэнэ, өөр бол буцаж хаагдана.",
-      "Хоёр карт эргүүлэх нь 1 нүүдэл. Бүх хосыг олбол 600 оноо.",
-      "10 нүүдэлд дуусгавал 400 бонус, 40 нүүдэл хүртэл буурна.",
+      "Олсон хос бүр 60 оноо. Цаг дуусвал олсон хосынхоо оноог авна.",
+      "Бүх хосыг олбол нүүдэл цөөн байх тусам +400 хүртэл бонус. Хоёр карт эргүүлэх нь 1 нүүдэл.",
     ],
     exampleLine: "Ижил хоёр зураг = 1 хос.",
     moves: "Нүүдэл",
@@ -214,6 +217,9 @@ export const mn = {
     match: "Ижил хос!",
     miss: "Ижил биш. Санаж аваарай.",
     breakdown: (finish: string, bonus: string, moves: number) => `${finish} дуусгасан + ${bonus} бонус (${moves} нүүдэл)`,
+    timeLeft: "Үлдсэн хугацаа",
+    timeUp: "Хугацаа дууслаа!",
+    partial: (found: number, total: number) => `Олсон хос: ${found}/${total} · хос бүр 60 оноо`,
     back: (n: number) => `${n}-р карт, хаалттай`,
     devPlay: "DEV: бүх хосыг тааруулах",
     icons: {
@@ -404,6 +410,10 @@ export const mn = {
     later: "Хариулт харах нь асуулт болон Цасан доминод ажиллана.",
     close: "Хаах",
     previewReveal: "Нээлтийг урьдчилан харах",
+    finalPreview: "17:00-ийн мессежийг харах",
+    finalWon: "Байр эзэлсэн",
+    finalThanks: "Байр эзлээгүй",
+    finalSoon: "17:00–17:10",
   },
   login: {
     kicker: "Backstage pass",
@@ -437,9 +447,29 @@ export const mn = {
     /** 24 Dec 2026, 18:00 Ulaanbaatar: the party */
     countdown: "Шоу эхлэхэд",
     started: "Шоу эхэллээ!",
+    /** From 18:00, beside "Шоу эхэллээ!" on the Showtime card and page */
+    welcome: "MCSTECH NIGHT шоунд тавтай морил!",
     newYear: "Шинэ он хүртэл",
     soundOn: "Дуу, зул сарын хөгжим асаах",
     soundOff: "Дуу, зул сарын хөгжим унтраах",
+  },
+  /** 24 Dec 17:00 pop-up for everyone who scored in the challenge */
+  finalMessage: {
+    kicker: "Challenge дууслаа",
+    wonTitle: "Баяр хүргэе!",
+    wonLine: (prize: string) => `Та шилдэг 50 оролцогчийн нэгээр шалгарч, ${prize}₮-ийн шагналын эзэн боллоо! Тантай хамт өнгөрүүлсэн энэ өдрүүд бидэнд илүү хөгжилтэй, дурсамжтай байлаа. Баярлалаа!`,
+    /** 17:00–17:10: the last games are still being finished, so no prize is promised yet */
+    wonSoonTitle: "Гайхалтай!",
+    wonSoonLine: "Та одоогоор шилдэг 50-д байна. Тантай хамт энэ өдрүүд илүү хөгжилтэй байлаа!",
+    thanksTitle: "Оролцсонд баярлалаа!",
+    thanksLine: "Challenge-д оролцож, бидэнтэй хамт байсан танд баярлалаа! Энэ удаагийн Challenge өндөрлөсөн ч хөгжилтэй мөчүүд үүгээр дуусахгүй шүү.",
+    thanksShow: "Дараагийн уулзалт MCSTECH NIGHT шоу дээр! 🎉",
+    settling: "Сүүлийн тоглоомууд 17:10-д дуусна. Тэр хүртэл байр өөрчлөгдөж магадгүй.",
+    show: "MCSTECH NIGHT шоугаар уулзацгаая! 🎉",
+    place: "Таны байр",
+    points: "Нийт оноо",
+    board: "Эцсийн дүнг харах",
+    close: "Хаах",
   },
   hub: {
     tab: "Challenge",

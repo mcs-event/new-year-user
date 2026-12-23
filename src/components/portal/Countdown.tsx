@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { nowMs } from "@/lib/games";
+import { mn } from "@/locales/mn";
 import styles from "./new-year.module.css";
 
 // Тооллын төгсгөл: 24 Dec 2026, 18:00 Ulaanbaatar (шинэ оны баярын үдэшлэг)
@@ -57,7 +58,7 @@ function FlipNumber({ value }: { value: number }) {
 }
 
 /** Four lit boxes (days, hours, minutes, seconds); `doneText` once it reaches zero. */
-export function BigCountdown({ seconds, doneText = "ШИНЭ ОНЫ МЭНД!", label, steady = false }: {
+export function BigCountdown({ seconds, doneText = mn.show.started, label, steady = false }: {
   seconds: number | null; doneText?: string; label?: string; steady?: boolean;
 }) {
   const units = splitTime(seconds ?? 0);

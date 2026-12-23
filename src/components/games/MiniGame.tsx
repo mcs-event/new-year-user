@@ -104,7 +104,9 @@ function summary(game: string, state: MiniState, results: NonNullable<MiniState[
       : mn.connections.partial((state.progress as ConnectionsProgress | undefined)?.found.length ?? 0);
   }
   if (game === "memory") {
-    return mn.memory.breakdown(finish, bonus, (state.progress as MemoryProgress | undefined)?.moves ?? 0);
+    const p = state.progress as MemoryProgress | undefined;
+    if (results.expired) return mn.memory.partial((p?.matched.length ?? 0) / 2, p?.pairs ?? 10);
+    return mn.memory.breakdown(finish, bonus, p?.moves ?? 0);
   }
   if (game === "unblock") {
     const moves = (state.submission as UnblockMove[] | undefined) ?? [];
@@ -170,6 +172,7 @@ export default function MiniGame({ token, onClose, onOpenBoard }: {
   const onSolved = useCallback((solution: UnblockMove[]) => {
     void run(() => miniSubmit(token, solution));
   }, [run, token]);
+  const onTimeUp = useCallback(() => { void run(() => miniState(token)); }, [run, token]);
   const onGuess = useCallback((move: unknown) => run(() => miniMove(token, move)), [run, token]);
   /** Snow run and whack: the last reply already says "done"; keep the game on screen until «Дүнгээ харах» */
   const [runHeld, setRunHeld] = useState(false);
@@ -265,8 +268,9 @@ export default function MiniGame({ token, onClose, onOpenBoard }: {
 
   // The whole board fits between the header and the tab bar: no scrolling to find a card
   const pairing = state?.phase === "playing" && game === "memory";
-  if (pairing && state.data && flipped) body = <section className={`${styles.card} ${mem.play}`}>
-    <Memory data={state.data as MemoryData} progress={flipped} onFlip={onGuess}
+  if (pairing && state.data && state.startedAt && flipped) body = <section className={`${styles.card} ${mem.play}`}>
+    <Memory data={state.data as MemoryData} progress={flipped} startedAt={state.startedAt} offset={offset}
+      onFlip={onGuess} onTimeUp={onTimeUp}
       devLayout={getDevAnswer() ? state.devSolution?.layout : undefined} />
   </section>;
 
@@ -284,12 +288,12 @@ export default function MiniGame({ token, onClose, onOpenBoard }: {
 
   if (state?.phase === "done" && results && !racing && !running && !whacking) body = <section className={styles.card} data-results>
     {results.bonus === MAX_BONUS && <Applause label={mn.trivia.bravo} />}
-    <p className={portal.kicker}>{results.expired ? t.resultsTitle : game === "snowrun" ? `${mn.snowrun.allRuns} · ${t.resultsTitle}` : game === "whack" ? `${mn.whack.timeUp} · ${t.resultsTitle}` : results.solved ? `${t.solved} · ${t.resultsTitle}` : t.over}</p>
+    <p className={portal.kicker}>{results.expired ? (game === "memory" ? mn.memory.timeUp : t.resultsTitle) : game === "snowrun" ? `${mn.snowrun.allRuns} · ${t.resultsTitle}` : game === "whack" ? `${mn.whack.timeUp} · ${t.resultsTitle}` : results.solved ? `${t.solved} · ${t.resultsTitle}` : t.over}</p>
     <div className={styles.resultNums}>
       <div><strong>{results.durationMs === null ? "–" : clock(results.durationMs)}</strong><span>{t.time}</span></div>
       <div><strong>{formatNumber(results.score)}</strong><span>{t.points}</span></div>
     </div>
-    {!results.expired && <p className={styles.line} style={{ textAlign: "center" }}>
+    {(!results.expired || game === "memory") && <p className={styles.line} style={{ textAlign: "center" }}>
       {summary(game, state, results)}
     </p>}
     {results.rankAfter !== null && <p className={styles.rankChange}>
