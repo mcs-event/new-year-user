@@ -84,7 +84,7 @@ export default function HomePage() {
                     ? <><PixelIcon name="lock" size={14} /> {mn.reveal.soon}</>
                     : feature.action}
                 </button>
-                {feature.id === "tower" && (
+                {feature.id === "tower" && profile.admin && (
                   <a className={styles.secondary} href={officeUrl(profile.name)}>
                     {mn.office.enter}
                   </a>
