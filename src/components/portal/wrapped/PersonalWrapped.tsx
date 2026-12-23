@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { ApiError, apiGet } from "@/lib/api";
 
-// Only the single inline script shared by all 197 v4 pages can run.
+// Pin the shared v4 script after removing the share listener.
 // The frame has an opaque origin and cannot read portal cookies or storage.
-const policy = "default-src 'none'; script-src 'sha256-znLautDCX8GNFO/JbyjAFIRqpJ+E4EN09qqKb82O7oc='; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'";
+const policy = "default-src 'none'; script-src 'sha256-oby7H/d+xoPVB+HCm/TVamLRajeloxOo8gqR05SB64k='; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'";
 const layout = `
 .app {max-width:none; height:100dvh; --h:100dvh}
 .hd {padding:12px 16px 0}
-.hd .wm {display:none}
+.hd .wm,.app .share,.app .sharebtn {display:none}
 .rail {overscroll-behavior:contain}
 .v .in,.v .q {padding:68px 6% 74px}
 .v .in {gap:clamp(4px,1vh,10px)}
@@ -30,7 +30,10 @@ const layout = `
   .v:not(.cover) .in {zoom:.82;padding-block:74px}
   .v.match .kv div {padding:3px 0}
   .v .film {gap:6px}
-  .v .film li {padding-block:9px}
+  .v .film li {padding-block:25px}
+  .v .film li:before,.v .film li:after {height:9px;background:repeating-linear-gradient(90deg,#fff3d4 0 11px,transparent 11px 20px)}
+  .v .film li:before {top:8px}
+  .v .film li:after {bottom:8px}
   .v .leaf b.d2 {font-size:46px;padding:8px 0}
 }
 @media(max-height:440px) {
@@ -64,12 +67,13 @@ const layout = `
   .v .yr {font-size:clamp(42px,calc((100dvh - 305px) / 1.7),155px)}
   .v .fin {gap:3px;margin-top:2px}
   .hd {padding-top:7px}
-  .dn,.sharebtn {bottom:9px}
+  .dn {bottom:9px}
 }
 `;
 
 function prepare(html: string) {
   return html.replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`)
+    .replace('shb.addEventListener("click",share);', "")
     .replace("</head>", `<style>${layout}</style></head>`);
 }
 
