@@ -9,7 +9,7 @@ import { useCity } from "@/components/portal/CityShell";
 import { mn } from "@/locales/mn";
 import { BigCountdown } from "@/components/portal/Countdown";
 import { noBreak } from "@/components/portal/profile";
-import { featureById, isLocked, officeUrl } from "@/components/portal/routes";
+import { canEnterOffice, featureById, isLocked, officeUrl } from "@/components/portal/routes";
 import TableSeat from "@/components/portal/TableSeat";
 import { useSession } from "@/components/portal/SessionProvider";
 import styles from "@/components/portal/new-year.module.css";
@@ -84,7 +84,7 @@ export default function HomePage() {
                     ? <><PixelIcon name="lock" size={14} /> {mn.reveal.soon}</>
                     : feature.action}
                 </button>
-                {feature.id === "tower" && profile.admin && (
+                {feature.id === "tower" && canEnterOffice(profile.admin) && (
                   <a className={styles.secondary} href={officeUrl(profile.name)} target="_blank" rel="noopener">
                     {mn.office.enter}
                   </a>
