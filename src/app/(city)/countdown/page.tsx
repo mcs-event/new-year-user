@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { ScreenFrame, useCity } from "@/components/portal/CityShell";
 import { BigCountdown } from "@/components/portal/Countdown";
 import { firstNameOf, noBreak } from "@/components/portal/profile";
+import { officeUrl } from "@/components/portal/routes";
 import { useSession } from "@/components/portal/SessionProvider";
 import { mn } from "@/locales/mn";
 import styles from "@/components/portal/new-year.module.css";
@@ -34,6 +35,11 @@ export default function CountdownPage() {
       <button className={styles.secondary} onClick={startMidnight}>
         ✦ Салют буудуулах ✦
       </button>
+      {profile.admin && (
+        <a className={styles.secondary} href={officeUrl(profile.name)} target="_blank" rel="noopener">
+          {mn.office.enter}
+        </a>
+      )}
     </ScreenFrame>
   );
 }
