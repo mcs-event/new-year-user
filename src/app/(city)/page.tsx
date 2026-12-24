@@ -85,7 +85,7 @@ export default function HomePage() {
                     : feature.action}
                 </button>
                 {feature.id === "tower" && profile.admin && (
-                  <a className={styles.secondary} href={officeUrl(profile.name)}>
+                  <a className={styles.secondary} href={officeUrl(profile.name)} target="_blank" rel="noopener">
                     {mn.office.enter}
                   </a>
                 )}
