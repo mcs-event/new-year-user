@@ -491,7 +491,7 @@ export const mn = {
   },
   office: {
     /** Central Park Tower-ийн карт: virtual office (3D) руу шилжинэ */
-    enter: "Манай оффис руу орох",
+    enter: "Виртуал оффис руу орох",
   },
 };
 
