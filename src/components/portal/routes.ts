@@ -1,6 +1,7 @@
 // Хот бол цэс: барилга бүр шоуны нэг сегмент, сегмент бүр өөрийн route-тэй
 import type { BuildingId } from "@/components/city/cityEngine";
 import type { MenuIconName } from "@/components/city/MenuIcon";
+import { nowMs } from "@/lib/games";
 import { mn } from "@/locales/mn";
 
 export type Feature = {
@@ -87,6 +88,12 @@ export function initialName(fullName: string) {
   const [lastName, ...rest] = fullName.trim().split(/\s+/);
   return rest.length ? `${lastName.charAt(0)}.${rest.join(" ")}` : lastName;
 }
+
+// Оффис руу орох товч: 24 Dec 2026, 17:00 (Улаанбаатар)-аас бүх хүнд, түүнээс өмнө зөвхөн админд
+const OFFICE_OPEN_AT = Date.parse("2026-12-24T17:00:00+08:00");
+
+/** Оффис руу орох товч харагдах уу (DEV цагийг дагана) */
+export const canEnterOffice = (admin?: boolean) => Boolean(admin) || nowMs() >= OFFICE_OPEN_AT;
 
 export const officeUrl = (fullName: string) =>
   `${OFFICE_URL}?name=${encodeURIComponent(initialName(fullName))}`;
