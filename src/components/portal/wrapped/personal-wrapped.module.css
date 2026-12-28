@@ -1,0 +1,134 @@
+/* "Таны тойм" ачаалах дэлгэц: тоймын асуулттай ижил хаалттай хөшиг, чийдэнтэй модон самбар */
+.stage {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px 18px;
+  overflow: hidden;
+  background: #0d1f4d;
+}
+
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% + 1px);
+  background: linear-gradient(rgba(5, 10, 26, 0.1), rgba(5, 10, 26, 0.5)),
+    repeating-linear-gradient(var(--folds), #0d1f4d 0 5px, #1c3b85 13px, #2a52a8 19px, #1c3b85 25px, #0d1f4d 35px 40px);
+}
+
+.stage::before {
+  --folds: 270deg;
+  left: 0;
+}
+
+.stage::after {
+  --folds: 90deg;
+  right: 0;
+}
+
+.sign {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 320px);
+  padding: 34px 26px 30px;
+  border: 14px solid transparent;
+  border-radius: 26px;
+  background: linear-gradient(#13224a, #0d1a3d) padding-box, linear-gradient(#c9773a, #a5582a) border-box;
+  box-shadow: inset 0 0 0 2px #e8b54a, 0 0 0 2px rgba(232, 181, 74, 0.6), 0 0 34px rgba(232, 181, 74, 0.35),
+    0 14px 34px rgba(3, 8, 22, 0.55);
+  color: #fff1d6;
+  text-align: center;
+}
+
+.sign p {
+  margin: 0;
+  font: 800 clamp(17px, 5vw, 20px) / 1.35 var(--body);
+  text-wrap: balance;
+}
+
+.sign button {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(#f0c461, #e8b54a);
+  box-shadow: inset 0 -3px 0 rgba(90, 55, 10, 0.35);
+  color: #0d1a3d;
+  font: 800 15px var(--body);
+  cursor: pointer;
+}
+
+.sign button:focus-visible {
+  outline: 3px solid #fff1d6;
+  outline-offset: 2px;
+}
+
+/* Модон хүрээний голоор тойрсон чийдэн; гурав тутмын нэг нь асаж гүйнэ */
+.bulbs {
+  position: absolute;
+  inset: -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 14px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bulbs rect {
+  fill: none;
+  stroke: #8a5a24;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 2.99;
+}
+
+.bulbs .lit {
+  stroke: #ffe7a5;
+  stroke-dasharray: 0.01 8.99;
+  filter: drop-shadow(0 0 4px #ffc94d);
+  animation: chase 0.9s steps(3) infinite;
+}
+
+.orbit {
+  width: 132px;
+  height: 132px;
+}
+
+.sun {
+  transform-origin: 70px 70px;
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+.earth {
+  transform-origin: 70px 70px;
+  animation: travel 3.6s linear infinite;
+}
+
+/* Намхан дэлгэцэд самбар бүтнээрээ багтана */
+@container (max-height: 330px) {
+  .sign { gap: 8px; padding: 16px 20px; }
+  .orbit { width: 76px; height: 76px; }
+}
+
+@keyframes chase {
+  to { stroke-dashoffset: -9; }
+}
+
+@keyframes travel {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes glow {
+  50% { transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulbs .lit, .sun, .earth { animation: none; }
+}

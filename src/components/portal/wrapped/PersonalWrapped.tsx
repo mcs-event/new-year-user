@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ApiError, apiGet } from "@/lib/api";
+import styles from "./personal-wrapped.module.css";
 
 // Pin the shared v4 script after removing the share listener.
 // The frame has an opaque origin and cannot read portal cookies or storage.
@@ -77,6 +78,21 @@ function prepare(html: string) {
     .replace("</head>", `<style>${layout}</style></head>`);
 }
 
+/** Дэлхий нарыг тойрно: тоймын "нарыг тойрсон аялал" слайдтай холбоотой */
+function Orbit() {
+  return <svg className={styles.orbit} viewBox="0 0 140 140" aria-hidden="true">
+    <circle cx="70" cy="70" r="54" fill="none" stroke="#e8b54a" strokeOpacity=".45" strokeWidth="2" strokeDasharray="3 7" strokeLinecap="round" />
+    <g className={styles.sun}>
+      <circle cx="70" cy="70" r="30" fill="#e8b54a" opacity=".2" />
+      <circle cx="70" cy="70" r="21" fill="#e8b54a" />
+    </g>
+    <g className={styles.earth}>
+      <circle cx="70" cy="16" r="10" fill="#4f8fe0" />
+      <path d="M63 12q5-6 10-3-1 5-5 5t-5-2M71 21q3-5 7-3-1 5-5 7z" fill="#6cc08b" />
+    </g>
+  </svg>;
+}
+
 export default function PersonalWrapped({ token }: { token: string }) {
   const [document, setDocument] = useState("");
   const [error, setError] = useState("");
@@ -92,9 +108,16 @@ export default function PersonalWrapped({ token }: { token: string }) {
     return () => { active = false; };
   }, [token, attempt]);
 
-  if (!document) return <div role="status" style={{ padding: 28, color: "#fff3d4" }}>
-    <p>{error || "Таны тоймыг ачаалж байна…"}</p>
-    {error && <button type="button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Дахин оролдох</button>}
+  if (!document) return <div className={styles.stage}>
+    <div className={styles.sign}>
+      <svg className={styles.bulbs} aria-hidden="true">
+        <rect width="100%" height="100%" rx="19" pathLength="108" />
+        <rect className={styles.lit} width="100%" height="100%" rx="19" pathLength="108" />
+      </svg>
+      {!error && <Orbit />}
+      <p role="status">{error || "Таны 2026 оныг эргэн дурсаж байна…"}</p>
+      {error && <button type="button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Дахин оролдох</button>}
+    </div>
   </div>;
   return <iframe title="Таны 2026 оны тойм" sandbox="allow-scripts" referrerPolicy="no-referrer"
     srcDoc={document} style={{ display: "block", width: "100%", height: "100%", border: 0 }} />;
