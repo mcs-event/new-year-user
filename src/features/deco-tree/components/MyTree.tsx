@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PortalSession } from "@/lib/session";
 import type { Ornament } from "../types";
+import { downloadLetters } from "../downloadLetters";
 import { useTree } from "../useTree";
 import LetterModal from "./LetterModal";
 import PeopleDialog from "./PeopleDialog";
@@ -21,12 +22,27 @@ export default function MyTree({
   const [opened, setOpened] = useState<Ornament | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+  const letters = tree?.ornaments.filter((ornament) => ornament.message) ?? [];
 
   async function copyLink() {
     await navigator.clipboard.writeText(
       `${window.location.origin}/tree/${encodeURIComponent(session.user.id)}`,
     );
     setCopied(true);
+  }
+
+  async function onDownload() {
+    setDownloading(true);
+    setDownloadError("");
+    try {
+      await downloadLetters(letters, session.user.name);
+    } catch {
+      setDownloadError("Захиануудыг татаж чадсангүй. Дахин оролдоно уу.");
+    } finally {
+      setDownloading(false);
+    }
   }
 
   return (
@@ -68,6 +84,21 @@ export default function MyTree({
         >
           {copied ? "Хуулагдлаа ✓" : "Миний модны линк"}
         </button>
+        {letters.length > 0 && (
+          <button
+            type="button"
+            className={styles.secondary}
+            disabled={downloading}
+            onClick={() => void onDownload()}
+          >
+            {downloading ? "Татаж байна…" : "Захиануудаа татах"}
+          </button>
+        )}
+        {downloadError && (
+          <p role="alert" className={styles.error}>
+            {downloadError}
+          </p>
+        )}
       </div>
 
       {choosing && (
@@ -84,6 +115,7 @@ export default function MyTree({
       {opened && (
         <LetterModal
           ornament={opened}
+          letters={letters}
           title="Танд ирсэн захиа"
           toName={session.user.name}
           onClose={() => setOpened(null)}

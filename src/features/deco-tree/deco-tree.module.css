@@ -271,6 +271,22 @@
 div.paperBadge { cursor: default; }
 /* Илгээгчийн компани: нэрийн хажууд энгийн текстээр, нэртэйгээ ижил алтан өнгөтэй, арай жижиг */
 .paperCompany { color: var(--gold); font-family: var(--body); font-size: 15px; font-weight: 700; }
+/* Захиануудыг хажуу тийш гүйлгэх зам: нэг дэлгэцэнд нэг захиа */
+.letterTrack {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+.letterTrack::-webkit-scrollbar { display: none; }
+.letterSlide { flex: 0 0 100%; min-width: 0; display: flex; scroll-snap-align: start; scroll-snap-stop: always; }
+/* Бүх цаас ижил өндөртэй: захиа солиход сумнууд үсрэхгүй. Урт захиа дотроо гүйнэ */
+.letterSlide .paper { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.letterSlide .paperMessage { flex: 1 0 auto; max-height: 45dvh; overflow-y: auto; background-attachment: local; }
+.letterPager { margin-top: 14px; }
 .paperText::placeholder { color: var(--muted); }
 .paperText:focus { outline: none; }
 .paperFoot { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 10px; }
